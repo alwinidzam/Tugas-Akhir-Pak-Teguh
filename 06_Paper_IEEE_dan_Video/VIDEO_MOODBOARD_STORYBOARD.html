@@ -1340,7 +1340,7 @@
           Panduan lengkap 12 scene tepat 13 menit 30 detik untuk 1 narator penuh (Single Voice-Over):
           tanpa oper-operan pembicara, sinkron penuh dengan SRS v1.1, arsitektur IEEE 42010 dan 3 pilar
           David Parnas, 45 layar baseline Figma, Web App terbaru dengan strip alur 5 tahap, uji
-          integrasi 6/6 PASS, JMeter 5.6.3 (865,19 RPS), dan Paper IEEE 6 halaman (Tabel I-VIII).
+          integrasi 7/7 PASS, JMeter 5.6.3 (865,19 RPS), dan Paper IEEE 6 halaman (Tabel I-VIII).
         </p>
 
         <div class="youtube-box">
@@ -1433,7 +1433,7 @@
           <div class="roster-nim">NIM 251240001610</div>
           <p class="roster-scope">
             Backend PoC Node.js Stdlib (Repository FEFO, Mutex, Facade, Observer),
-            <code>npm test</code> 6/6 PASS, dan Stress Test JMeter 5.6.3.
+            <code>npm test</code> 7/7 PASS, dan Stress Test JMeter 5.6.3.
           </p>
         </article>
       </div>
@@ -1454,7 +1454,7 @@
         <article class="card col-12">
           <h3>1. Peta Alur Besar Video YouTube (5 Babak · Tanpa Operan Mic)</h3>
           <p class="section-note" style="margin-bottom:12px;">
-            Benang merah narasi: <em>"Rumah sakit punya 3 penyakit sistem lama (ambruk saat ramai 5.000 user, stok obat terpotong ganda, kasir ikut error saat gudang berubah). Kita buktikan solusinya berurutan dari SRS v1.1, arsitektur Parnas, baseline Figma, demo Web App hidup, kode + 6/6 test, hingga tembak massal JMeter."</em>
+            Benang merah narasi: <em>"Rumah sakit punya 3 penyakit sistem lama (ambruk saat ramai 5.000 user, stok obat terpotong ganda, kasir ikut error saat gudang berubah). Kita buktikan solusinya berurutan dari SRS v1.1, arsitektur Parnas, baseline Figma, demo Web App hidup, kode + 7/7 test, hingga tembak massal JMeter."</em>
           </p>
           <div class="table-wrap">
             <table>
@@ -1489,7 +1489,7 @@
                   <td><strong>Babak 4 (Scene 09-11)</strong><br /><code>09:30 - 12:30</code></td>
                   <td><strong>Single VO</strong><br />Narasi jalan saat JMeter run</td>
                   <td>VS Code <code>04_PoC_Backend</code>, <code>run_jmeter_tests.ps1</code>, 2 HTML Report</td>
-                  <td>Node.js v24 stdlib (0 dependensi luar), <code>#stockStore</code> + <code>AsyncMutex</code> + FEFO <code>#usableQty</code>, retur sync <code>CANCELLED</code>, <code>BillingObserver</code> bebas import inventori, <code>npm test</code> (<strong>6/6 PASS</strong>), matikan port 3000, lalu JMeter (<strong>865,19 RPS</strong>, p95 83 ms &amp; 50 thread: 10 OK / 40 409).</td>
+                  <td>Node.js v24 stdlib (0 dependensi luar), <code>#stockStore</code> + <code>AsyncMutex</code> + FEFO <code>#usableQty</code>, retur sync <code>CANCELLED</code>, <code>BillingObserver</code> bebas import inventori, <code>npm test</code> (<strong>7/7 PASS</strong>), matikan port 3000, lalu JMeter (<strong>865,19 RPS</strong>, p95 83 ms &amp; 50 thread: 10 OK / 40 409).</td>
                 </tr>
                 <tr>
                   <td><strong>Babak 5 (Scene 12)</strong><br /><code>12:30 - 13:30</code></td>
@@ -1547,7 +1547,7 @@
                 <strong>Cara sistem baru mengatasinya:</strong> Menerapkan <strong>3 Pilar David Parnas</strong>: data internal gudang (<code>#stockStore</code>) disembunyikan rapat (<em>Information Hiding</em>), dan <code>BillingObserver</code> dilarang mengimpor gudang; kasir cukup mendengar sinyal pengumuman <code>PRESCRIPTION_DISPENSED</code> (<em>Low Coupling</em>).
               </p>
               <div class="problem-proof">
-                Bukti Kode &amp; Test: 0 direct import inventori di BillingObserver + 6/6 uji integrasi otomatis lulus.
+                Bukti Kode &amp; Test: 0 direct import inventori di BillingObserver + 7/7 uji integrasi otomatis lulus.
               </div>
             </div>
           </div>
@@ -1811,7 +1811,7 @@
 cd "c:\TUGAS AKHIR PAK GUH\04_PoC_Backend"
 npm run dev
 
-# 2. Uji Integrasi di VS Code (Scene 09) -&gt; 6/6 PASS
+# 2. Uji Integrasi di VS Code (Scene 09) -&gt; 7/7 PASS
 npm test
 
 # 3. Hentikan server dulu (Ctrl+C), lalu jalankan JMeter (Scene 10 &amp; 11)
@@ -2101,17 +2101,17 @@ powershell -ExecutionPolicy Bypass -File "c:\TUGAS AKHIR PAK GUH\05_Stress_Test\
         speaker: "Babak 4",
         speakerFull: "Single VO · Babak 4 (Kode & JMeter)",
         mode: "VS Code + Terminal + VO",
-        title: "Bedah Kode PoC Backend & Jalankan npm test (6/6 PASS)",
-        rubric: "Bobot 20% · Pattern, FEFO & 6/6 Test",
+        title: "Bedah Kode PoC Backend & Jalankan npm test (7/7 PASS)",
+        rubric: "Bobot 20% · Pattern, FEFO & 7/7 Test",
         img: "../03_UI_UX/screenshots/web_audit/full_roles/R4_apoteker_telaah.png",
         alt: "Layar Apoteker Telaah FEFO Web App terbaru dengan kotak PIN di atas daftar resep",
         points: [
           "100% Node.js v24 stdlib tanpa dependensi pihak ketiga.",
           "InventoryRepository.js: #stockStore, AsyncMutex, this.#usableQty(record, nowMs), FEFO lewati isExpired, DTO publik.",
-          "EPrescriptionFacade.js (dispense & retur -> CANCELLED), BillingObserver.js (0 import Inventory), npm test 6/6 PASS."
+          "EPrescriptionFacade.js (dispense & retur -> CANCELLED), BillingObserver.js (0 import Inventory), npm test 7/7 PASS."
         ],
-        visual: "Buka VS Code font 16-18 px tanpa minimap: sorot InventoryRepository.js, EPrescriptionFacade.js, BillingObserver.js, lalu jalankan npm test hingga keluar 6/6 pass.",
-        script: "Sekarang kita lihat bukti nyatanya di sisi kode backend. Seluruh PoC dibangun murni dengan Node.js versi 24 standard library tanpa satu pun dependensi pihak ketiga, sehingga ringan dan meminimalkan risiko celah keamanan paket luar. Pertama di InventoryRepository.js. Data stok disimpan dalam private field pagar stockStore untuk menerapkan Information Hiding. Pada proses pemotongan stok, setiap kode obat dikunci antrean AsyncMutex, lalu sistem menghitung stok layak edar melalui method pagar usableQty, mengurutkan batch berdasarkan tanggal kedaluwarsa terdekat secara FEFO, dan otomatis melewati batch yang kedaluwarsa. Komponen luar hanya menerima DTO publik tanpa kolom rak atau SKU internal. Kedua di EPrescriptionFacade.js, satu pintu Facade mengorkestrasi pengecekan Idempotency-Key, pemotongan FEFO, penerbitan E-Etiket, pemancaran event PRESCRIPTION_DISPENSED, serta kompensasi retur obat yang mengembalikan batch stok dan mengubah status kunjungan menjadi CANCELLED. Ketiga di BillingObserver.js, bisa dilihat di baris paling atas bahwa modul ini tidak mengimpor InventoryRepository sama sekali; tagihan dibuat murni dari event bus. Sekarang kita jalankan npm test. Seluruh enam skenario pengujian integrasi otomatis lulus 100 persen: RBAC tujuh peran, alur end-to-end, ABAC Break-Glass dan integritas rantai SHA-256, klarifikasi tanpa hapus dan retur kompensasi, idempotency plus race condition 50 thread, hingga tes regresi keunikan prefix antrean 12 poli, wajib PIN klinis 6 digit, admisi bed, dan intake IGD."
+        visual: "Buka VS Code font 16-18 px tanpa minimap: sorot InventoryRepository.js, EPrescriptionFacade.js, BillingObserver.js, lalu jalankan npm test hingga keluar 7/7 pass.",
+        script: "Sekarang kita lihat bukti nyatanya di sisi kode backend. Seluruh PoC dibangun murni dengan Node.js versi 24 standard library tanpa satu pun dependensi pihak ketiga, sehingga ringan dan meminimalkan risiko celah keamanan paket luar. Pertama di InventoryRepository.js. Data stok disimpan dalam private field pagar stockStore untuk menerapkan Information Hiding. Pada proses pemotongan stok, setiap kode obat dikunci antrean AsyncMutex, lalu sistem menghitung stok layak edar melalui method pagar usableQty, mengurutkan batch berdasarkan tanggal kedaluwarsa terdekat secara FEFO, dan otomatis melewati batch yang kedaluwarsa. Komponen luar hanya menerima DTO publik tanpa kolom rak atau SKU internal. Kedua di EPrescriptionFacade.js, satu pintu Facade mengorkestrasi pengecekan Idempotency-Key, pemotongan FEFO, penerbitan E-Etiket, pemancaran event PRESCRIPTION_DISPENSED, serta kompensasi retur obat yang mengembalikan batch stok dan mengubah status kunjungan menjadi CANCELLED. Ketiga di BillingObserver.js, bisa dilihat di baris paling atas bahwa modul ini tidak mengimpor InventoryRepository sama sekali; tagihan dibuat murni dari event bus. Sekarang kita jalankan npm test. Seluruh tujuh skenario pengujian integrasi otomatis lulus 100 persen: RBAC tujuh peran, alur end-to-end, ABAC Break-Glass dan integritas rantai SHA-256, klarifikasi tanpa hapus dan retur kompensasi, idempotency plus race condition 50 thread, hingga tes regresi keunikan prefix antrean 12 poli, wajib PIN klinis 6 digit, admisi bed, dan intake IGD."
       },
       {
         id: 10,
@@ -2171,7 +2171,7 @@ powershell -ExecutionPolicy Bypass -File "c:\TUGAS AKHIR PAK GUH\05_Stress_Test\
           "Sampaikan catatan jujur PoC in-memory vs Deployment klaster Redis + End Card kredit 4 anggota."
         ],
         visual: "Gulir Paper IEEE PDF halaman 1-6 di Chrome, lalu di 12:55 dissolve ke End Card Kredit Tim menampilkan 4 nama + NIM Kelompok 4.",
-        script: "Seluruh tahapan mulai dari analisis SRS versi 1.1, arsitektur IEEE 42010, prototipe 45 layar Figma, kode PoC backend dengan enam uji integrasi lulus, hingga hasil audit JMeter kami rangkum dalam Paper IEEE dua kolom sepanjang 6 halaman ini, lengkap dengan delapan tabel bernomor urut termasuk Tabel VII hasil uji beban. Sebagai catatan transparan, angka uji beban berasal dari PoC satu node dengan penyimpanan in-memory, sementara skala produksi 5.000 pengguna dijawab melalui topologi klaster multi-tier dan Redis pada Deployment View. Singkatnya, tiga masalah utama SIMRS Fons Vitae Foundation sudah teratasi: performa 865,19 RPS dengan p95 83 milidetik, nol persen over-dispensing pada uji rebutan 50 thread, dan isolasi penuh antara stok obat serta billing. Mewakili seluruh anggota Kelompok 4, saya Thalia Alfi Wahab mengucapkan terima kasih atas perhatian Bapak. Mohon maaf bila ada kekurangan, wassalamualaikum warahmatullahi wabarakatuh."
+        script: "Seluruh tahapan mulai dari analisis SRS versi 1.1, arsitektur IEEE 42010, prototipe 45 layar Figma, kode PoC backend dengan tujuh uji integrasi lulus, hingga hasil audit JMeter kami rangkum dalam Paper IEEE dua kolom sepanjang 6 halaman ini, lengkap dengan delapan tabel bernomor urut termasuk Tabel VII hasil uji beban. Sebagai catatan transparan, angka uji beban berasal dari PoC satu node dengan penyimpanan in-memory, sementara skala produksi 5.000 pengguna dijawab melalui topologi klaster multi-tier dan Redis pada Deployment View. Singkatnya, tiga masalah utama SIMRS Fons Vitae Foundation sudah teratasi: performa 865,19 RPS dengan p95 83 milidetik, nol persen over-dispensing pada uji rebutan 50 thread, dan isolasi penuh antara stok obat serta billing. Mewakili seluruh anggota Kelompok 4, saya Thalia Alfi Wahab mengucapkan terima kasih atas perhatian Bapak. Mohon maaf bila ada kekurangan, wassalamualaikum warahmatullahi wabarakatuh."
       }
     ];
 
@@ -2268,7 +2268,7 @@ powershell -ExecutionPolicy Bypass -File "c:\TUGAS AKHIR PAK GUH\05_Stress_Test\
           <text x="254" y="400" text-anchor="middle" fill="#D4A553" font-size="11" font-family="Plus Jakarta Sans, sans-serif">Figma 45 Layar &amp; UI/UX Web App 7 Peran</text>
           <rect x="492" y="310" width="428" height="148" rx="12" fill="#2E2528" stroke="#6B0F22" stroke-width="2"/>
           <text x="706" y="378" text-anchor="middle" fill="#FFFFFF" font-size="14" font-family="Plus Jakarta Sans, sans-serif" font-weight="700">Ahmad Alina Jagad · 251240001610</text>
-          <text x="706" y="400" text-anchor="middle" fill="#D4A553" font-size="11" font-family="Plus Jakarta Sans, sans-serif">Backend PoC, 6/6 Test &amp; JMeter 5.6.3</text>
+          <text x="706" y="400" text-anchor="middle" fill="#D4A553" font-size="11" font-family="Plus Jakarta Sans, sans-serif">Backend PoC, 7/7 Test &amp; JMeter 5.6.3</text>
           <text x="480" y="502" text-anchor="middle" fill="#F5F2F1" font-size="11" font-family="Plus Jakarta Sans, sans-serif">Kelompok 4 · Teknik Informatika · UNISNU Jepara · ADPL 24TIF301</text>
         `;
         cap.textContent = "Layout A (00:00 - 00:40 dan 12:55 - 13:30): Slide Title Card dan End Card statis menampilkan kredit lengkap 4 anggota Kelompok 4 sementara 1 narator membuka dan menutup video.";

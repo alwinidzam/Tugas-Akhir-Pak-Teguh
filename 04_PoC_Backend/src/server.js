@@ -1060,7 +1060,8 @@ export function createAppServer({
           action: "PRESCRIPTION_CREATE",
           resourceType: "PRESCRIPTION",
           resourceId: rx.prescriptionId,
-          detail: `${rx.items.length} item obat untuk ${rx.patientId}${rx.safetyReport?.overrideApplied ? " [ALLERGY OVERRIDE]" : ""}`,
+          detail: `${rx.items.length} item obat untuk ${rx.patientId}${rx.safetyReport?.overrideApplied ? ` [ALLERGY OVERRIDE: ${rx.safetyReport.overrideReason}]` : ""}`,
+          breakGlass: Boolean(rx.safetyReport?.overrideApplied),
           ip,
         });
         auditObserver.broadcastNotification({

@@ -39,7 +39,7 @@
 | **Thalia Alfi Wahab** *(Narator VO)* | `251240001658` | Analisis Kebutuhan (`SRS IEEE 29148 v1.1`), Use Case, RTM, Paper IEEE & Pengisi Suara |
 | **Muhammad Alwi Nidzam** | `251240001589` | Arsitektur `ISO/IEC/IEEE 42010`, 3 Pilar David Parnas & Topologi `5.000 Users` |
 | **Muhammad Azidun Naim** | `251240001639` | Prototipe 45 Layar Figma, Design System & Pengujian UI Web App 7 Peran |
-| **Ahmad Alina Jagad** | `251240001610` | Backend PoC Node.js Stdlib, Uji Integrasi (`6/6 PASS`) & Stress Test JMeter `5.6.3` |
+| **Ahmad Alina Jagad** | `251240001610` | Backend PoC Node.js Stdlib, Uji Integrasi (`7/7 PASS`) & Stress Test JMeter `5.6.3` |
 
 ---
 
@@ -97,7 +97,7 @@ Siapkan tepat **4 kelompok jendela** ini sebelum menekan *Start Recording*:
 
 ### 3.2 Panduan Teknis Rekaman Suara Thalia (Single VO)
 - **Karakter suara:** Tenang, jelas, percaya diri, dan ramah, seperti sedang mempresentasikan hasil riset di depan dosen secara langsung (bukan terburu-buru dan bukan datar seperti membaca daftar belanja).
-- **Tempo ideal:** **`140 - 155` kata per menit** (total naskah **`2.090` kata** = **`13:30 - 14:45`**, tetap aman di bawah batas `15:00`). Jika membaca lebih santai pada Scene 01, 06, 07, atau 08, cukup tahan *freeze-frame* klip `.webm` 5-10 detik di editor.
+- **Tempo ideal:** **`140 - 155` kata per menit** (total naskah **`2.101` kata** = **`13:30 - 14:45`**, tetap aman di bawah batas `15:00`). Jika membaca lebih santai pada Scene 01, 06, 07, atau 08, cukup tahan *freeze-frame* klip `.webm` 5-10 detik di editor.
 - **Jarak & posisi mic:** `12 - 15 cm` dari mulut, agak miring sekitar `30 derajat` supaya huruf `P`, `B`, dan `T` tidak meletup.
 - **Trik anti salah ucap:** Rekam **per scene** (12 file audio terpisah atau 12 klik rekam di Clipchamp). Kalau keseleo lidah di Scene 08, cukup ulang Scene 08 (`75 detik`) tanpa mengulang dari awal.
 - **Pengaturan audio (OBS / editor):** `Noise Suppression (RNNoise)` -> `Compressor (rasio 3:1)` -> `Limiter (-1.5 dB)`. Target volume akhir sekitar **`-14 LUFS`**.
@@ -122,7 +122,7 @@ Siapkan tepat **4 kelompok jendela** ini sebelum menekan *Start Recording*:
 | **06** | 3 · Figma & Demo | `06:05 - 06:55` | `00:50` | [scene_06_figma_baseline_00m50s.webm](video_footage_single_vo/scene_06_figma_baseline_00m50s.webm) | Figma baseline 45 layar: Page 3 DS, Page 1 Mobile, Page 2 Web | **UI 20%** |
 | **07** | 3 · Figma & Demo | `06:55 - 08:15` | `01:20` | [scene_07_live_demo_part1_01m20s.webm](video_footage_single_vo/scene_07_live_demo_part1_01m20s.webm) | **Live Web App (1):** Login, TV, 12 Poli, Pasien, Resepsionis, Perawat | **UI 20%** |
 | **08** | 3 · Figma & Demo | `08:15 - 09:30` | `01:15` | [scene_08_live_demo_part2_01m15s.webm](video_footage_single_vo/scene_08_live_demo_part2_01m15s.webm) | **Live Web App (2):** Dokter, Apoteker, Kasir, Direktur, Admin | **UI 20%** |
-| **09** | 4 · Kode & JMeter | `09:30 - 11:05` | `01:35` | [scene_09_kode_backend_npm_test_01m35s.webm](video_footage_single_vo/scene_09_kode_backend_npm_test_01m35s.webm) | 3 file inti backend Node.js stdlib + output `npm test` `6/6 PASS` | **PoC 20%** |
+| **09** | 4 · Kode & JMeter | `09:30 - 11:05` | `01:35` | [scene_09_kode_backend_npm_test_01m35s.webm](video_footage_single_vo/scene_09_kode_backend_npm_test_01m35s.webm) | 3 file inti backend Node.js stdlib + output `npm test` `7/7 PASS` | **PoC 20%** |
 | **10** | 4 · Kode & JMeter | `11:05 - 12:00` | `00:55` | [scene_10_stress_test_jmeter_00m55s.webm](video_footage_single_vo/scene_10_stress_test_jmeter_00m55s.webm) | `run_jmeter_tests.ps1`, Smoke `174,41 RPS`, Stress `865,19 RPS` | **Test 15%** |
 | **11** | 4 · Kode & JMeter | `12:00 - 12:30` | `00:30` | [scene_11_dashboard_jmeter_00m30s.webm](video_footage_single_vo/scene_11_dashboard_jmeter_00m30s.webm) | **Live Dashboard HTML** Stress & Concurrency (`10 OK / 40 409`) | **Test 15%** |
 | **12** | 5 · Closing | `12:30 - 13:30` | `01:00` | [scene_12_paper_ieee_closing_01m00s.webm](video_footage_single_vo/scene_12_paper_ieee_closing_01m00s.webm) | Paper IEEE 6 halaman (`TABEL I-VIII`) & End Card kredit tim | **Paper 20%** |
@@ -388,7 +388,7 @@ Siapkan tepat **4 kelompok jendela** ini sebelum menekan *Start Recording*:
 
 ---
 
-### Scene 09 · Bedah Kode PoC Backend & Hasil `npm test` (`6/6 PASS`)
+### Scene 09 · Bedah Kode PoC Backend & Hasil `npm test` (`7/7 PASS`)
 - **Babak:** 4 · Kode & JMeter (**Bobot UI/UX & PoC 20%**)
 - **Timestamp / Durasi:** `09:30 - 11:05` (`1 menit 35 detik`)
 - **Video Bisu Siap Dubbing:** [scene_09_kode_backend_npm_test_01m35s.webm](video_footage_single_vo/scene_09_kode_backend_npm_test_01m35s.webm)
@@ -406,9 +406,9 @@ Siapkan tepat **4 kelompok jendela** ini sebelum menekan *Start Recording*:
 | `9B` | `09:42 - 10:10` | `28 dtk` | Kode asli [InventoryRepository.js](../04_PoC_Backend/src/repositories/InventoryRepository.js) dengan sorotan emas pada `class AsyncMutex`, `#stockStore`, `this.#usableQty(record, nowMs)`, `OutOfStockError`, `expiryDate.localeCompare`, dan `isExpired`. | Ikuti baris `24-34` lalu turun ke `250-282`. | Ini bukti kode **Information Hiding + Anti Over-Dispensing + FEFO**. |
 | `9C` | `10:10 - 10:32` | `22 dtk` | Kode asli [EPrescriptionFacade.js](../04_PoC_Backend/src/facades/EPrescriptionFacade.js) dengan sorotan pada `getIdempotentResult`, `reserveAndDeduct`, `etiketId`, `eventBus.emit(PRESCRIPTION_DISPENSED_EVENT)`, dan `returnPrescription` (`CANCELLED`). | Tunjuk alur atas (`dispense`) lalu bawah (`return`). | Ini bukti **Facade Pattern + Kompensasi Retur**. |
 | `9D` | `10:32 - 10:45` | `13 dtk` | Kode asli [BillingObserver.js](../04_PoC_Backend/src/observers/BillingObserver.js) baris `1-36`, sorotan pada baris `1` (`import crypto` saja!) dan `this.eventBus.on(...)`. | Arahkan kursor ke baris paling atas file. | Bukti keras **0 import `InventoryRepository`**. |
-| `9E` | `10:45 - 11:05` | `20 dtk` | Output terminal asli `npm test`: seluruh 6 centang hijau `✔`, `tests 6`, `pass 6`, `fail 0`, `duration_ms 3981.5047`. | Jika manual, ketik `npm test` dan tunggu hasil hijau muncul. | Baca ringkasan ke-6 skenario dengan tenang. |
+| `9E` | `10:45 - 11:05` | `20 dtk` | Output terminal asli `npm test`: seluruh 7 centang hijau `✔`, `tests 7`, `pass 7`, `fail 0`. | Jika manual, ketik `npm test` dan tunggu hasil hijau muncul. | Baca ringkasan ke-7 skenario dengan tenang. |
 
-#### Naskah VO Siap Baca (Thalia · 224 kata · ~141 wpm)
+#### Naskah VO Siap Baca (Thalia · 235 kata · ~148 wpm)
 > `[09:30]` Sekarang kita buktikan rancangan tadi langsung di sisi **kode backend**. Seluruh *Proof-of-Concept* dibangun murni dengan **Node.js 24 standard library**, tanpa satu pun paket npm pihak ketiga, sehingga ringan dan bebas risiko celah dependensi luar. `[jeda 0,5 dtk]`
 >
 > `[09:42]` Pertama, pada **`InventoryRepository.js`**. Data stok disimpan dalam *private field* **`#stockStore`** untuk menegakkan *Information Hiding*, sehingga modul luar mustahil mengubah batch atau lokasi rak secara langsung. Saat penebusan terjadi, setiap kode obat dikunci antrean **`AsyncMutex`** agar diproses satu per satu secara atomik. Sistem menghitung stok layak edar lewat *method* **`#usableQty`**, mengurutkan batch berdasarkan tanggal kedaluwarsa terdekat secara **FEFO**, otomatis melewati batch yang sudah kedaluwarsa, dan melempar **`OutOfStockError`** jika stok kurang. `[jeda 1 dtk]`
@@ -417,7 +417,7 @@ Siapkan tepat **4 kelompok jendela** ini sebelum menekan *Start Recording*:
 >
 > `[10:32]` Ketiga, pada **`BillingObserver.js`**. Perhatikan baris paling atas file: hanya ada `import crypto`, **tidak ada impor `InventoryRepository` sama sekali**. Tagihan dibuat murni dari pendengar event bus. `[jeda 1 dtk]`
 >
-> `[10:45]` Ketika kita jalankan **`npm test`**, seluruh **enam skenario uji integrasi otomatis lulus 100 persen** dalam waktu sekitar `4 detik`: RBAC tujuh peran, alur rumah sakit *end-to-end*, ABAC Break-Glass dan rantai SHA-256, klarifikasi serta retur kompensasi, *idempotency* dan balapan 50 *thread*, hingga tes regresi prefix 12 poli, wajib PIN 6 digit, admisi kamar, dan intake IGD.
+> `[10:45]` Ketika kita jalankan **`npm test`**, seluruh **tujuh skenario uji integrasi otomatis lulus 100 persen**: RBAC tujuh peran, alur rumah sakit *end-to-end*, ABAC Break-Glass dan rantai SHA-256, klarifikasi serta retur kompensasi, *idempotency* dan balapan 50 *thread*, tes regresi 12 poli plus admisi bed dan IGD, hingga pengerasan lock per-resep, retur seed lunas, CDSS duplikat dan DDI lintas resep aktif, logout JWT, header CSP, serta persistensi snapshot JSON.
 
 #### Bekal Pemahaman Thalia
 - **Tanda pagar `#` di JavaScript (`#stockStore`, `#usableQty`):** Fitur resmi JavaScript modern agar variabel benar-benar **terkunci privat** di dalam kelas. Kode di file lain bahkan akan ditolak jika memaksa membacanya.
@@ -499,7 +499,7 @@ Siapkan tepat **4 kelompok jendela** ini sebelum menekan *Start Recording*:
 | :---: | :---: | :---: | :--- | :--- | :--- |
 | `12A` | `12:30 - 12:41` | `11 dtk` | Spread **Paper IEEE Halaman 1 & 2** (Abstrak, Pendahuluan, SRS `v1.1`, 7 peran RBAC+ABAC). | Jika manual, gulir halus halaman 1 ke 2. | Mulai merangkum seluruh perjalanan proyek. |
 | `12B` | `12:41 - 12:52` | `11 dtk` | Spread **Paper IEEE Halaman 3 & 4** (IEEE 42010, 3 Pilar Parnas, Gambar 1-4, Figma 45 layar & Web Portal). | Gulir halus halaman 3 ke 4. | Tempo tenang, tidak buru-buru. |
-| `12C` | `12:52 - 13:05` | `13 dtk` | Spread **Paper IEEE Halaman 5 & 6** (tersorot: kode `#usableQty`, `6/6 pass`, **Tabel VI-VIII** termasuk **Tabel VII JMeter `865,19 RPS`**, Kesimpulan & Daftar Pustaka). | Berhenti sejenak pada **Tabel VII** dan **Daftar Pustaka**. | Sampaikan **catatan transparansi PoC**. |
+| `12C` | `12:52 - 13:05` | `13 dtk` | Spread **Paper IEEE Halaman 5 & 6** (tersorot: kode `#usableQty`, `7/7 pass`, **Tabel VI-VIII** termasuk **Tabel VII JMeter `865,19 RPS`**, Kesimpulan & Daftar Pustaka). | Berhenti sejenak pada **Tabel VII** dan **Daftar Pustaka**. | Sampaikan **catatan transparansi PoC**. |
 | `12D` | `13:05 - 13:30` | `25 dtk` | **End Card** layar penuh berlatar paviliun Fons Vitae: 3 kotak capaian (`865,19 RPS`, `0% Over-Dispensing`, `Isolasi Penuh`), salam penutup, dan 4 kartu anggota Kelompok 4 beserta NIM. | Diam tenang hingga video berakhir di `13:30`. | BGM piano pelan *fade in* (`-28 dB`) mulai `13:05`, tahan 2-3 detik setelah salam selesai. |
 
 #### Naskah VO Siap Baca (Thalia · 132 kata · ~132 wpm)
@@ -520,7 +520,7 @@ Siapkan tepat **4 kelompok jendela** ini sebelum menekan *Start Recording*:
 cd "c:\TUGAS AKHIR PAK GUH\04_PoC_Backend"
 npm run dev
 
-# 2. Jalankan uji integrasi di VS Code (Scene 09) -> 6/6 PASS
+# 2. Jalankan uji integrasi di VS Code (Scene 09) -> 7/7 PASS
 npm test
 
 # 3. Matikan server demo dulu (Ctrl+C), lalu jalankan Stress Test JMeter (Scene 10 & 11)
@@ -583,12 +583,14 @@ Video presentasi dan walkthrough proyek akhir mata kuliah Analisis dan Desain Pe
 
 Dosen Pengampu: Bapak Teguh Tamrin, S.Kom., M.Kom.
 Studi Kasus: Opsi B, Skema 2 - Redesain Arsitektur SIMRS Multi-Platform & Modul E-Prescription Obat (Fons Vitae Foundation - In Vita, Spes.)
+Repositori GitHub: https://github.com/alwinidzam/Tugas-Akhir-Pak-Teguh
+Prototipe Baseline Figma (45 Layar): https://www.figma.com/design/7GIwcDh7zBJHCS7UEJWD77
 
 Anggota Kelompok 4:
 1. Thalia Alfi Wahab (251240001658) - SRS IEEE 29148 v1.1, Use Case, RTM, Paper IEEE & Voice-Over
 2. Muhammad Alwi Nidzam (251240001589) - Arsitektur ISO/IEC/IEEE 42010, 3 Pilar David Parnas & Deployment 5.000 Users
 3. Muhammad Azidun Naim (251240001639) - Prototipe 45 Layar Figma, Design System & QA UI 7 Peran
-4. Ahmad Alina Jagad (251240001610) - Backend PoC Node.js Stdlib (6/6 PASS) & Stress Test Apache JMeter 5.6.3
+4. Ahmad Alina Jagad (251240001610) - Backend PoC Node.js Stdlib (7/7 PASS) & Stress Test Apache JMeter 5.6.3
 
 Daftar Chapter:
 00:00 Pembukaan, Perkenalan Kelompok 4 & Struktur Proyek
@@ -599,7 +601,7 @@ Daftar Chapter:
 06:05 Baseline UI/UX Figma 45 Layar & Design System
 06:55 Live Demo Web App (1): Publik, Pasien, Resepsionis & Perawat
 08:15 Live Demo Web App (2): Dokter, Apoteker, Kasir, Direktur & Admin
-09:30 Bedah Kode PoC Backend Node.js Stdlib & Uji Integrasi (6/6 PASS)
+09:30 Bedah Kode PoC Backend Node.js Stdlib & Uji Integrasi (7/7 PASS)
 11:05 Stress Test Apache JMeter 5.6.3 (865,19 RPS, p95 83 ms)
 12:00 Bukti HTML Dashboard JMeter & Uji Concurrency 50 Thread (10 OK / 40 409)
 12:30 Ringkasan Paper IEEE 6 Halaman & Penutup
