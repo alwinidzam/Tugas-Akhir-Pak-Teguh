@@ -1,0 +1,18 @@
+# Local archive of superseded drafts
+_arsip/
+
+# Large silent screen-recording footage (>100 MB exceeds GitHub file limit)
+06_Paper_IEEE_dan_Video/video_footage_single_vo/
+
+# Raw JMeter run logs (keep results_summary.json, statistics.json, and HTML reports)
+05_Stress_Test/*/jmeter.log
+05_Stress_Test/*/results.jtl
+
+# OS, editor, and Office lock artifacts
+~$*.docx
+~$*.xlsx
+~$*.pptx
+*.tmp
+.DS_Store
+Thumbs.db
+node_modules/

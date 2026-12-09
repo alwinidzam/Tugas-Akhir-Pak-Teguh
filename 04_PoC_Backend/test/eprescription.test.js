@@ -1,0 +1,531 @@
+import { describe, it, beforeEach, afterEach } from "node:test";
+import assert from "node:assert/strict";
+import { createAppServer } from "../src/server.js";
+
+async function startTestServer(options = {}) {
+  const ctx = createAppServer({ jwtSecret: "unit-test-secret", allowTestReset: true, ...options });
+  await new Promise((resolve) => ctx.server.listen(0, "127.0.0.1", resolve));
+  const addr = ctx.server.address();
+  return {
+    ...ctx,
+    baseUrl: `http://127.0.0.1:${addr.port}`,
+    close: () => new Promise((resolve) => ctx.server.close(resolve)),
+  };
+}
+
+async function login(baseUrl, identifier, password = "FonsVitae#2026") {
+  const res = await fetch(`${baseUrl}/api/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ identifier, password }),
+  });
+  assert.equal(res.status, 200, `Login gagal untuk ${identifier}`);
+  return res.json();
+}
+
+describe("SIMRS Fons Vitae Foundation — 7-Role RBAC, Clinical Safety, FEFO & Anti Over-Dispensing", () => {
+  let app;
+
+  beforeEach(async () => {
+    app = await startTestServer({ simulateIoMs: 2 });
+  });
+
+  afterEach(async () => {
+    await app.close();
+  });
+
+  it("Unified Login & Strict 7-Role RBAC: server resolves role; client cannot spoof role; segregation enforced", async () => {
+    // 1. Unauthenticated blocked (401)
+    const noAuth = await fetch(`${app.baseUrl}/api/prescriptions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ patientId: "RM-2026-00412", drugCode: "DRUG-PARA-500", qty: 2 }),
+    });
+    assert.equal(noAuth.status, 401);
+
+    // 2. Wrong password rejected (401)
+    const badLogin = await fetch(`${app.baseUrl}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ identifier: "dokter@fonsvitae.org", password: "wrong-password" }),
+    });
+    assert.equal(badLogin.status, 401);
+
+    // 3. Even if caller passes rogue `role: "admin"` in body, server resolves authoritative role from DB
+    const nurseLoginRes = await fetch(`${app.baseUrl}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ identifier: "perawat@fonsvitae.org", password: "FonsVitae#2026", role: "admin" }),
+    });
+    assert.equal(nurseLoginRes.status, 200);
+    const nurseSession = await nurseLoginRes.json();
+    assert.equal(nurseSession.user.role, "perawat");
+
+    const { accessToken: dokterToken } = await login(app.baseUrl, "dokter@fonsvitae.org");
+    const { accessToken: apotekerToken } = await login(app.baseUrl, "apoteker@fonsvitae.org");
+    const { accessToken: adminToken } = await login(app.baseUrl, "admin@fonsvitae.org");
+    const { accessToken: direkturToken } = await login(app.baseUrl, "direktur@fonsvitae.org");
+
+    // 4. Apoteker FORBIDDEN to create prescription (403)
+    const pharmCreateRx = await fetch(`${app.baseUrl}/api/prescriptions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apotekerToken}` },
+      body: JSON.stringify({ patientId: "RM-2026-00413", drugCode: "DRUG-PARA-500", qty: 2 }),
+    });
+    assert.equal(pharmCreateRx.status, 403);
+
+    // 5. Apoteker FORBIDDEN to read cashier billing ledger (403)
+    const pharmBilling = await fetch(`${app.baseUrl}/api/billing/invoices`, {
+      headers: { Authorization: `Bearer ${apotekerToken}` },
+    });
+    assert.equal(pharmBilling.status, 403);
+
+    // 6. Admin FORBIDDEN to write clinical prescription (Least Privilege — no clinical God-Mode)
+    const adminCreateRx = await fetch(`${app.baseUrl}/api/prescriptions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({ patientId: "RM-2026-00413", drugCode: "DRUG-PARA-500", qty: 2 }),
+    });
+    assert.equal(adminCreateRx.status, 403);
+
+    // 7. Direktur FORBIDDEN to access raw encounters / clinical charts, allowed Executive Report
+    const dirEncounters = await fetch(`${app.baseUrl}/api/encounters`, {
+      headers: { Authorization: `Bearer ${direkturToken}` },
+    });
+    assert.equal(dirEncounters.status, 403);
+
+    const dirReport = await fetch(`${app.baseUrl}/api/reports/executive`, {
+      headers: { Authorization: `Bearer ${direkturToken}` },
+    });
+    assert.equal(dirReport.status, 200);
+
+    // 8. Dokter FORBIDDEN to dispense medication (403)
+    const createRes = await fetch(`${app.baseUrl}/api/prescriptions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${dokterToken}` },
+      body: JSON.stringify({ patientId: "RM-2026-00413", drugCode: "DRUG-PARA-500", qty: 2, clinicalPin: "123456" }),
+    });
+    assert.equal(createRes.status, 201);
+    const { data: rx } = await createRes.json();
+
+    const docDispense = await fetch(`${app.baseUrl}/api/prescriptions/${rx.prescriptionId}/dispense`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${dokterToken}`, "Idempotency-Key": "KEY-FORBIDDEN" },
+    });
+    assert.equal(docDispense.status, 403);
+  });
+
+  it("End-to-End Real Hospital Workflow: Resepsionis -> Perawat (NEWS2) -> Dokter (SOAP+CDSS) -> Apoteker (FEFO+Etiket) -> Kasir (BPJS/Umum)", async () => {
+    const { accessToken: resToken } = await login(app.baseUrl, "resepsionis@fonsvitae.org");
+    const { accessToken: nurseToken } = await login(app.baseUrl, "perawat@fonsvitae.org");
+    const { accessToken: docToken } = await login(app.baseUrl, "dokter@fonsvitae.org");
+    const { accessToken: pharmToken } = await login(app.baseUrl, "apoteker@fonsvitae.org");
+
+    // 1. Resepsionis registers new patient (UMUM) & books with auto check-in
+    const patRes = await fetch(`${app.baseUrl}/api/patients`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${resToken}` },
+      body: JSON.stringify({
+        nik: "3320011905920009",
+        fullName: "Rizky Pratama",
+        birthDate: "1992-05-19",
+        payerType: "UMUM",
+      }),
+    });
+    assert.equal(patRes.status, 201);
+    const { data: patient } = await patRes.json();
+
+    const encRes = await fetch(`${app.baseUrl}/api/encounters`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${resToken}` },
+      body: JSON.stringify({
+        patientId: patient.patientId,
+        scheduleId: "SCH-DALAM-01",
+        chiefComplaint: "Demam tinggi dan batuk",
+        autoCheckIn: true,
+      }),
+    });
+    assert.equal(encRes.status, 201);
+    const { data: enc } = await encRes.json();
+    assert.equal(enc.status, "CHECKED_IN");
+
+    // 2. Doctor cannot consult BEFORE nurse completes triage (422 TRIAGE_REQUIRED)
+    const prematureConsult = await fetch(`${app.baseUrl}/api/encounters/${enc.encounterId}/consultation`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${docToken}` },
+      body: JSON.stringify({ subjective: "Demam", diagnosisCode: "J06.9", diagnosisName: "ISPA" }),
+    });
+    assert.equal(prematureConsult.status, 422);
+
+    // 3. Nurse performs Triage (computes NEWS2, BMI, MAP & saves allergy "Penisilin")
+    const triageRes = await fetch(`${app.baseUrl}/api/encounters/${enc.encounterId}/triage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${nurseToken}` },
+      body: JSON.stringify({
+        systolicBp: 124,
+        diastolicBp: 80,
+        heartRate: 96,
+        respiratoryRate: 20,
+        temperatureC: 38.6,
+        spo2Pct: 97,
+        weightKg: 70,
+        heightCm: 175,
+        painScale: 4,
+        allergies: ["Penisilin"],
+        nursingNotes: "Riwayat ruam obat golongan penisilin",
+      }),
+    });
+    assert.equal(triageRes.status, 200);
+    const { data: triaged } = await triageRes.json();
+    assert.equal(triaged.status, "TRIAGE_DONE");
+    assert.equal(triaged.triage.assessment.bmi, 22.9);
+    assert.equal(triaged.triage.assessment.feverFlag, true);
+
+    // 4. Receptionist privacy check: clinicalRecord is masked to null for resepsionis
+    const resList = await fetch(`${app.baseUrl}/api/encounters`, {
+      headers: { Authorization: `Bearer ${resToken}` },
+    });
+    const resEncJson = await resList.json();
+    const resView = resEncJson.data.find((e) => e.encounterId === enc.encounterId);
+    assert.equal(resView.clinicalRecord, null);
+
+    // 5. Doctor saves CPPT/SOAP
+    const consultRes = await fetch(`${app.baseUrl}/api/encounters/${enc.encounterId}/consultation`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${docToken}` },
+      body: JSON.stringify({
+        subjective: "Demam 2 hari, batuk kering",
+        objective: "Faring hiperemis",
+        diagnosisCode: "J06.9",
+        diagnosisName: "Infeksi Saluran Pernapasan Akut",
+        plan: "Terapi simptomatik",
+        labOrders: ["Darah Rutin"],
+      }),
+    });
+    assert.equal(consultRes.status, 200);
+
+    // 6. CDSS Allergy Block: prescribing Amoxicillin to a Penisilin-allergic patient MUST return 422!
+    const allergyBlocked = await fetch(`${app.baseUrl}/api/prescriptions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${docToken}` },
+      body: JSON.stringify({
+        patientId: patient.patientId,
+        encounterId: enc.encounterId,
+        items: [{ drugCode: "DRUG-AMOX-500", qty: 10, dosage: "3x1 sesudah makan" }],
+      }),
+    });
+    assert.equal(allergyBlocked.status, 422);
+    const allergyJson = await allergyBlocked.json();
+    assert.equal(allergyJson.error, "ALLERGY_CONTRAINDICATION");
+
+    // 7. Doctor prescribes safe multi-item Rx (Paracetamol + Omeprazole)
+    const rxRes = await fetch(`${app.baseUrl}/api/prescriptions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${docToken}` },
+      body: JSON.stringify({
+        patientId: patient.patientId,
+        encounterId: enc.encounterId,
+        clinicalPin: "123456",
+        items: [
+          { drugCode: "DRUG-PARA-500", qty: 10, dosage: "3x1 bila demam" },
+          { drugCode: "DRUG-RACE-01", qty: 2, dosage: "1x1 sebelum makan" },
+        ],
+      }),
+    });
+    assert.equal(rxRes.status, 201);
+    const { data: rx } = await rxRes.json();
+    assert.equal(rx.items.length, 2);
+
+    // 8. Pharmacist dispenses with FEFO + PIN + Idempotency -> generates E-Etiket & Observer Invoice
+    const dispRes = await fetch(`${app.baseUrl}/api/prescriptions/${rx.prescriptionId}/dispense`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${pharmToken}`,
+        "Idempotency-Key": "E2E-DISP-01",
+      },
+      body: JSON.stringify({ clinicalPin: "123456" }),
+    });
+    assert.equal(dispRes.status, 200);
+    const dispJson = await dispRes.json();
+    assert.equal(dispJson.data.eEtiket.length, 2);
+    assert.equal(dispJson.data.dispensing.items[0].allocatedBatches[0].batchNo, "BATCH-PARA-27A");
+
+    // 9. Cashier views itemized invoice (Consult 75k + Lab 65k + Drugs 25k + 16k = 181k) & pays
+    const invRes = await fetch(`${app.baseUrl}/api/billing/invoices`, {
+      headers: { Authorization: `Bearer ${resToken}` },
+    });
+    const invJson = await invRes.json();
+    const targetInv = invJson.data.find((i) => i.prescriptionId === rx.prescriptionId);
+    assert.equal(targetInv.totalAmountIdr, 181000);
+    assert.equal(targetInv.status, "UNPAID");
+
+    const payRes = await fetch(`${app.baseUrl}/api/billing/invoices/${targetInv.invoiceId}/pay`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${resToken}` },
+      body: JSON.stringify({ paymentMethod: "TUNAI", tenderedAmountIdr: 200000 }),
+    });
+    assert.equal(payRes.status, 200);
+    const paidJson = await payRes.json();
+    assert.equal(paidJson.data.status, "PAID");
+    assert.equal(paidJson.data.changeIdr, 19000);
+    assert.ok(paidJson.data.receiptNumber.startsWith("KWT-"));
+  });
+
+  it("ABAC Unit Scoping, Emergency Break-Glass, Patient Anti-IDOR & SHA-256 Audit Chain Integrity", async () => {
+    const { accessToken: docAnakToken } = await login(app.baseUrl, "dokter.anak@fonsvitae.org");
+    const { accessToken: adminToken } = await login(app.baseUrl, "admin@fonsvitae.org");
+    const { accessToken: pat1Token } = await login(app.baseUrl, "pasien@fonsvitae.org");
+
+    // 1. Pediatric doctor blocked from consulting POLI-DALAM encounter without Break-Glass
+    const blocked = await fetch(`${app.baseUrl}/api/encounters/ENC-2026-001/consultation`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${docAnakToken}` },
+      body: JSON.stringify({ subjective: "Cek", diagnosisCode: "R50.9", diagnosisName: "Demam" }),
+    });
+    assert.equal(blocked.status, 403);
+
+    // 2. Emergency Break-Glass with mandatory clinical reason succeeds & logs Break-Glass alert
+    const bgRes = await fetch(`${app.baseUrl}/api/encounters/ENC-2026-001/consultation`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${docAnakToken}` },
+      body: JSON.stringify({
+        subjective: "Demam mendadak, dokter poli berhalangan",
+        diagnosisCode: "R50.9",
+        diagnosisName: "Demam Akut",
+        breakGlass: true,
+        breakGlassReason: "Konsultasi darurat dokter pengganti piket",
+      }),
+    });
+    assert.equal(bgRes.status, 200);
+
+    // 3. Patient 1 cannot cancel Patient 2's encounter (IDOR blocked 403)
+    const idorCancel = await fetch(`${app.baseUrl}/api/encounters/ENC-2026-002/cancel`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${pat1Token}` },
+      body: JSON.stringify({ reason: "Iseng" }),
+    });
+    assert.equal(idorCancel.status, 403);
+
+    // 4. Admin verifies immutable SHA-256 Audit Chain & sees Break-Glass entry
+    const auditRes = await fetch(`${app.baseUrl}/api/audit-logs?breakGlass=true`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(auditRes.status, 200);
+    const auditJson = await auditRes.json();
+    assert.equal(auditJson.integrity.valid, true);
+    assert.equal(auditJson.summary.breakGlassCount, 1);
+    assert.equal(auditJson.data[0].breakGlass, true);
+  });
+
+  it("Pharmacist Clarification -> No-Delete Doctor Revision Chain -> Dispense -> Medication Return Compensation", async () => {
+    const { accessToken: docToken } = await login(app.baseUrl, "dokter@fonsvitae.org");
+    const { accessToken: pharmToken } = await login(app.baseUrl, "apoteker@fonsvitae.org");
+    const { accessToken: resToken } = await login(app.baseUrl, "resepsionis@fonsvitae.org");
+
+    // 1. Doctor issues Rx with Major DDI (Omeprazole + Clopidogrel) -> warning recorded
+    const createRes = await fetch(`${app.baseUrl}/api/prescriptions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${docToken}` },
+      body: JSON.stringify({
+        patientId: "RM-2026-00413",
+        items: [
+          { drugCode: "DRUG-RACE-01", qty: 2, dosage: "1x1" },
+          { drugCode: "DRUG-CLOP-75", qty: 2, dosage: "1x1" },
+        ],
+      }),
+    });
+    assert.equal(createRes.status, 201);
+    const { data: rxV1 } = await createRes.json();
+    assert.equal(rxV1.safetyReport.interactions.length, 1);
+    assert.equal(rxV1.safetyReport.interactions[0].severity, "MAJOR");
+
+    // 2. Pharmacist requests clarification
+    const clarifyRes = await fetch(`${app.baseUrl}/api/prescriptions/${rxV1.prescriptionId}/clarify`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${pharmToken}` },
+      body: JSON.stringify({ reason: "Interaksi mayor Omeprazole + Clopidogrel, mohon ganti obat." }),
+    });
+    assert.equal(clarifyRes.status, 200);
+
+    // 3. Doctor revises Rx -> old Rx becomes REVISED (not deleted), new v2 is PENDING
+    const reviseRes = await fetch(`${app.baseUrl}/api/prescriptions/${rxV1.prescriptionId}/revise`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${docToken}` },
+      body: JSON.stringify({
+        items: [{ drugCode: "DRUG-PARA-500", qty: 5, dosage: "3x1 sesudah makan" }],
+      }),
+    });
+    assert.equal(reviseRes.status, 201);
+    const { data: revData } = await reviseRes.json();
+    assert.equal(revData.revisedOld.status, "REVISED");
+    assert.equal(revData.activeNew.version, 2);
+
+    // 4. Pharmacist dispenses v2 (1000 -> 995), then processes Medication Return (995 -> 1000) & BPJS invoice voided
+    const dispRes = await fetch(`${app.baseUrl}/api/prescriptions/${revData.activeNew.prescriptionId}/dispense`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${pharmToken}`, "Idempotency-Key": "REV-DISP-1" },
+    });
+    assert.equal(dispRes.status, 200);
+
+    const retRes = await fetch(`${app.baseUrl}/api/prescriptions/${revData.activeNew.prescriptionId}/return`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${pharmToken}` },
+      body: JSON.stringify({ reason: "Pasien sudah memiliki stok Paracetamol di rumah" }),
+    });
+    assert.equal(retRes.status, 200);
+
+    const stockAfter = await fetch(`${app.baseUrl}/api/inventory/DRUG-PARA-500`, {
+      headers: { Authorization: `Bearer ${pharmToken}` },
+    });
+    const stockJson = await stockAfter.json();
+    assert.equal(stockJson.data.availableQty, 1000);
+
+    const invAfter = await fetch(`${app.baseUrl}/api/billing/invoices`, {
+      headers: { Authorization: `Bearer ${resToken}` },
+    });
+    const invJson = await invAfter.json();
+    const returnedInv = invJson.data.find((i) => i.prescriptionId === revData.activeNew.prescriptionId);
+    assert.equal(returnedInv.status, "VOID_RETURNED");
+  });
+
+  it("NFR-04 Idempotency & 50-Thread Concurrency Race + NFR-05 Parnas Information Hiding", async () => {
+    const { accessToken: pharmToken } = await login(app.baseUrl, "apoteker@fonsvitae.org");
+    const { accessToken: resToken } = await login(app.baseUrl, "resepsionis@fonsvitae.org");
+
+    // 50 concurrent dispense requests against 10 stock -> strictly 10x200 OK, 40x409 Conflict, final stock = 0
+    const requests = Array.from({ length: 50 }, (_, idx) =>
+      fetch(`${app.baseUrl}/api/prescriptions/RX-RACE-${idx + 1}/dispense`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${pharmToken}`,
+          "Idempotency-Key": `RACE-TEST-${idx + 1}`,
+        },
+      }),
+    );
+
+    const responses = await Promise.all(requests);
+    const statuses = responses.map((r) => r.status);
+    assert.equal(statuses.filter((s) => s === 200).length, 10);
+    assert.equal(statuses.filter((s) => s === 409).length, 40);
+
+    // Replaying an already-succeeded Idempotency-Key returns 200 replay without double deduction
+    const replay = await fetch(`${app.baseUrl}/api/prescriptions/RX-RACE-1/dispense`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${pharmToken}`,
+        "Idempotency-Key": "RACE-TEST-1",
+      },
+    });
+    assert.equal(replay.status, 200);
+    const replayJson = await replay.json();
+    assert.equal(replayJson.data.idempotentReplay, true);
+
+    // Public DTO hides internal DB columns (Parnas Information Hiding)
+    const stockRes = await fetch(`${app.baseUrl}/api/inventory/DRUG-RACE-01`, {
+      headers: { Authorization: `Bearer ${pharmToken}` },
+    });
+    const stockJson = await stockRes.json();
+    assert.equal(stockJson.data.availableQty, 0);
+    assert.equal("internal_batch_sku" in stockJson.data, false);
+    assert.equal("internal_warehouse_rack" in stockJson.data, false);
+
+    // Exactly 10 decoupled BillingObserver invoices generated
+    const invRes = await fetch(`${app.baseUrl}/api/billing/invoices`, {
+      headers: { Authorization: `Bearer ${resToken}` },
+    });
+    const invJson = await invRes.json();
+    assert.equal(invJson.count, 10);
+  });
+
+  it("Queue Uniqueness & Prefix, Clinical PIN Enforcement, Bed Admission, IGD Intake & E-Etiket Sync", async () => {
+    const { accessToken: adminToken } = await login(app.baseUrl, "admin@fonsvitae.org");
+    const { accessToken: resToken } = await login(app.baseUrl, "resepsionis@fonsvitae.org");
+    const { accessToken: nurseToken } = await login(app.baseUrl, "perawat@fonsvitae.org");
+    const { accessToken: pharmToken } = await login(app.baseUrl, "apoteker@fonsvitae.org");
+
+    // 1. Unique queue sequence (starts after seeded A-043) and clinic-specific prefix
+    const b1 = await fetch(`${app.baseUrl}/api/encounters`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${resToken}` },
+      body: JSON.stringify({ patientId: "RM-2026-00412", scheduleId: "SCH-DALAM-01", payerType: "UMUM", autoCheckIn: true }),
+    }).then((r) => r.json());
+    assert.equal(b1.data.queueNumber, "A-044");
+
+    const b2 = await fetch(`${app.baseUrl}/api/encounters`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${resToken}` },
+      body: JSON.stringify({ patientId: "RM-2026-00412", scheduleId: "SCH-GIGI-01", payerType: "UMUM", autoCheckIn: true }),
+    }).then((r) => r.json());
+    assert.ok(b2.data.queueNumber.startsWith("G-"), `Expected G- prefix, got ${b2.data.queueNumber}`);
+
+    // 2. Clinical staff creation requires 6-digit clinicalPin
+    const badDoc = await fetch(`${app.baseUrl}/api/admin/users`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({ fullName: "dr. Tanpa PIN", email: "nopin@fonsvitae.org", role: "dokter", unitId: "POLI-DALAM", password: "Password#2026" }),
+    });
+    assert.equal(badDoc.status, 400);
+
+    const okDoc = await fetch(`${app.baseUrl}/api/admin/users`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({ fullName: "dr. Dengan PIN", email: "withpin@fonsvitae.org", role: "dokter", unitId: "POLI-DALAM", password: "Password#2026", clinicalPin: "654321" }),
+    });
+    assert.equal(okDoc.status, 201);
+    assert.equal((await okDoc.json()).data.hasClinicalPin, true);
+
+    // 3. Bed admission requires patientName and saves OCCUPIED; IGD intake works
+    const ops = await fetch(`${app.baseUrl}/api/hospital/operations`, { headers: { Authorization: `Bearer ${nurseToken}` } }).then((r) => r.json());
+    const freeBed = ops.data.beds.find((b) => b.status === "AVAILABLE");
+    const badAdmit = await fetch(`${app.baseUrl}/api/hospital/beds/${freeBed.bedId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${nurseToken}` },
+      body: JSON.stringify({ status: "OCCUPIED" }),
+    });
+    assert.equal(badAdmit.status, 400);
+    const okAdmit = await fetch(`${app.baseUrl}/api/hospital/beds/${freeBed.bedId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${nurseToken}` },
+      body: JSON.stringify({ status: "OCCUPIED", patientName: "Ny. Siti Uji", payerType: "BPJS" }),
+    });
+    assert.equal(okAdmit.status, 200);
+
+    const igdRes = await fetch(`${app.baseUrl}/api/hospital/igd`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${nurseToken}` },
+      body: JSON.stringify({ patientName: "Tn. Uji IGD", bay: "Resusitasi 2", triageLevel: "KUNING_WASPADA", complaint: "Sesak ringan", news2: 5 }),
+    });
+    assert.equal(igdRes.status, 201);
+
+    // 4. Admin demo reset restores full operational showcase (including RX-2026-803), E-Etiket has zero em dash, return syncs encounter to CANCELLED
+    const resetRes = await fetch(`${app.baseUrl}/api/admin/reset-demo`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${adminToken}` },
+      body: "{}",
+    });
+    assert.equal(resetRes.status, 200);
+    const disp = await fetch(`${app.baseUrl}/api/prescriptions/RX-2026-803/dispense`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${pharmToken}`, "Idempotency-Key": "TEST-SYNC-803" },
+      body: JSON.stringify({ clinicalPin: "123456" }),
+    }).then((r) => r.json());
+    assert.ok(disp.data, `Dispense failed: ${JSON.stringify(disp)}`);
+    assert.equal(disp.data.eEtiket[0].hospital, "Fons Vitae Foundation");
+
+    const ret = await fetch(`${app.baseUrl}/api/prescriptions/RX-2026-803/return`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${pharmToken}` },
+      body: JSON.stringify({ reason: "Batal tebus" }),
+    });
+    assert.equal(ret.status, 200);
+    const encList = await fetch(`${app.baseUrl}/api/encounters`, { headers: { Authorization: `Bearer ${resToken}` } }).then((r) => r.json());
+    const enc803 = encList.data.find((e) => e.encounterId === "ENC-2026-005");
+    assert.equal(enc803.status, "CANCELLED");
+
+    // 5. Patient /api/auth/me exposes verified allergies array
+    const { accessToken: patToken } = await login(app.baseUrl, "pasien@fonsvitae.org");
+    const me = await fetch(`${app.baseUrl}/api/auth/me`, { headers: { Authorization: `Bearer ${patToken}` } }).then((r) => r.json());
+    assert.ok(Array.isArray(me.data.allergies));
+  });
+});

@@ -1,0 +1,74 @@
+<?xml version="1.0" ?>
+<mxfile host="app.diagrams.net" modified="2026-12-03T16:00:00.000Z" agent="ADPL-PjBL" version="24.0.0" type="device">
+  <diagram id="diagram-1" name="Deployment Diagram IEEE 42010">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="950" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="2" value="IEEE 42010 Deployment View — High Concurrency SIMRS (Target 5.000 Users / &gt;= 300 RPS)" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fontSize=15;fillColor=#F7F4EC;strokeColor=#2B2B2B;strokeWidth=2;" parent="1" vertex="1">
+          <mxGeometry x="40" y="20" width="1500" height="860" as="geometry"/>
+        </mxCell>
+        <mxCell id="10" value="&lt;&lt;device&gt;&gt;&#10;Mobile App (Dokter/Pasien)&#10;HTTPS / REST JSON" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#FFFFFF;strokeColor=#6B0F22;strokeWidth=2;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="70" y="180" width="210" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="11" value="&lt;&lt;device&gt;&gt;&#10;Web Portal (Apotek/Kasir)&#10;HTTPS / REST JSON" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#FFFFFF;strokeColor=#6B0F22;strokeWidth=2;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="70" y="440" width="210" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="12" value="&lt;&lt;node&gt;&gt;&#10;Load Balancer&#10;(Round-Robin / Least-Conn&#10;Keep-Alive Pool)" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#F3E5E8;strokeColor=#6B0F22;strokeWidth=2;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="380" y="300" width="200" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="13" value="&lt;&lt;node&gt;&gt;&#10;API Gateway&#10;(OAuth2/JWT Auth,&#10;Rate Limiter, TLS)" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#E2E8F0;strokeColor=#0F172A;strokeWidth=2;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="670" y="300" width="210" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="14" value="&lt;&lt;executionEnvironment&gt;&gt;&#10;Prescription Service Node&#10;(Facade + Idempotency)" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#FFFFFF;strokeColor=#6B0F22;strokeWidth=2;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="970" y="110" width="240" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="15" value="&lt;&lt;executionEnvironment&gt;&gt;&#10;Inventory Service Node&#10;(Atomic Mutex Lock)" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#FAF0DC;strokeColor=#9A7432;strokeWidth=2;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="970" y="305" width="240" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="16" value="&lt;&lt;executionEnvironment&gt;&gt;&#10;Billing Service Node&#10;(Observer Worker)" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#E2E8F0;strokeColor=#0F172A;strokeWidth=2;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="970" y="510" width="240" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="17" value="&lt;&lt;datastore&gt;&gt;&#10;Redis Cache&#10;(Katalog Obat &amp; Lock)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="1310" y="110" width="180" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="18" value="&lt;&lt;database&gt;&gt;&#10;DB_Stok_Obat&#10;(Isolated)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#FAF0DC;strokeColor=#9A7432;strokeWidth=2;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="1310" y="305" width="180" height="105" as="geometry"/>
+        </mxCell>
+        <mxCell id="19" value="&lt;&lt;database&gt;&gt;&#10;DB_Billing &amp; DB_Resep&#10;(Isolated Schemas)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="1310" y="510" width="180" height="105" as="geometry"/>
+        </mxCell>
+        <mxCell id="20" value="PoC Lokal (Skema 2): Node.js v24 Keep-Alive Server (127.0.0.1:3000) + Apache JMeter 5.6.3 CLI" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5E8;strokeColor=#6B0F22;strokeWidth=2;fontStyle=1;fontSize=13;" parent="1" vertex="1">
+          <mxGeometry x="380" y="710" width="830" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="100" value="" style="endArrow=open;html=1;strokeWidth=1.8;" parent="1" edge="1" source="10" target="12">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="101" value="" style="endArrow=open;html=1;strokeWidth=1.8;" parent="1" edge="1" source="11" target="12">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="102" value="" style="endArrow=open;html=1;strokeWidth=1.8;" parent="1" edge="1" source="12" target="13">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="103" value="" style="endArrow=open;html=1;strokeWidth=1.8;" parent="1" edge="1" source="13" target="14">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="104" value="" style="endArrow=open;html=1;strokeWidth=1.8;" parent="1" edge="1" source="13" target="15">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="105" value="" style="endArrow=open;html=1;strokeWidth=1.8;" parent="1" edge="1" source="14" target="17">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="106" value="" style="endArrow=open;html=1;strokeWidth=1.8;" parent="1" edge="1" source="15" target="18">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="107" value="Async Event" style="endArrow=open;dashed=1;html=1;strokeColor=#6B0F22;strokeWidth=1.8;" parent="1" edge="1" source="14" target="16">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="108" value="" style="endArrow=open;html=1;strokeWidth=1.8;" parent="1" edge="1" source="16" target="19">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fons Vitae Foundation · Portal Layanan Rumah Sakit</title>
+  <meta
+    name="description"
+    content="Portal layanan rumah sakit Fons Vitae Foundation untuk pasien dan tenaga medis: 12 poliklinik spesialis, jadwal dokter langsung, layanan tersemat, rekam medis, farmasi klinis, dan kasir."
+  />
+  <link rel="icon" type="image/png" href="./assets/fons-vitae-emblem.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,500;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./brand-tokens.css" />
+</head>
+<body class="is-auth">
+  <a class="skip-link" href="#mainWorkspace">Lewati ke konten utama</a>
+
+  <!-- ====================================================================
+       PUBLIC / GUEST TOP BAR (Shown on Login, Guest Directory, Queue TV)
+       ==================================================================== -->
+  <header class="public-topbar" id="publicTopbar">
+    <div class="public-topbar-inner">
+      <div class="brand-lockup" id="publicBrandLockup">
+        <div class="brand-logo-slot">
+          <img src="./assets/fons-vitae-logo.png" alt="Logo Fons Vitae Foundation" />
+        </div>
+        <div class="brand-meta">
+          <p class="brand-name">FONS VITAE FOUNDATION</p>
+          <p class="brand-sub">
+            Rumah Sakit Rujukan &amp; Farmasi · <span class="brand-motto">In Vita, Spes.</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="topbar-utility">
+        <button type="button" id="guestDirBtn" class="btn-pill-soft">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span data-i18n="nav_clinics">12 Poliklinik &amp; Dokter</span>
+        </button>
+        <button type="button" id="queueBoardBtn" class="btn-pill-soft">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+          <span data-i18n="nav_queue">Layar Antrean</span>
+        </button>
+        <button type="button" id="publicEmergencyBtn" class="btn-emergency-pill">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          <span data-i18n="nav_er">IGD 24 Jam · 119</span>
+        </button>
+        <div class="lang-switch" role="group" aria-label="Pilih Bahasa">
+          <button type="button" class="lang-btn is-active" data-lang="id">ID</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="mainWorkspace">
+    <!-- ====================================================================
+         VIEW A: LUXURY EDITORIAL SPLIT LOGIN (PINTEREST INSET PAVILION)
+         ==================================================================== -->
+    <section id="authView" class="auth-shell" aria-label="Masuk Portal Fons Vitae Foundation">
+      <div class="auth-grid">
+        <!-- LEFT PANE: PURE WHITE AIRY MINIMAL FORM COLUMN -->
+        <div class="auth-form-pane">
+          <div class="auth-top-utility">
+            <button type="button" id="authEmergencyBtn" class="btn-emergency-link">
+              <span class="er-dot" aria-hidden="true"></span>
+              <span data-i18n="er_short">IGD 24 Jam · 119</span>
+            </button>
+            <div class="lang-switch" role="group" aria-label="Language Switcher">
+              <button type="button" class="lang-btn is-active" data-lang="id">ID</button>
+              <button type="button" class="lang-btn" data-lang="en">EN</button>
+            </div>
+          </div>
+
+          <div class="auth-form-inner">
+            <div class="auth-brand-header">
+              <img
+                src="./assets/fons-vitae-logo.png"
+                alt="Fons Vitae Foundation"
+                class="auth-logo"
+              />
+              <h1 class="auth-welcome-title" id="authFormTitle" data-i18n="welcome">Selamat Datang</h1>
+              <p class="auth-welcome-sub" id="authFormSub" data-i18n="welcome_sub">
+                Masuk dengan Email Institusi, NIP Staf, atau No. Rekam Medis Anda.
+              </p>
+            </div>
+
+            <form id="unifiedLoginForm" class="form-stack" novalidate>
+              <div class="field">
+                <label for="loginIdentifier" data-i18n="login_id_label">Email / NIP / No. Rekam Medis</label>
+                <input
+                  id="loginIdentifier"
+                  type="text"
+                  autocomplete="username"
+                  placeholder="nama@fonsvitae.org atau No. RM"
+                  required
+                />
+              </div>
+
+              <div class="field">
+                <label for="loginPassword" data-i18n="login_pw_label">Kata Sandi</label>
+                <div class="pw-wrap">
+                  <input
+                    id="loginPassword"
+                    type="password"
+                    autocomplete="current-password"
+                    placeholder="Masukkan kata sandi"
+                    required
+                  />
+                  <button type="button" class="pw-toggle-btn" data-toggle-pw="loginPassword" aria-label="Tampilkan kata sandi">Lihat</button>
+                </div>
+              </div>
+
+              <button type="submit" id="loginSubmitBtn" class="btn-primary" data-i18n="login_btn">
+                Masuk
+              </button>
+
+              <div class="auth-secondary-row">
+                <button type="button" id="toggleRegisterBtn" class="btn-link" data-i18n="register_link">
+                  Daftar Akun Pasien Baru
+                </button>
+              </div>
+            </form>
+
+            <!-- Self-Service Patient Registration Form (WNI + International Passport) -->
+            <form id="patientRegisterForm" class="form-stack" hidden novalidate>
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="regName">Nama Lengkap Pasien</label>
+                  <input id="regName" type="text" placeholder="Sesuai KTP / Paspor" required />
+                </div>
+                <div class="field">
+                  <label for="regIdType">Jenis Identitas</label>
+                  <select id="regIdType">
+                    <option value="NIK">NIK (WNI · 16 Digit)</option>
+                    <option value="PASSPORT">Paspor / KITAS (International)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="regNik">No. NIK / Paspor</label>
+                  <input id="regNik" type="text" placeholder="332001xxxx atau No. Paspor" required />
+                </div>
+                <div class="field">
+                  <label for="regEmail">Email Aktif</label>
+                  <input id="regEmail" type="email" placeholder="nama@email.com" required />
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="regPassword">Kata Sandi (min. 8 karakter)</label>
+                  <div class="pw-wrap">
+                    <input id="regPassword" type="password" placeholder="Minimal 8 karakter" required />
+                    <button type="button" class="pw-toggle-btn" data-toggle-pw="regPassword" aria-label="Tampilkan kata sandi">Lihat</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="regPayer">Penjamin Biaya</label>
+                  <select id="regPayer">
+                    <option value="UMUM">Pasien Umum (Mandiri)</option>
+                    <option value="BPJS">BPJS Kesehatan</option>
+                    <option value="ASURANSI">Asuransi Internasional / Swasta</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="regBpjs">No. Kartu BPJS / No. Polis Asuransi (opsional)</label>
+                <input id="regBpjs" type="text" placeholder="0001234567890 atau GL-INT-..." />
+              </div>
+              <button type="submit" class="btn-primary">Buat Akun Pasien</button>
+              <button type="button" id="backToLoginBtn" class="btn-link">Kembali ke Halaman Masuk</button>
+            </form>
+
+            <div id="authFeedback" class="feedback-banner" role="status" aria-live="polite" hidden>
+              <div class="feedback-body"><p id="authFeedbackMsg"></p></div>
+            </div>
+
+            <div class="auth-public-strip">
+              <div class="auth-divider"><span data-i18n="public_services">Layanan Publik Tanpa Login</span></div>
+              <div class="auth-public-row">
+                <button type="button" id="authExploreServicesBtn" class="btn-ghost-sm">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  <span data-i18n="clinics_short">12 Poliklinik</span>
+                </button>
+                <button type="button" id="authQueueDesktopBtn" class="btn-ghost-sm">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+                  <span data-i18n="nav_queue">Layar Antrean</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <p class="auth-foot">Fons Vitae Foundation · Kelompok 4, UNISNU Jepara</p>
+        </div>
+
+        <!-- RIGHT PANE: INSET ARCHITECTURAL SANCTUARY SHOWCASE -->
+        <aside class="auth-showcase-pane" aria-label="Suasana Fons Vitae Foundation">
+          <div class="auth-showcase-frame">
+            <img
+              src="./assets/fons-vitae-pavilion.jpg"
+              alt="Atrium Fons Vitae Foundation"
+              class="auth-showcase-img"
+            />
+            <div class="auth-showcase-scrim" aria-hidden="true"></div>
+
+            <div class="auth-showcase-top">
+              <span class="auth-glass-pill">IGD 24 Jam · 12 Poliklinik Spesialis</span>
+            </div>
+
+            <div class="auth-showcase-bottom">
+              <p class="auth-showcase-brand">FONS VITAE FOUNDATION</p>
+              <p class="auth-showcase-motto">In Vita, Spes. · Dalam kehidupan, ada harapan.</p>
+              <div class="auth-showcase-stats">
+                <div class="auth-stat-item">
+                  <strong>12</strong>
+                  <span>Poliklinik Spesialis</span>
+                </div>
+                <div class="auth-stat-item">
+                  <strong>24/7</strong>
+                  <span>IGD &amp; Rawat Intensif</span>
+                </div>
+                <div class="auth-stat-item">
+                  <strong>Terpadu</strong>
+                  <span>RME, Lab &amp; Farmasi</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW B: GUEST-FIRST 12 POLIKLINIK & JADWAL DOKTER LIVE
+         ==================================================================== -->
+    <section id="guestDirectoryView" class="standalone-shell" hidden aria-label="Direktori 12 Poliklinik dan Jadwal Dokter">
+      <div class="standalone-head">
+        <div>
+          <p class="hero-eyebrow">Akses Publik · Tanpa Login</p>
+          <h2 class="greeting-title">Layanan Kesehatan &amp; Jadwal Dokter Hari Ini</h2>
+          <p class="section-sub">
+            Periksa kehadiran dokter spesialis secara langsung, sematkan poliklinik yang sering Anda kunjungi, lalu lanjutkan reservasi kapan saja.
+          </p>
+        </div>
+        <div class="standalone-actions">
+          <button type="button" id="guestBackLoginBtn" class="btn-primary-sm">Masuk / Reservasi</button>
+        </div>
+      </div>
+      <div id="guestDirectoryMount"></div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW C: AUTHENTICATED LUXURY BENTO WORKSPACE (ALL 7 ROLES)
+         ==================================================================== -->
+    <section id="appWorkspace" class="app-shell" hidden>
+      <!-- Desktop Clinical Sidebar -->
+      <aside class="app-sidebar" aria-label="Navigasi Utama">
+        <div class="sidebar-brand">
+          <img
+            src="./assets/fons-vitae-logo.png"
+            alt="Logo Fons Vitae Foundation"
+            class="sidebar-logo"
+          />
+          <div>
+            <p class="sidebar-brand-name">FONS VITAE</p>
+            <p class="sidebar-brand-motto">In Vita, Spes.</p>
+          </div>
+        </div>
+
+        <div class="sidebar-section-label" id="sidebarRoleLabel">Ruang Kerja</div>
+        <nav class="sidebar-nav" role="tablist" id="sidebarTabList" aria-label="Menu Ruang Kerja"></nav>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-user" id="sidebarUserCard"></div>
+          <div class="sidebar-footer-actions">
+            <button type="button" id="sidebarQueueBtn" class="btn-ghost-sm" title="Buka layar TV antrean ruang tunggu">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+              <span>Antrean</span>
+            </button>
+            <button type="button" id="sidebarLogoutBtn" class="btn-ghost-sm is-danger">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              <span>Keluar</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Right Canvas -->
+      <div class="app-main">
+        <!-- Mobile & Tablet Compact Header (Hidden on wide desktop where sidebar leads) -->
+        <div class="mobile-app-bar">
+          <div class="mobile-brand-mini">
+            <img src="./assets/fons-vitae-logo.png" alt="Fons Vitae" />
+            <div>
+              <strong>FONS VITAE</strong>
+              <span id="mobileRoleLabel">Portal RS</span>
+            </div>
+          </div>
+          <div class="mobile-bar-actions">
+            <button type="button" id="mobileQueueBtn" class="btn-icon-round" aria-label="Layar Antrean" title="Layar Antrean">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+            </button>
+            <button type="button" id="mobileLogoutBtn" class="btn-icon-round" aria-label="Keluar" title="Keluar">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tablet Horizontal Pill Nav (681px - 1024px) -->
+        <div class="tablet-nav-strip" id="tabletNavRow">
+          <div class="tablet-pills" role="tablist" id="tabletTabList"></div>
+        </div>
+
+        <!-- Personalized Pinterest Greeting Bar -->
+        <div class="workspace-header" id="workspaceHeader"></div>
+
+        <!-- Dynamic Bento Panels -->
+        <div id="rolePanelMount" class="bento-canvas"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW D: PUBLIC WAITING ROOM QUEUE BOARD (W13 WHITE HEADER PARITY)
+         ==================================================================== -->
+    <section id="queueDisplayView" class="standalone-shell" hidden aria-label="Layar Antrean Ruang Tunggu">
+      <div class="standalone-head">
+        <div>
+          <p class="hero-eyebrow">Layar Informasi Ruang Tunggu · Privasi Pasien Terjaga</p>
+          <h2 class="greeting-title">Antrean Poliklinik &amp; Farmasi Langsung</h2>
+        </div>
+        <button type="button" id="closeQueueBoardBtn" class="btn-secondary-pill">Kembali</button>
+      </div>
+      <div id="queueDisplayList"></div>
+    </section>
+  </main>
+
+  <!-- Accessible IGD 24 Jam & International Emergency Dialog -->
+  <div id="emergencyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="erModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <p class="hero-eyebrow" style="color:#991B1B;margin-bottom:4px" data-i18n="er_modal_eyebrow">Layanan Gawat Darurat 24/7</p>
+          <h2 id="erModalTitle" class="section-title" data-i18n="er_modal_title">IGD 24 Jam &amp; Ambulans Fons Vitae</h2>
+        </div>
+        <button type="button" id="closeEmergencyModalBtn" class="btn-icon-round" aria-label="Tutup dialog darurat">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="er-hotline-box">
+        <div>
+          <span class="field-hint" data-i18n="er_hotline_label">Panggilan Darurat &amp; Evakuasi Medis</span>
+          <strong class="er-hotline-num num">119 · (0291) 555-0119</strong>
+        </div>
+        <a href="tel:119" class="btn-primary-sm" data-i18n="er_call_now">Hubungi 119</a>
+      </div>
+      <div class="mini-stat-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0">
+        <div class="mini-stat"><strong>&lt; 4 mnt</strong><span data-i18n="er_resp">Rerata Respon</span></div>
+        <div class="mini-stat"><strong>Siaga</strong><span data-i18n="er_amb">3 Ambulans ICU</span></div>
+        <div class="mini-stat"><strong>ID / EN</strong><span data-i18n="er_desk">International Desk</span></div>
+      </div>
+      <p class="section-sub" style="margin:0" data-i18n="er_note">
+        Tim dokter jaga IGD, resusitasi jantung, dan penerjemah pasien internasional siaga 24 jam penuh di Sayap Timur Lantai 1.
+      </p>
+    </div>
+  </div>
+
+  <!-- Apple HIG Frosted-Glass Bottom Tab Bar (Mobile <= 680px, All Multi-Tab Roles) -->
+  <nav id="mobileTabBar" class="mobile-tabbar" role="tablist" aria-label="Navigasi Ruang Kerja" hidden></nav>
+
+  <div id="toastTray" class="toast-tray" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

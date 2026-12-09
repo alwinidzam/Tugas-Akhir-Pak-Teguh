@@ -1,0 +1,224 @@
+/**
+ * ClinicalSafetyEngine — Real Hospital Triage Scoring (NEWS2 / BMI / MAP)
+ * and Clinical Decision Support System (CDSS: Allergy Cross-Reactivity,
+ * Drug-Drug Interactions, and Max Single-Dispense Dose Validation).
+ */
+
+const DRUG_ALLERGY_CLASSES = Object.freeze({
+  "DRUG-AMOX-500": ["penisilin", "amoxicillin", "beta-laktam"],
+  "DRUG-LOAD-01": ["penisilin", "sefalosporin", "cefadroxil", "beta-laktam"],
+  "DRUG-IBU-400": ["nsaid", "ibuprofen", "aspirin"],
+  "DRUG-PARA-500": ["paracetamol", "acetaminophen"],
+  "DRUG-RACE-01": ["ppi", "omeprazole"],
+  "DRUG-OMEP-20": ["ppi", "omeprazole"],
+  "DRUG-CLOP-75": ["clopidogrel", "antiplatelet"],
+  "DRUG-METF-500": ["metformin", "biguanide"],
+  "DRUG-AML-5": ["amlodipine", "ccb"],
+  "DRUG-ATOR-20": ["statin", "atorvastatin"],
+  "DRUG-CETIR-10": ["antihistamin", "cetirizine"],
+});
+
+const DRUG_INTERACTIONS = Object.freeze([
+  {
+    pair: ["DRUG-RACE-01", "DRUG-CLOP-75"],
+    severity: "MAJOR",
+    mechanism: "Omeprazole menghambat enzim CYP2C19 sehingga menurunkan efektivitas antiplatelet Clopidogrel.",
+    recommendation: "Ganti PPI ke Pantoprazole atau beri jeda klinis di bawah pengawasan dokter.",
+  },
+  {
+    pair: ["DRUG-OMEP-20", "DRUG-CLOP-75"],
+    severity: "MAJOR",
+    mechanism: "Omeprazole menghambat enzim CYP2C19 sehingga menurunkan efektivitas antiplatelet Clopidogrel.",
+    recommendation: "Ganti PPI ke Pantoprazole atau beri jeda klinis di bawah pengawasan dokter.",
+  },
+  {
+    pair: ["DRUG-IBU-400", "DRUG-CLOP-75"],
+    severity: "MAJOR",
+    mechanism: "Kombinasi NSAID (Ibuprofen) + Clopidogrel meningkatkan risiko perdarahan saluran cerna secara signifikan.",
+    recommendation: "Pertimbangkan analgesik alternatif Paracetamol 500mg.",
+  },
+  {
+    pair: ["DRUG-IBU-400", "DRUG-AML-5"],
+    severity: "MODERATE",
+    mechanism: "NSAID dapat menurunkan efek antihipertensi Amlodipine dan membebani perfusi ginjal.",
+    recommendation: "Pantau tekanan darah pasien bila digunakan lebih dari 3 hari.",
+  },
+  {
+    pair: ["DRUG-AMOX-500", "DRUG-LOAD-01"],
+    severity: "MODERATE",
+    mechanism: "Duplikasi terapi antibiotik beta-laktam (Amoxicillin + Cefadroxil) tanpa indikasi kombinasi.",
+    recommendation: "Pilih satu antibiotik sesuai fokus infeksi klinis.",
+  },
+]);
+
+const MAX_QTY_PER_RX = Object.freeze({
+  "DRUG-PARA-500": 60,
+  "DRUG-AMOX-500": 45,
+  "DRUG-IBU-400": 40,
+  "DRUG-RACE-01": 60,
+  "DRUG-OMEP-20": 60,
+  "DRUG-LOAD-01": 60,
+  "DRUG-CLOP-75": 60,
+  "DRUG-METF-500": 90,
+  "DRUG-AML-5": 60,
+  "DRUG-ATOR-20": 60,
+  "DRUG-CETIR-10": 30,
+});
+
+/**
+ * Computes clinical vitals indicators: BMI/IMT, Mean Arterial Pressure (MAP),
+ * and simplified Royal College of Physicians NEWS2 Early Warning Score.
+ */
+export function evaluateTriageVitals({
+  systolicBp,
+  diastolicBp,
+  heartRate,
+  respiratoryRate,
+  temperatureC,
+  spo2Pct,
+  weightKg,
+  heightCm,
+  painScale = 0,
+}) {
+  const sys = Number(systolicBp);
+  const dia = Number(diastolicBp);
+  const hr = Number(heartRate);
+  const rr = Number(respiratoryRate);
+  const temp = Number(temperatureC);
+  const spo2 = Number(spo2Pct);
+  const wt = Number(weightKg);
+  const ht = Number(heightCm);
+  const pain = Number(painScale);
+
+  if (
+    !Number.isFinite(sys) || sys < 50 || sys > 280 ||
+    !Number.isFinite(dia) || dia < 30 || dia > 180 ||
+    !Number.isFinite(hr) || hr < 25 || hr > 240 ||
+    !Number.isFinite(rr) || rr < 6 || rr > 60 ||
+    !Number.isFinite(temp) || temp < 32 || temp > 43 ||
+    !Number.isFinite(spo2) || spo2 < 50 || spo2 > 100
+  ) {
+    const err = new Error("Nilai tanda vital berada di luar rentang fisiologis yang valid");
+    err.statusCode = 400;
+    err.code = "INVALID_VITALS";
+    throw err;
+  }
+
+  let news2 = 0;
+  // Respiratory rate
+  if (rr <= 8 || rr >= 25) news2 += 3;
+  else if (rr >= 21) news2 += 2;
+  else if (rr <= 11) news2 += 1;
+  // SpO2
+  if (spo2 <= 91) news2 += 3;
+  else if (spo2 <= 93) news2 += 2;
+  else if (spo2 <= 95) news2 += 1;
+  // Systolic BP
+  if (sys <= 90 || sys >= 220) news2 += 3;
+  else if (sys <= 100) news2 += 2;
+  else if (sys <= 110) news2 += 1;
+  // Heart rate
+  if (hr <= 40 || hr >= 131) news2 += 3;
+  else if (hr >= 111) news2 += 2;
+  else if (hr <= 50 || hr >= 91) news2 += 1;
+  // Temperature
+  if (temp <= 35.0) news2 += 3;
+  else if (temp >= 39.1) news2 += 2;
+  else if (temp <= 36.0 || temp >= 38.1) news2 += 1;
+
+  const mapMmHg = Math.round((sys + 2 * dia) / 3);
+  const bmi = Number.isFinite(wt) && Number.isFinite(ht) && ht > 40
+    ? Number((wt / ((ht / 100) ** 2)).toFixed(1))
+    : null;
+
+  let bmiCategory = null;
+  if (bmi !== null) {
+    if (bmi < 18.5) bmiCategory = "Berat Badan Kurang";
+    else if (bmi < 25) bmiCategory = "Normal";
+    else if (bmi < 30) bmiCategory = "Berat Badan Lebih";
+    else bmiCategory = "Obesitas";
+  }
+
+  let acuityLevel = "HIJAU_NORMAL";
+  let priorityLabel = "Stabil - Antrean Reguler";
+  if (news2 >= 7 || spo2 <= 91 || sys <= 90) {
+    acuityLevel = "MERAH_KRITIS";
+    priorityLabel = "KRITIS (NEWS2 >= 7) - Prioritas Segera / Evaluasi IGD";
+  } else if (news2 >= 5 || pain >= 7) {
+    acuityLevel = "KUNING_WASPADA";
+    priorityLabel = "Waspada - Prioritas Pemeriksaan Dokter";
+  }
+
+  return {
+    news2Score: news2,
+    acuityLevel,
+    priorityLabel,
+    mapMmHg,
+    bmi,
+    bmiCategory,
+    hypertensionFlag: sys >= 140 || dia >= 90,
+    feverFlag: temp >= 38.0,
+    hypoxiaFlag: spo2 < 95,
+  };
+}
+
+/**
+ * Evaluates a multi-item prescription against patient allergies, drug-drug interactions,
+ * and safe dispense quantity ceilings.
+ */
+export function evaluatePrescriptionSafety({ items, patientAllergies = [], overrideAllergy = false, overrideReason = "" }) {
+  const normalizedAllergies = patientAllergies
+    .map((a) => String(a).trim().toLowerCase())
+    .filter(Boolean);
+
+  const allergyConflicts = [];
+  const doseWarnings = [];
+
+  for (const item of items) {
+    const classes = DRUG_ALLERGY_CLASSES[item.drugCode] ?? [];
+    for (const allergy of normalizedAllergies) {
+      const hit = classes.some((cls) => cls.includes(allergy) || allergy.includes(cls));
+      if (hit) {
+        allergyConflicts.push({
+          drugCode: item.drugCode,
+          matchedAllergy: allergy,
+          drugClasses: classes,
+          severity: "CRITICAL",
+          message: `Kontraindikasi alergi: obat ${item.drugCode} termasuk golongan ${classes.join("/")} yang bentrok dengan alergi '${allergy}'.`,
+        });
+      }
+    }
+
+    const maxQty = MAX_QTY_PER_RX[item.drugCode] ?? 100;
+    if (item.qty > maxQty) {
+      doseWarnings.push({
+        drugCode: item.drugCode,
+        qty: item.qty,
+        maxAllowed: maxQty,
+        message: `Jumlah ${item.drugCode} (${item.qty}) melebihi batas aman sekali tebus (${maxQty}).`,
+      });
+    }
+  }
+
+  const drugSet = new Set(items.map((i) => i.drugCode));
+  const interactions = [];
+  for (const rule of DRUG_INTERACTIONS) {
+    if (drugSet.has(rule.pair[0]) && drugSet.has(rule.pair[1])) {
+      interactions.push({ ...rule });
+    }
+  }
+
+  const blocked =
+    doseWarnings.length > 0 ||
+    (allergyConflicts.length > 0 && (!overrideAllergy || !String(overrideReason).trim()));
+
+  return {
+    safe: allergyConflicts.length === 0 && interactions.length === 0 && doseWarnings.length === 0,
+    blocked,
+    allergyConflicts,
+    interactions,
+    doseWarnings,
+    overrideApplied: allergyConflicts.length > 0 && overrideAllergy && Boolean(String(overrideReason).trim()),
+    overrideReason: overrideAllergy ? String(overrideReason).trim() : null,
+  };
+}

@@ -1,0 +1,2559 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio Produksi Video PjBL ADPL · Fons Vitae Foundation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,500;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-canvas: #f5f2f1;
+      --bg-surface: #ffffff;
+      --bg-subtle: #fbf9f8;
+      --bg-dark: #181516;
+      --brand-primary: #6b0f22;
+      --brand-primary-hover: #530a19;
+      --brand-primary-soft: #f7ecee;
+      --brand-gold: #b8872f;
+      --brand-gold-swatch: #d4a553;
+      --brand-sage: #2e6b62;
+      --brand-sage-swatch: #6b9b94;
+      --ink-main: #181516;
+      --ink-muted: #574d4f;
+      --border-soft: #e4dcda;
+      --border-strong: #c9bcba;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 2px 10px rgba(24, 21, 22, 0.04);
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-display: "Cinzel", Georgia, serif;
+      --font-serif: "EB Garamond", Georgia, serif;
+      --font-mono: "JetBrains Mono", Consolas, monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--ink-main);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--brand-primary);
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 3px;
+    }
+
+    a:hover {
+      color: var(--brand-primary-hover);
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid var(--brand-primary);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -999px;
+      top: 12px;
+      background: var(--brand-primary);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      z-index: 1000;
+      font-weight: 600;
+    }
+
+    .skip-link:focus {
+      left: 16px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-lockup img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: var(--bg-canvas);
+      padding: 3px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--brand-primary);
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink-main);
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .nav-links a:hover {
+      background: var(--brand-primary-soft);
+      color: var(--brand-primary);
+      border-color: #e9cdd3;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+
+    /* Hero Editorial Banner */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+      gap: 24px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 28px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--brand-primary-soft);
+      color: var(--brand-primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.65rem, 2.7vw, 2.3rem);
+      line-height: 1.18;
+      margin: 14px 0 10px;
+      color: var(--ink-main);
+    }
+
+    .hero-motto {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.15rem;
+      color: var(--brand-primary);
+      margin: 0 0 12px;
+    }
+
+    .hero-desc {
+      color: var(--ink-muted);
+      font-size: 0.96rem;
+      margin: 0 0 20px;
+      max-width: 65ch;
+    }
+
+    .youtube-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .youtube-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    .youtube-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .youtube-code {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      color: var(--ink-main);
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-main);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-canvas);
+      border-color: var(--ink-main);
+    }
+
+    .btn-primary {
+      background: var(--brand-primary);
+      border-color: var(--brand-primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-primary-hover);
+      border-color: var(--brand-primary-hover);
+      color: #ffffff;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .stat-tile {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .stat-num {
+      display: block;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--brand-primary);
+    }
+
+    .stat-lbl {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    .hero-media {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-dark);
+      width: 100%;
+      height: 100%;
+      min-height: 280px;
+      align-self: stretch;
+    }
+
+    .hero-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-media-caption {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 28px 18px 14px;
+      background: linear-gradient(180deg, rgba(24, 21, 22, 0) 0%, rgba(24, 21, 22, 0.88) 85%);
+      color: #ffffff;
+    }
+
+    .hero-media-caption strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      letter-spacing: 0.04em;
+    }
+
+    .hero-media-caption span {
+      font-size: 0.8rem;
+      color: #efe9e8;
+    }
+
+    /* Section Headings */
+    .section {
+      margin-top: 34px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .section-kicker {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--brand-primary);
+      margin: 0 0 4px;
+    }
+
+    .section-head h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.25rem, 2vw, 1.65rem);
+      margin: 0;
+      color: var(--ink-main);
+    }
+
+    .section-note {
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      margin: 4px 0 0;
+    }
+
+    /* Speaker Roster */
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .roster-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .roster-role {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--brand-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .roster-name {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 4px 0 2px;
+    }
+
+    .roster-nim {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    .roster-scope {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    /* Mood Board */
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .hero > *,
+    .roster-grid > *,
+    .mood-grid > *,
+    .scenes-grid > *,
+    .ops-grid > * {
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      min-width: 0;
+    }
+
+    .col-7 {
+      grid-column: span 7;
+    }
+
+    .col-5 {
+      grid-column: span 5;
+    }
+
+    .col-6 {
+      grid-column: span 6;
+    }
+
+    .col-12 {
+      grid-column: span 12;
+    }
+
+    .card h3 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      color: var(--ink-main);
+    }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .swatch-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      text-align: left;
+      padding: 0;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .swatch-btn:hover {
+      border-color: var(--brand-primary);
+    }
+
+    .swatch-fill {
+      height: 58px;
+      width: 100%;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .swatch-meta {
+      padding: 10px 12px;
+    }
+
+    .swatch-name {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink-main);
+    }
+
+    .swatch-hex {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .swatch-use {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .type-specimens {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .type-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .type-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--brand-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .type-sample-cinzel {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 4px 0 2px;
+    }
+
+    .type-sample-garamond {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.2rem;
+      margin: 4px 0 2px;
+      color: var(--brand-primary);
+    }
+
+    .type-sample-sans {
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin: 4px 0 2px;
+    }
+
+    .mood-thumbs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .mood-thumb {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .mood-thumb img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      display: block;
+    }
+
+    .mood-thumb-cap {
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .mood-rules {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--ink-muted);
+      font-size: 0.9rem;
+      display: grid;
+      gap: 8px;
+    }
+
+    /* OBS Safe Zone Wireframe */
+    .obs-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .pill-active {
+      background: var(--brand-primary);
+      border-color: var(--brand-primary);
+      color: #ffffff;
+    }
+
+    .pill-active:hover {
+      background: var(--brand-primary-hover);
+      color: #ffffff;
+    }
+
+    .obs-stage-wrap {
+      background: #1d191a;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      border: 1px solid #352d2f;
+    }
+
+    .obs-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+    }
+
+    .obs-caption {
+      color: #eae3e1;
+      font-size: 0.85rem;
+      margin: 10px 0 0;
+    }
+
+    /* Storyboard Filter Toolbar */
+    .toolbar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .search-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 260px;
+      flex: 1 1 260px;
+      max-width: 360px;
+    }
+
+    .search-field label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .search-field input {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-main);
+    }
+
+    /* Storyboard Cards */
+    .scenes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .scene-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .scene-head {
+      padding: 14px 18px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .scene-badge-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .scene-num {
+      background: var(--brand-primary);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .scene-time {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-main);
+    }
+
+    .scene-speaker {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #efe7e5;
+      color: var(--ink-main);
+    }
+
+    .scene-media {
+      position: relative;
+      background: #231e20;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .scene-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+
+    .scene-mode-tag {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(24, 21, 22, 0.86);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .scene-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .scene-title {
+      margin: 0;
+      font-size: 1.08rem;
+      line-height: 1.3;
+      color: var(--ink-main);
+    }
+
+    .scene-rubric {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--brand-sage);
+      background: #eaf3f1;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .scene-block-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin: 0 0 4px;
+    }
+
+    .scene-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.88rem;
+      color: var(--ink-main);
+      display: grid;
+      gap: 4px;
+    }
+
+    .scene-visual-note {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .scene-script-preview,
+    .scene-script-full {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--ink-main);
+      background: #fdfbfa;
+      border-left: 3px solid var(--brand-primary);
+      padding: 10px 12px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+
+    .scene-foot {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Checklist, Commands & Credentials */
+    .ops-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .checklist {
+      display: grid;
+      gap: 10px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--brand-primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .cmd-box {
+      background: #1b1718;
+      color: #f4efed;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      max-width: 100%;
+      overflow-x: auto;
+      margin: 0 0 10px;
+      line-height: 1.5;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      background: var(--bg-surface);
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--bg-subtle);
+      font-weight: 700;
+      color: var(--ink-main);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      background: #f1ebeb;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* Toast status */
+    .live-toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg-dark);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease;
+    }
+
+    .live-toast.is-visible {
+      opacity: 1;
+    }
+
+    /* Teleprompter Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 21, 22, 0.72);
+      z-index: 150;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 860px;
+      max-height: 90vh;
+      background: var(--bg-surface);
+      color: var(--ink-main);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-panel.is-dark-prompter {
+      background: #141112;
+      color: #f8f5f4;
+      border-color: #362f31;
+    }
+
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .modal-panel.is-dark-prompter .modal-head {
+      border-bottom-color: #362f31;
+    }
+
+    .modal-body {
+      padding: 22px;
+      overflow-y: auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .prompter-text {
+      font-size: 1.25rem;
+      line-height: 1.7;
+      margin: 0;
+      font-weight: 500;
+    }
+
+    .modal-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .modal-panel.is-dark-prompter .modal-foot {
+      border-top-color: #362f31;
+    }
+
+    footer {
+      margin-top: 42px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-soft);
+      color: var(--ink-muted);
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 1024px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+      .hero-media {
+        height: auto;
+        min-height: 0;
+        aspect-ratio: 16 / 10;
+      }
+      .roster-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .col-7,
+      .col-5,
+      .col-6 {
+        grid-column: span 12;
+      }
+      .scenes-grid,
+      .ops-grid {
+        grid-template-columns: 1fr;
+      }
+      .mood-thumbs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .scene-script-full,
+    .scene-script-label-print {
+      display: none;
+    }
+
+    .problem-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .problem-grid > * {
+      min-width: 0;
+    }
+
+    .problem-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-top: 4px solid var(--brand-primary);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .problem-tag {
+      display: inline-block;
+      align-self: flex-start;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--brand-primary);
+      background: var(--brand-primary-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .problem-card h4 {
+      margin: 0;
+      font-size: 0.98rem;
+      color: var(--ink-main);
+      line-height: 1.35;
+    }
+
+    .problem-block {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    .problem-block strong {
+      color: var(--ink-main);
+    }
+
+    .problem-proof {
+      margin-top: auto;
+      background: #eaf3f1;
+      color: #214e47;
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 0.81rem;
+      font-weight: 600;
+    }
+
+    .callout-banner {
+      margin-top: 14px;
+      background: var(--brand-primary-soft);
+      border: 1px solid #e6c6cd;
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      font-size: 0.87rem;
+      color: var(--ink-main);
+    }
+
+    @media (max-width: 1024px) {
+      .problem-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 18px 14px 48px;
+      }
+      .topbar-inner {
+        padding: 10px 14px;
+      }
+      .hero {
+        padding: 18px;
+      }
+      .hero-stats,
+      .roster-grid,
+      .swatches,
+      .mood-thumbs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm 11mm;
+      }
+
+      body {
+        background: #ffffff;
+        color: #181516;
+        font-size: 9.5pt;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .skip-link,
+      .nav-links,
+      .toolbar,
+      .scene-foot,
+      #copy-yt-btn,
+      #copy-cmd-btn,
+      #reset-checks-btn,
+      .obs-controls,
+      .live-toast,
+      .modal-backdrop,
+      .scene-script-preview:not(.scene-script-full),
+      .scene-script-label-screen {
+        display: none !important;
+      }
+
+      .scene-script-full,
+      .scene-script-label-print {
+        display: block !important;
+      }
+
+      .topbar {
+        position: static;
+        background: #ffffff;
+        border-bottom: 2px solid #6b0f22;
+      }
+
+      .container {
+        max-width: 100%;
+        padding: 12px 0 0;
+      }
+
+      .hero {
+        grid-template-columns: 1.35fr 0.9fr;
+        padding: 16px;
+        gap: 14px;
+        margin-bottom: 16px;
+        break-inside: avoid;
+      }
+
+      .roster-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .scenes-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .ops-grid,
+      .problem-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .card,
+      .roster-card,
+      .scene-card,
+      .problem-card,
+      tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        box-shadow: none;
+      }
+
+      .section-head {
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+
+      .scene-media {
+        max-height: 210px;
+      }
+
+      .scene-media img {
+        object-fit: contain;
+        background: #faf7f6;
+      }
+
+      .cmd-box {
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-lockup">
+        <img
+          src="../03_UI_UX/web_demo/assets/fons-vitae-logo.png"
+          alt="Logo Fons Vitae Foundation"
+          width="40"
+          height="40"
+        />
+        <div>
+          <p class="brand-title">Fons Vitae Video Studio</p>
+          <p class="brand-sub">Kelompok 4 · ADPL 24TIF301 · UNISNU Jepara</p>
+        </div>
+      </div>
+
+      <nav class="nav-links" aria-label="Navigasi Produksi Video">
+        <a href="#alur-masalah">Alur &amp; Materi</a>
+        <a href="#mood-board">Mood Board</a>
+        <a href="#obs-safezone">OBS Safe Zone</a>
+        <a href="#storyboard">Storyboard 12 Scene</a>
+        <a href="#persiapan">Checklist &amp; Akun</a>
+        <a href="SCRIPT_VIDEO_YOUTUBE.md">Naskah Markdown</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <section class="hero" aria-labelledby="hero-heading">
+      <div>
+        <span class="eyebrow">Production Bible · Single VO · Opsi B · Skema 2</span>
+        <h1 id="hero-heading">Mood Board, Storyboard &amp; Naskah Single VO YouTube</h1>
+        <p class="hero-motto">In Vita, Spes. · Calm Luxury Clinical Editorial</p>
+        <p class="hero-desc">
+          Panduan lengkap 12 scene tepat 13 menit 30 detik untuk 1 narator penuh (Single Voice-Over):
+          tanpa oper-operan pembicara, sinkron penuh dengan SRS v1.1, arsitektur IEEE 42010 dan 3 pilar
+          David Parnas, 45 layar baseline Figma, Web App terbaru dengan strip alur 5 tahap, uji
+          integrasi 6/6 PASS, JMeter 5.6.3 (865,19 RPS), dan Paper IEEE 6 halaman (Tabel I-VIII).
+        </p>
+
+        <div class="youtube-box">
+          <span class="youtube-label">Format Judul Wajib YouTube (Sesuai Brief UAS)</span>
+          <div class="youtube-title-row">
+            <code id="yt-title" class="youtube-code">[PjBL ADPL UNISNU] Kelompok 4 - Redesain Arsitektur SIMRS Fons Vitae Foundation</code>
+            <button
+              type="button"
+              class="btn btn-primary"
+              id="copy-yt-btn"
+            >
+              Salin Judul YouTube
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-stats" aria-label="Ringkasan Produksi Video">
+          <div class="stat-tile">
+            <span class="stat-num">13:30</span>
+            <span class="stat-lbl">Target Durasi (Wajib 10-15m)</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-num">1 Narator</span>
+            <span class="stat-lbl">Single VO: Thalia · 12 Scene</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-num">-14 LUFS</span>
+            <span class="stat-lbl">Target Audio · 125-140 wpm</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-num">Public / Unlisted</span>
+            <span class="stat-lbl">Visibilitas YouTube LMS</span>
+          </div>
+        </div>
+      </div>
+
+      <figure class="hero-media" style="margin: 0;">
+        <img
+          src="../03_UI_UX/web_demo/assets/fons-vitae-pavilion.jpg"
+          alt="Paviliun arsitektural Fons Vitae Foundation sebagai suasana latar Title Card video"
+          width="640"
+          height="400"
+        />
+        <figcaption class="hero-media-caption">
+          <strong>Referensi Visual Pembuka &amp; End Card (00:00 &amp; 12:55)</strong>
+          <span>Gunakan foto paviliun dengan overlay gelap tipis, logo Fons Vitae, dan kredit 4 anggota.</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="section" aria-labelledby="roster-heading">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">Kredit Tim Kelompok 4 (Tampil di Title &amp; End Card)</p>
+          <h2 id="roster-heading">Single VO: Thalia Alfi Wahab · 4 Anggota &amp; Kontribusi Proyek</h2>
+        </div>
+      </div>
+
+      <div class="roster-grid">
+        <article class="roster-card">
+          <span class="roster-role">Anggota 1 · SRS &amp; Paper</span>
+          <h3 class="roster-name">Thalia Alfi Wahab</h3>
+          <div class="roster-nim">NIM 251240001658</div>
+          <p class="roster-scope">
+            Analisis Kebutuhan (SRS IEEE 29148 v1.1), Use Case, RTM, serta penyusunan final Paper IEEE
+            6 halaman (Tabel I-VIII).
+          </p>
+        </article>
+        <article class="roster-card">
+          <span class="roster-role">Anggota 2 · Arsitektur</span>
+          <h3 class="roster-name">Muhammad Alwi Nidzam</h3>
+          <div class="roster-nim">NIM 251240001589</div>
+          <p class="roster-scope">
+            Arsitektur ISO/IEC/IEEE 42010, 3 Pilar David Parnas, Kontrak Lollipop/Socket, dan
+            Topologi Deployment 5.000 Users.
+          </p>
+        </article>
+        <article class="roster-card">
+          <span class="roster-role">Anggota 3 · UI/UX &amp; Demo</span>
+          <h3 class="roster-name">Muhammad Azidun Naim</h3>
+          <div class="roster-nim">NIM 251240001639</div>
+          <p class="roster-scope">
+            Prototipe 45 Layar Figma, Design System, serta pengujian alur Web App 7 peran (strip 5
+            tahap, Break-Glass, cetak E-Etiket/kuitansi).
+          </p>
+        </article>
+        <article class="roster-card">
+          <span class="roster-role">Anggota 4 · Backend &amp; QA</span>
+          <h3 class="roster-name">Ahmad Alina Jagad</h3>
+          <div class="roster-nim">NIM 251240001610</div>
+          <p class="roster-scope">
+            Backend PoC Node.js Stdlib (Repository FEFO, Mutex, Facade, Observer),
+            <code>npm test</code> 6/6 PASS, dan Stress Test JMeter 5.6.3.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="alur-masalah" class="section" aria-labelledby="alur-heading">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">Ringkasan Cepat Sebelum Rekam VO</p>
+          <h2 id="alur-heading">Peta Alur Video Single VO (13:30) &amp; Pemahaman Isi Masalah</h2>
+          <p class="section-note">
+            Struktur 5 babak untuk 1 narator penuh: bisa direkam sekali jalan (one-take + OBS) atau direkam layar dulu lalu diisi suara VO per babak.
+          </p>
+        </div>
+      </div>
+
+      <div class="mood-grid">
+        <article class="card col-12">
+          <h3>1. Peta Alur Besar Video YouTube (5 Babak · Tanpa Operan Mic)</h3>
+          <p class="section-note" style="margin-bottom:12px;">
+            Benang merah narasi: <em>"Rumah sakit punya 3 penyakit sistem lama (ambruk saat ramai 5.000 user, stok obat terpotong ganda, kasir ikut error saat gudang berubah). Kita buktikan solusinya berurutan dari SRS v1.1, arsitektur Parnas, baseline Figma, demo Web App hidup, kode + 6/6 test, hingga tembak massal JMeter."</em>
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Babak &amp; Waktu</th>
+                  <th>Audio / Pacing VO</th>
+                  <th>File / Layar yang Dibuka</th>
+                  <th>Inti yang Harus Tersampaikan ke Dosen</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Babak 1 (Scene 01-03)</strong><br /><code>00:00 - 03:30</code></td>
+                  <td><strong>Single VO</strong><br />BGM -28 dB di 00:00-00:40</td>
+                  <td>Title Card, <code>README.md</code>, <code>projec akhir ansi.docx</code>, <code>SRS v1.1</code>, <code>use_case.png</code></td>
+                  <td>Salam ke Bapak Teguh Tamrin, sebut kredit 4 anggota + NIM, jelaskan 3 masalah lama (PROB-01..03), lalu SRS v1.1: Unified Single Login 7 peran, Permenkes 24/2022, FR-01..03, NFR-01..05, dan Tabel RTM.</td>
+                </tr>
+                <tr>
+                  <td><strong>Babak 2 (Scene 04-05)</strong><br /><code>03:30 - 06:05</code></td>
+                  <td><strong>Single VO</strong><br />Tanpa BGM · 130 wpm</td>
+                  <td><code>Dokumen_Arsitektur...docx</code>, <code>component_parnas.png</code>, <code>deployment_ieee42010.png</code></td>
+                  <td>Pemaparan IEEE 42010, 3 pilar David Parnas (Information Hiding, High Cohesion, Low Coupling via <code>PRESCRIPTION_DISPENSED</code>), kontrak Lollipop/Socket, dan topologi 5.000 user (LB Keep-Alive, JWT stateless, Redis).</td>
+                </tr>
+                <tr>
+                  <td><strong>Babak 3 (Scene 06-08)</strong><br /><code>06:05 - 09:30</code></td>
+                  <td><strong>Single VO</strong><br />Tanpa BGM · jeda tiap klik</td>
+                  <td>Figma 45 layar &amp; Chrome <code>http://127.0.0.1:3000</code></td>
+                  <td>Baseline desain Figma 45 layar, lalu demo hidup Web App terbaru: toggle <code>Lihat</code> sandi, TV antrean 10 dtk, <code>F5</code> tahan login, strip alur 5 tahap, stepper Pasien + filter <code>6B/1T/Semua</code> + alergi dinamis, Loket 1 form + SEP wajib BPJS + Bed Admisi, Perawat NEWS2 merah + IGD, Dokter Break-Glass + CDSS 422, Apoteker PIN atas + FEFO + cetak E-Etiket, Kasir, Direktur, Admin PIN 6 digit + Audit Break-Glass.</td>
+                </tr>
+                <tr>
+                  <td><strong>Babak 4 (Scene 09-11)</strong><br /><code>09:30 - 12:30</code></td>
+                  <td><strong>Single VO</strong><br />Narasi jalan saat JMeter run</td>
+                  <td>VS Code <code>04_PoC_Backend</code>, <code>run_jmeter_tests.ps1</code>, 2 HTML Report</td>
+                  <td>Node.js v24 stdlib (0 dependensi luar), <code>#stockStore</code> + <code>AsyncMutex</code> + FEFO <code>#usableQty</code>, retur sync <code>CANCELLED</code>, <code>BillingObserver</code> bebas import inventori, <code>npm test</code> (<strong>6/6 PASS</strong>), matikan port 3000, lalu JMeter (<strong>865,19 RPS</strong>, p95 83 ms &amp; 50 thread: 10 OK / 40 409).</td>
+                </tr>
+                <tr>
+                  <td><strong>Babak 5 (Scene 12)</strong><br /><code>12:30 - 13:30</code></td>
+                  <td><strong>Single VO</strong><br />BGM -28 dB fade-in 12:55</td>
+                  <td><code>Paper_IEEE_Fons_Vitae_Foundation.pdf</code> + End Card Kredit Tim</td>
+                  <td>Paper IEEE 6 halaman (<code>TABEL I</code> s.d. <code>TABEL VIII</code>, Tabel VII JMeter sinkron), catatan transparan PoC in-memory vs Deployment klaster Redis, kesimpulan 3 masalah, dan salam penutup.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card col-12">
+          <h3>2. Pemahaman Isi Masalah di Materi Opsi B (Bahasa Sederhana &amp; Jawaban Pasti)</h3>
+          <p class="section-note">
+            Pastikan setiap anggota paham akar penyebab masalahnya supaya luwes saat presentasi maupun menjawab pertanyaan dosen penguji:
+          </p>
+
+          <div class="problem-grid">
+            <div class="problem-card">
+              <span class="problem-tag">PROB-01 · SKALABILITAS</span>
+              <h4>1. Aplikasi Ambruk Saat Ramai 5.000 Orang</h4>
+              <p class="problem-block">
+                <strong>Mengapa terjadi di sistem lama:</strong> Bayangkan 5.000 pasien dan petugas masuk lewat satu loket sempit di waktu bersamaan. Sistem lama menumpuk semua proses di satu server tunggal tanpa pembagi antrean, sehingga koneksi database kehabisan tempat lalu <em>timeout</em> / macet.
+              </p>
+              <p class="problem-block">
+                <strong>Cara sistem baru mengatasinya:</strong> Pintu masuk dipecah memakai <strong>Load Balancer + HTTP Keep-Alive</strong> (koneksi dipakai ulang), verifikasi masuk pakai <strong>JWT stateless</strong> (cek tiket izin tanpa bolak-balik tanya database), dan <strong>Redis Cache</strong> menyimpan daftar stok cepat.
+              </p>
+              <div class="problem-proof">
+                Bukti JMeter: 865,19 RPS (2,88x di atas target 300 RPS), p95 83,00 ms (batas 1.500 ms), 0% error.
+              </div>
+            </div>
+
+            <div class="problem-card">
+              <span class="problem-tag">PROB-02 · INTEGRITAS STOK</span>
+              <h4>2. Stok Obat Terpotong Ganda (Over-Dispensing)</h4>
+              <p class="problem-block">
+                <strong>Mengapa terjadi di sistem lama:</strong> Misalnya sisa obat tinggal 10 strip, lalu dua atau banyak apoteker menekan tombol serahkan obat pada milidetik yang sama. Tanpa penguncian transaksi, semuanya membaca stok masih 10 lalu sama-sama memotong hingga stok bisa minus.
+              </p>
+              <p class="problem-block">
+                <strong>Cara sistem baru mengatasinya:</strong> Dipasang <strong>gembok antrean per kode obat (AsyncMutex)</strong> di <code>InventoryRepository</code> agar pemotongan dieksekusi satu per satu secara atomik, disertai <strong>Idempotency-Key</strong> (anti klik dobel) dan prioritas potong tanggal kedaluwarsa terdekat (<strong>FEFO</strong>).
+              </p>
+              <div class="problem-proof">
+                Bukti Concurrency 50 Thread rebutan 10 unit: 10 HTTP 200 OK, 40 HTTP 409 Conflict, stok akhir tepat 0.
+              </div>
+            </div>
+
+            <div class="problem-card">
+              <span class="problem-tag">PROB-03 · MODULARITAS PARNAS</span>
+              <h4>3. Kasir Ikut Error Saat Gudang Obat Diubah</h4>
+              <p class="problem-block">
+                <strong>Mengapa terjadi di sistem lama:</strong> Modul Kasir (<em>Billing</em>) membaca langsung kolom tabel database Stok Obat (<em>tight coupling</em>). Begitu tim gudang mengubah struktur tabel atau nama rak penyimpanan, proses pembuatan tagihan pasien langsung error.
+              </p>
+              <p class="problem-block">
+                <strong>Cara sistem baru mengatasinya:</strong> Menerapkan <strong>3 Pilar David Parnas</strong>: data internal gudang (<code>#stockStore</code>) disembunyikan rapat (<em>Information Hiding</em>), dan <code>BillingObserver</code> dilarang mengimpor gudang; kasir cukup mendengar sinyal pengumuman <code>PRESCRIPTION_DISPENSED</code> (<em>Low Coupling</em>).
+              </p>
+              <div class="problem-proof">
+                Bukti Kode &amp; Test: 0 direct import inventori di BillingObserver + 6/6 uji integrasi otomatis lulus.
+              </div>
+            </div>
+          </div>
+
+          <div class="callout-banner">
+            <strong>Dua Pengaman Klinis Tambahan (Sering Disorot Rubrik SRS &amp; Demo):</strong>
+            (1) <strong>Unified Single Login + RBAC/ABAC:</strong> Pengguna tidak memilih peran di layar masuk; server menentukan hak akses dari JWT sehingga staf non-medis (Resepsionis, Direktur, Admin) tidak pernah melihat catatan klinis pasien.
+            (2) <strong>CDSS Alergi (HTTP 422) &amp; NEWS2 Live:</strong> Dokter otomatis diblokir sistem jika mencoba meresepkan obat pemicu alergi (contoh Amoxicillin pada pasien alergi Penisilin), sementara Perawat mendapat peringatan otomatis saat skor vital pasien kritis.
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="mood-board" class="section" aria-labelledby="mood-heading">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">Visual Mood Board</p>
+          <h2 id="mood-heading">Identitas Warna, Tipografi, Suasana &amp; Arahan Kamera</h2>
+          <p class="section-note">
+            Klik kartu warna di bawah untuk menyalin kode HEX ke slide Title Card atau lower-third
+            OBS/CapCut.
+          </p>
+        </div>
+      </div>
+
+      <div class="mood-grid">
+        <article class="card col-7">
+          <h3>Palet Warna Resmi (Klik untuk Salin HEX)</h3>
+          <div class="swatches">
+            <button type="button" class="swatch-btn" data-hex="#F5F2F1">
+              <span class="swatch-fill" style="background: #f5f2f1;"></span>
+              <span class="swatch-meta">
+                <span class="swatch-name">Warm Alabaster</span>
+                <span class="swatch-hex">#F5F2F1</span>
+                <span class="swatch-use">Kanvas utama slide &amp; UI</span>
+              </span>
+            </button>
+            <button type="button" class="swatch-btn" data-hex="#FFFFFF">
+              <span class="swatch-fill" style="background: #ffffff;"></span>
+              <span class="swatch-meta">
+                <span class="swatch-name">Pure Clinical White</span>
+                <span class="swatch-hex">#FFFFFF</span>
+                <span class="swatch-use">Kartu Bento &amp; lower-third</span>
+              </span>
+            </button>
+            <button type="button" class="swatch-btn" data-hex="#6B0F22">
+              <span class="swatch-fill" style="background: #6b0f22;"></span>
+              <span class="swatch-meta">
+                <span class="swatch-name">Fons Vitae Burgundy</span>
+                <span class="swatch-hex">#6B0F22</span>
+                <span class="swatch-use">Aksen merek &amp; CTA utama</span>
+              </span>
+            </button>
+            <button type="button" class="swatch-btn" data-hex="#D4A553">
+              <span class="swatch-fill" style="background: #d4a553;"></span>
+              <span class="swatch-meta">
+                <span class="swatch-name">Champagne Gold</span>
+                <span class="swatch-hex">#D4A553</span>
+                <span class="swatch-use">Garis batas &amp; badge VVIP</span>
+              </span>
+            </button>
+            <button type="button" class="swatch-btn" data-hex="#6B9B94">
+              <span class="swatch-fill" style="background: #6b9b94;"></span>
+              <span class="swatch-meta">
+                <span class="swatch-name">Mineral Sage</span>
+                <span class="swatch-hex">#6B9B94</span>
+                <span class="swatch-use">Status aman &amp; BPJS donut</span>
+              </span>
+            </button>
+            <button type="button" class="swatch-btn" data-hex="#181516">
+              <span class="swatch-fill" style="background: #181516;"></span>
+              <span class="swatch-meta">
+                <span class="swatch-name">Charcoal Ink</span>
+                <span class="swatch-hex">#181516</span>
+                <span class="swatch-use">Teks kontras tinggi &amp; scrim</span>
+              </span>
+            </button>
+          </div>
+        </article>
+
+        <article class="card col-5">
+          <h3>Tipografi &amp; Spesifikasi Audio-Visual</h3>
+          <div class="type-specimens">
+            <div class="type-box">
+              <span class="type-tag">Judul Slide &amp; Nama · Cinzel Bold</span>
+              <p class="type-sample-cinzel">FONS VITAE FOUNDATION</p>
+            </div>
+            <div class="type-box">
+              <span class="type-tag">Moto Institusi · EB Garamond Italic</span>
+              <p class="type-sample-garamond">In Vita, Spes. (Dalam Kehidupan, Ada Harapan)</p>
+            </div>
+            <div class="type-box">
+              <span class="type-tag">Subjudul NIM &amp; UI · Plus Jakarta Sans</span>
+              <p class="type-sample-sans">Kelompok 4 · ADPL UNISNU Jepara · 1920x1080 30/60fps</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="card col-6">
+          <h3>Arahan Busana, Kamera &amp; Pencahayaan</h3>
+          <ul class="mood-rules">
+            <li>
+              <strong>Busana Tim:</strong> Kemeja/blazer polos putih, gading, abu tua, hitam, atau
+              maroon agar selaras dengan antarmuka rumah sakit dan tidak bertabrakan dengan warna
+              layar.
+            </li>
+            <li>
+              <strong>Pencahayaan Netral (5000K-5600K):</strong> Tempatkan lampu di depan wajah,
+              hindari membelakangi jendela agar wajah tidak gelap (<em>backlight</em>).
+            </li>
+            <li>
+              <strong>Audio Single VO (-14 LUFS):</strong> Gunakan 1 mikrofon berjarak 12-15 cm sedikit
+              menyamping. Aktifkan rantai filter OBS <strong>RNNoise -&gt; Compressor (3:1) -&gt; Limiter (-1.5 dB)</strong>,
+              tempo tenang 125-140 wpm, jeda 1-1,5 detik antar-scene. BGM opsional -28 dB hanya di Intro &amp; Closing.
+            </li>
+            <li>
+              <strong>Transisi &amp; Zoom Layar:</strong> Hanya <em>Cross Dissolve</em> 250-300 ms tanpa
+              efek bising. Word zoom <strong>130%</strong>, VS Code font <strong>16-18 px</strong>,
+              Chrome <strong>100%</strong>.
+            </li>
+          </ul>
+        </article>
+
+        <article class="card col-6">
+          <h3>Sampel Referensi Aset Nyata (Kesatuan Gaya Visual)</h3>
+          <div class="mood-thumbs">
+            <div class="mood-thumb">
+              <img
+                src="../03_UI_UX/web_demo/assets/fons-vitae-emblem.png"
+                alt="Emblem resmi Fons Vitae Foundation"
+                width="320"
+                height="200"
+              />
+              <div class="mood-thumb-cap">Emblem &amp; Watermark</div>
+            </div>
+            <div class="mood-thumb">
+              <img
+                src="../03_UI_UX/screenshots/v3_figma_final/W1_login_desktop_final.png"
+                alt="Desain Figma Login Desktop Fons Vitae"
+                width="320"
+                height="200"
+              />
+              <div class="mood-thumb-cap">Figma W1 Luxury Inset</div>
+            </div>
+            <div class="mood-thumb">
+              <img
+                src="../03_UI_UX/screenshots/v3_figma_final/W9_direktur_luminous_donut.png"
+                alt="Dashboard Direktur Donut Tiga Luminansi"
+                width="320"
+                height="200"
+              />
+              <div class="mood-thumb-cap">Donut 3-Luminansi</div>
+            </div>
+            <div class="mood-thumb">
+              <img
+                src="../02_Arsitektur/diagrams/jmeter_results_chart.png"
+                alt="Grafik perbandingan hasil Smoke, Stress, dan Concurrency JMeter"
+                width="320"
+                height="200"
+              />
+              <div class="mood-thumb-cap">Chart Hasil JMeter</div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="obs-safezone" class="section" aria-labelledby="obs-heading">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">Pengaturan OBS Studio &amp; Zoom (1920 x 1080)</p>
+          <h2 id="obs-heading">Panduan Safe-Zone Webcam PiP agar Tombol UI Tidak Tertutup</h2>
+          <p class="section-note">
+            Pilih mode layout untuk melihat posisi tepat kotak kamera dan alasan teknis penempatannya.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="obs-controls" role="group" aria-label="Pilih mode tata letak OBS">
+          <button type="button" class="btn pill-active" id="obs-btn-pip">
+            Layout B: Layar Penuh VO / 1 PiP Kanan Bawah (00:40 - 12:55)
+          </button>
+          <button type="button" class="btn" id="obs-btn-grid">
+            Layout A: Title &amp; End Card Kredit 4 Anggota (00:00 &amp; 12:55)
+          </button>
+        </div>
+
+        <div class="obs-stage-wrap">
+          <svg
+            id="obs-svg-stage"
+            class="obs-svg"
+            viewBox="0 0 960 540"
+            width="960"
+            height="540"
+            role="img"
+            aria-labelledby="obs-svg-title"
+          >
+            <title id="obs-svg-title">Diagram Safe-Zone OBS 1920 kali 1080 untuk rekaman SIMRS</title>
+          </svg>
+          <p id="obs-caption" class="obs-caption"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="storyboard" class="section" aria-labelledby="sb-heading">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">Master Storyboard &amp; Naskah Single VO</p>
+          <h2 id="sb-heading">12 Scene Terkalibrasi 13:30 (Timestamp, Arah Visual &amp; Teleprompter)</h2>
+          <p class="section-note">
+            Saring berdasarkan babak rekaman atau kata kunci rubrik, lalu klik <strong>Buka Teleprompter Penuh</strong>
+            di tiap scene untuk membaca naskah besar dengan satu suara saat merekam.
+          </p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="filter-pills" role="group" aria-label="Filter scene berdasarkan babak rekaman">
+          <button type="button" class="btn pill-active" data-speaker="ALL">Semua (12)</button>
+          <button type="button" class="btn" data-speaker="Babak 1">Pembuka &amp; SRS (3)</button>
+          <button type="button" class="btn" data-speaker="Babak 2">Arsitektur (2)</button>
+          <button type="button" class="btn" data-speaker="Babak 3">Figma &amp; Demo (3)</button>
+          <button type="button" class="btn" data-speaker="Babak 4">Kode &amp; JMeter (3)</button>
+          <button type="button" class="btn" data-speaker="Babak 5">Closing (1)</button>
+        </div>
+
+        <div class="search-field">
+          <label for="scene-search">Cari timestamp, materi rubrik, atau kata naskah</label>
+          <input
+            id="scene-search"
+            type="search"
+            placeholder="Contoh: Parnas, NEWS2, 865, JMeter, RTM..."
+          />
+        </div>
+      </div>
+
+      <div id="scenes-grid" class="scenes-grid" aria-live="polite"></div>
+    </section>
+
+    <section id="persiapan" class="section" aria-labelledby="prep-heading">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">Operasional Shoot</p>
+          <h2 id="prep-heading">Checklist Pra-Rekam, Perintah Terminal &amp; Akun Demo (Di Balik Layar)</h2>
+        </div>
+      </div>
+
+      <div class="ops-grid">
+        <article class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+            <h3 style="margin:0;">Checklist Sebelum Klik Record (<span id="check-progress">0/6</span>)</h3>
+            <button type="button" class="btn" id="reset-checks-btn">Reset Checklist</button>
+          </div>
+          <div class="checklist" id="shoot-checklist"></div>
+        </article>
+
+        <article class="card">
+          <h3>Perintah Terminal Siap Salin (Scene 07, 08, 09, 10)</h3>
+          <pre class="cmd-box" id="cmd-snippet"># 1. Demo Web App (Scene 07 &amp; 08) -&gt; http://127.0.0.1:3000
+cd "c:\TUGAS AKHIR PAK GUH\04_PoC_Backend"
+npm run dev
+
+# 2. Uji Integrasi di VS Code (Scene 09) -&gt; 6/6 PASS
+npm test
+
+# 3. Hentikan server dulu (Ctrl+C), lalu jalankan JMeter (Scene 10 &amp; 11)
+powershell -ExecutionPolicy Bypass -File "c:\TUGAS AKHIR PAK GUH\05_Stress_Test\run_jmeter_tests.ps1"</pre>
+          <button type="button" class="btn btn-primary" id="copy-cmd-btn">Salin Semua Perintah</button>
+        </article>
+
+        <article class="card col-12" style="grid-column: 1 / -1;">
+          <h3>Daftar 7 Akun Demo Saat Rekam Layar (<code>Sandi: FonsVitae#2026</code> · <code>PIN TTE: 123456</code>)</h3>
+          <p class="section-note" style="margin-bottom:12px;">
+            Catatan: daftar ini hanya pegangan narator di catatan samping saat rekam layar agar
+            halaman login aplikasi tetap bersih tanpa kotak akun demo.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Peran</th>
+                  <th>Email Login</th>
+                  <th>Aksi Wajib Ditunjukkan di Layar</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Pasien</strong></td>
+                  <td><code>pasien@fonsvitae.org</code></td>
+                  <td>Tekan <code>F5</code> (sesi tetap login), stepper <strong>3. Dokter</strong>, klik KPI ke Riwayat Medis, filter <code>6B/1T/Semua</code>, ganti <code>Rania</code> (alergi dinamis).</td>
+                </tr>
+                <tr>
+                  <td><strong>Resepsionis &amp; Kasir</strong></td>
+                  <td><code>resepsionis@fonsvitae.org</code></td>
+                  <td>Strip alur 5 tahap, cari pasien, ganti penjamin ke <code>BPJS</code> (SEP wajib), switcher <code>Registrasi Pasien Baru</code>, Bed Board <code>Admisi Pasien</code>, klik Tahap 5 <strong>Kasir</strong>.</td>
+                </tr>
+                <tr>
+                  <td><strong>Perawat Poli</strong></td>
+                  <td><code>perawat@fonsvitae.org</code></td>
+                  <td>Ubah SpO2 menjadi 90 agar badge <strong>NEWS2 Live</strong> berubah Kritis (Merah), kembalikan, lalu buka tab <code>IGD 24 Jam &amp; Rawat Inap</code> (<code>+ Catat Kasus IGD</code>).</td>
+                </tr>
+                <tr>
+                  <td><strong>Dokter</strong></td>
+                  <td><code>dokter@fonsvitae.org</code></td>
+                  <td>Sorot antrean terpisah + tombol <strong>Break-Glass</strong>, coba <code>Amoxicillin 500mg</code> + PIN <code>123456</code> (blokir CDSS 422), ganti ke Paracetamol &amp; tab Lab/Radiologi.</td>
+                </tr>
+                <tr>
+                  <td><strong>Apoteker</strong></td>
+                  <td><code>apoteker@fonsvitae.org</code></td>
+                  <td>Klik <code>Serahkan (FEFO)</code> saat PIN kosong (kotak PIN tersorot), isi <code>123456</code> -&gt; Stiker E-Etiket + <code>Cetak E-Etiket</code>, cek Inventori bersih tanpa <code>Load Pool</code>.</td>
+                </tr>
+                <tr>
+                  <td><strong>Direktur RS</strong></td>
+                  <td><code>direktur@fonsvitae.org</code></td>
+                  <td>Sorot KPI agregat, badge <code>Kurva Ilustrasi · Batang Live</code>, Donut 3-Luminansi, dan tab Rawat Inap &amp; IGD.</td>
+                </tr>
+                <tr>
+                  <td><strong>Admin SIMRS / IT</strong></td>
+                  <td><code>admin@fonsvitae.org</code></td>
+                  <td>Pilih peran <code>Dokter</code> (dropdown unit + wajib PIN 6 digit), <code>Edit</code> jadwal poli, Audit Trail SHA-256 (<code>Hanya Break-Glass</code>, <code>Ekspor CSV</code>, <code>Reset Data Demo</code>).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer>
+      <span>Fons Vitae Foundation · Kelompok 4 ADPL (24TIF301) UNISNU Jepara</span>
+      <span><a href="SCRIPT_VIDEO_YOUTUBE.md">Buka Naskah Lengkap (Markdown)</a> · <a href="../README.md">Kembali ke README</a></span>
+    </footer>
+  </main>
+
+  <!-- Modal Teleprompter -->
+  <div
+    class="modal-backdrop"
+    id="teleprompter-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div class="modal-panel" id="modal-panel">
+      <div class="modal-head">
+        <div>
+          <span class="scene-num" id="modal-scene-num">SCENE 01</span>
+          <strong id="modal-meta" style="margin-left:8px; font-size:0.9rem;">00:00 - 00:45</strong>
+          <h3 id="modal-title" style="margin:6px 0 0; font-size:1.12rem;">Judul Scene</h3>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn" id="font-dec-btn" aria-label="Perkecil huruf naskah">A-</button>
+          <button type="button" class="btn" id="font-inc-btn" aria-label="Perbesar huruf naskah">A+</button>
+          <button type="button" class="btn" id="toggle-dark-btn">Mode Gelap Teleprompter</button>
+          <button type="button" class="btn btn-primary" id="close-modal-btn">Tutup (Esc)</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <span class="scene-rubric" id="modal-rubric">Fokus Rubrik</span>
+          <span class="scene-speaker" id="modal-speaker">Narator · Thalia</span>
+        </div>
+        <div>
+          <p class="scene-block-title">Yang Dijelaskan &amp; Aksi Layar</p>
+          <p id="modal-visual" style="margin:0; font-size:0.92rem; opacity:0.88;"></p>
+        </div>
+        <div>
+          <p class="scene-block-title">Naskah Siap Baca (Teleprompter)</p>
+          <p class="prompter-text" id="modal-script"></p>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn" id="prev-scene-btn">Scene Sebelumnya</button>
+        <button type="button" class="btn" id="copy-scene-script-btn">Salin Naskah Scene Ini</button>
+        <button type="button" class="btn btn-primary" id="next-scene-btn">Scene Berikutnya</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="live-toast" id="live-toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const SCENES = [
+      {
+        id: 1,
+        num: "SCENE 01",
+        time: "00:00 - 00:40",
+        duration: "00:40",
+        speaker: "Babak 1",
+        speakerFull: "Single VO · Babak 1 (Pembuka & SRS) · BGM -28 dB",
+        mode: "Title Card Kredit Tim + VO",
+        title: "Pembukaan, Kredit Tim & Ruang Lingkup",
+        rubric: "Identitas Kelompok 4 · Opsi B & Skema 2",
+        img: "../03_UI_UX/web_demo/assets/fons-vitae-pavilion.jpg",
+        alt: "Foto paviliun pembuka Fons Vitae Foundation untuk Scene 01",
+        points: [
+          "Salam hormat ke Bapak Teguh Tamrin, S.Kom., M.Kom. (ADPL UNISNU Jepara).",
+          "Sebut kredit 4 nama dan NIM anggota Kelompok 4 secara berurutan.",
+          "Tegaskan pemilihan Opsi B (SIMRS & E-Prescription Fons Vitae Foundation) dan Skema 2."
+        ],
+        visual: "Tampilkan Title Card berlatar paviliun Fons Vitae, logo institusi, dan 4 nama + NIM. Di 00:25 dissolve tenang ke README.md memperlihatkan folder 01_SRS sampai 06_Paper_IEEE_dan_Video.",
+        script: "Assalamualaikum warahmatullahi wabarakatuh. Yang terhormat Bapak Teguh Tamrin, S.Kom., M.Kom., dosen pengampu mata kuliah Analisis dan Desain Perangkat Lunak di Universitas Islam Nahdlatul Ulama Jepara. Perkenalkan, saya Thalia Alfi Wahab NIM 251240001658, mewakili Kelompok 4 Program Studi Teknik Informatika bersama rekan saya: Muhammad Alwi Nidzam NIM 251240001589, Muhammad Azidun Naim NIM 251240001639, dan Ahmad Alina Jagad NIM 251240001610. Dalam video ini saya akan memaparkan proyek akhir kami untuk studi kasus Opsi B, yaitu Redesain Arsitektur SIMRS Multi-Platform dan Modul E-Prescription Obat pada Fons Vitae Foundation, dengan Skema 2: Model-Centric yang dilengkapi Proof-of-Concept backend serta uji beban Apache JMeter."
+      },
+      {
+        id: 2,
+        num: "SCENE 02",
+        time: "00:40 - 01:40",
+        duration: "01:00",
+        speaker: "Babak 1",
+        speakerFull: "Single VO · Babak 1 (Pembuka & SRS)",
+        mode: "Screen + VO (Opsional 1 PiP)",
+        title: "Bedah 3 Masalah Utama Sistem Lama Opsi B",
+        rubric: "PROB-01 · PROB-02 · PROB-03",
+        img: "../02_Arsitektur/diagrams/use_case.png",
+        alt: "Diagram konteks permasalahan dan Use Case SIMRS Fons Vitae",
+        points: [
+          "PROB-01: Crash pada beban puncak 5.000 pengguna karena arsitektur monolitik single-node.",
+          "PROB-02: Over-dispensing akibat race condition saat apoteker memotong stok serentak.",
+          "PROB-03: Tight coupling modul Billing terhadap tabel DB_Stok_Obat."
+        ],
+        visual: "Buka projec akhir ansi.docx bagian Tabel 1 (Opsi B) pada zoom 130%, sorot ketiga poin masalah dengan kursor, lalu pindah sekilas ke Bagian 1 SRS v1.1.",
+        script: "Sebelum masuk ke rancangan, kita lihat dulu tiga akar masalah pada SIMRS lama sesuai brief kasus Opsi B. Pertama, masalah skalabilitas atau PROB-01. Pada jam ramai ketika akses di loket dan apotek menumpuk hingga 5.000 pengguna, aplikasi lama mudah crash dan timeout karena seluruh layanan masih berjalan di satu server monolitik tanpa pembagi beban. Kedua, masalah integritas stok atau PROB-02, yaitu over-dispensing. Ketika sisa obat terbatas lalu beberapa apoteker menekan tombol serahkan obat pada waktu yang hampir bersamaan tanpa penguncian transaksi, sistem membaca angka stok yang sama dan memotongnya ganda hingga berisiko minus. Ketiga, PROB-03, yaitu tight coupling. Modul kasir atau billing membaca langsung kolom tabel stok obat. Jadi setiap kali tim gudang mengubah struktur tabel atau kode rak penyimpanan, fitur penagihan langsung ikut error."
+      },
+      {
+        id: 3,
+        num: "SCENE 03",
+        time: "01:40 - 03:30",
+        duration: "01:50",
+        speaker: "Babak 1",
+        speakerFull: "Single VO · Babak 1 (Pembuka & SRS)",
+        mode: "Screen + VO (Opsional 1 PiP)",
+        title: "SRS IEEE 29148 (v1.1), 7 Peran RBAC, Use Case & RTM",
+        rubric: "Bobot 20% · SRS v1.1, NFR & RTM",
+        img: "../02_Arsitektur/diagrams/use_case.png",
+        alt: "Use Case Diagram 7 peran SIMRS dan modul E-Prescription",
+        points: [
+          "Unified Single Login tanpa pilih peran + kepatuhan Permenkes No. 24/2022.",
+          "SRS v1.1: prefix antrean unik 12 poli, wajib PIN klinis 6 digit, UC-04 FEFO #usableQty & A3 retur, 12 event SSE.",
+          "NFR-01 (>=300 RPS), NFR-02 (<=1,5 detik), NFR-03 (JWT+RBAC), NFR-04 (0% over-dispense), NFR-05 (isolasi DB) + RTM."
+        ],
+        visual: "Gulir SRS_SIMRS_Fons_Vitae_Foundation.docx (zoom 130%) dari versi v1.1, 7 peran, FR-01..03, Use Case, UC-04, NFR-01..05, lalu berhenti 12 detik di Tabel RTM.",
+        script: "Untuk menjawab tiga masalah tadi, tahap pertama adalah menyusun dokumen SRS versi 1.1 mengacu pada standar IEEE 29148 dan Permenkes Nomor 24 Tahun 2022 tentang Rekam Medis Elektronik. Seluruh pengguna masuk lewat satu pintu Unified Single Login tanpa pemilih peran di halaman login. Server sendiri yang membaca peran RBAC serta batasan unit poliklinik ABAC dari token JWT. Ada tujuh peran yang dipisah tegas: Direktur RS yang hanya melihat analitik agregat, Admin IT non-klinis yang mengatur akun wajib PIN 6 digit untuk staf medis serta jadwal poli, Resepsionis dan Kasir yang mengelola pendaftaran hingga tagihan tanpa pernah melihat catatan medis SOAP, Perawat untuk triase NEWS2, IGD, dan admisi kamar, Dokter untuk CPPT SOAP, peresepan ber-CDSS, serta akses darurat Break-Glass lintas poli, Apoteker untuk telaah 7 Benar, dispense FEFO, dan retur obat, serta Pasien dengan proteksi anti-IDOR sehingga hanya melihat datanya sendiri. Pada Use Case Diagram dan kebutuhan fungsional FR-01 sampai FR-03, alur berjalan menyambung dari nomor antrean unik 12 poli hingga 12 event notifikasi real-time SSE. Sementara kebutuhan non-fungsionalnya kami kunci secara terukur: NFR-01 minimal 300 RPS, NFR-02 latensi maksimal 1,5 detik, NFR-03 keamanan JWT dan RBAC, NFR-04 nol persen over-dispensing plus Idempotency-Key, dan NFR-05 isolasi database stok obat. Seluruhnya bisa dilacak satu per satu pada tabel Requirements Traceability Matrix di akhir SRS."
+      },
+      {
+        id: 4,
+        num: "SCENE 04",
+        time: "03:30 - 04:55",
+        duration: "01:25",
+        speaker: "Babak 2",
+        speakerFull: "Single VO · Babak 2 (Arsitektur)",
+        mode: "Screen + VO (Opsional 1 PiP)",
+        title: "Arsitektur IEEE 42010 & 3 Pilar Modularitas David Parnas",
+        rubric: "Bobot 25% · IEEE 42010 & Parnas",
+        img: "../02_Arsitektur/diagrams/component_parnas.png",
+        alt: "Component Diagram modularitas David Parnas SIMRS",
+        points: [
+          "Pemetaan Stakeholders dan Architectural Concerns sesuai ISO/IEC/IEEE 42010.",
+          "Information Hiding: struktur internal DB_Stok_Obat dikunci di Inventory Service.",
+          "High Cohesion (4 layanan fokus) & Low Coupling lewat event PRESCRIPTION_DISPENSED."
+        ],
+        visual: "Tampilkan Dokumen Arsitektur bagian Stakeholders & Concerns (zoom 130%), lalu perbesar penuh gambar component_parnas.png.",
+        script: "Masuk ke tahap arsitektur dengan standar ISO/IEC/IEEE 42010. Rancangan kami berangkat dari pemetaan stakeholder, mulai dari dokter, perawat, apoteker, petugas kasir, pasien, hingga tim IT, beserta kekhawatiran teknis masing-masing. Dari situ kami turunkan Logical View berupa Component Diagram yang memegang tiga pilar modularitas David Parnas. Pertama, Information Hiding: struktur internal database stok obat, seperti kode batch internal dan lokasi rak gudang, disembunyikan rapat di dalam Inventory Service. Modul lain hanya boleh menerima DTO publik yang ringkas. Kedua, High Cohesion: sistem dipecah menjadi empat komponen yang masing-masing fokus pada satu urusan, yaitu Auth Service, Prescription Service, Inventory Service, dan Billing Service. Ketiga, Low Coupling: garis larangan di diagram menunjukkan Billing Service tidak boleh menyentuh database stok obat secara langsung. Tagihan dibuat secara reaktif ketika event PRESCRIPTION_DISPENSED dipancarkan melalui event bus, sehingga perubahan struktur gudang tidak lagi mematahkan modul kasir."
+      },
+      {
+        id: 5,
+        num: "SCENE 05",
+        time: "04:55 - 06:05",
+        duration: "01:10",
+        speaker: "Babak 2",
+        speakerFull: "Single VO · Babak 2 (Arsitektur)",
+        mode: "Screen + VO (Opsional 1 PiP)",
+        title: "Kontrak Lollipop/Socket & Deployment View 5.000 Users",
+        rubric: "Bobot 25% · Deployment & Interfaces",
+        img: "../02_Arsitektur/diagrams/deployment_ieee42010.png",
+        alt: "Deployment Diagram multi-tier 5.000 pengguna Fons Vitae Foundation",
+        points: [
+          "Simbol Lollipop (Provided) dan Socket (Required) seperti IInventoryLock & IEventSubscriber.",
+          "Alur Load Balancer (HTTP Keep-Alive) -> API Gateway (JWT Stateless) -> Cluster App Server.",
+          "Peran Redis Cache / Distributed Lock serta isolasi basis data per domain."
+        ],
+        visual: "Tunjukkan tabel Provided/Required Interfaces di Arsitektur_IEEE42010_Parnas.md lalu tampilkan penuh deployment_ieee42010.png.",
+        script: "Setiap komunikasi antarkomponen diikat oleh kontrak Provided Interfaces bersimbol lollipop dan Required Interfaces bersimbol socket. Contohnya, IInventoryLock disediakan oleh Inventory Service dan dipakai oleh Prescription Service untuk memotong stok secara aman, sedangkan Billing Service cukup berlangganan IEventSubscriber. Selanjutnya, bagaimana sistem menghadapi target puncak 5.000 pengguna? Pada Deployment View ini, trafik aplikasi Web dan Mobile diterima terlebih dahulu oleh Load Balancer dengan HTTP Keep-Alive agar koneksi dipakai ulang dan tidak cepat kehabisan soket. Di belakangnya ada API Gateway yang memverifikasi token JWT secara stateless tanpa bolak-balik menanyakan sesi ke database. Request lalu dibagi ke beberapa instance App Server secara horizontal, dibantu Redis Cache untuk pembacaan stok cepat serta distributed lock di lingkungan klaster, dengan skema database yang tetap terisolasi per domain."
+      },
+      {
+        id: 6,
+        num: "SCENE 06",
+        time: "06:05 - 06:55",
+        duration: "00:50",
+        speaker: "Babak 3",
+        speakerFull: "Single VO · Babak 3 (Figma & Live Demo)",
+        mode: "Browser + VO (Opsional 1 PiP)",
+        title: "Walkthrough Baseline Figma 45 Layar & Design System",
+        rubric: "Bobot 20% · Figma 45 Layar + DS",
+        img: "../03_UI_UX/screenshots/v3_figma_final/W23_pasien_web_home_final.png",
+        alt: "Desain Figma W23 Portal Web Pasien Fons Vitae Foundation",
+        points: [
+          "45 layar baseline operasional: Page 1 Mobile (21 layar 390x844), Page 2 Web (24 layar 1440x900), plus Page 3 Design System.",
+          "Token Warm Alabaster, Burgundy, Champagne Gold, Cinzel + EB Garamond + Plus Jakarta Sans.",
+          "Jelaskan jujur Figma sebagai baseline desain; pembaruan UX terbaru langsung didemokan di Web App live."
+        ],
+        visual: "Buka Figma live file (Page 3 Design System -> Page 1 Mobile -> Page 2 Web), zoom tenang ke M1, M9, W1, W9, W23-W24.",
+        script: "Di tahap ketiga, kami menyusun blueprint UI/UX multi-platform Fons Vitae Foundation di Figma dengan total 45 layar baseline operasional ditambah satu papan Design System di Page 3. Identitas visualnya memakai palet Warm Alabaster, putih bersih, aksen Burgundy, dan Champagne Gold, dengan tipografi Cinzel untuk nama institusi, EB Garamond italic untuk moto In Vita, Spes., dan Plus Jakarta Sans untuk teks klinis. Di Page 1 Mobile ukuran 390 kali 844 terdapat 21 layar, mulai dari login bersih tanpa pilih peran, direktori 12 poliklinik yang bisa disematkan, hingga riwayat medis bergaya Apple Health di layar M9. Di Page 2 Web ukuran 1440 kali 900 ada 24 layar mencakup seluruh unit rumah sakit dari Direktur, IGD, Bed Board rawat inap, perawat, dokter, farmasi, kasir, sampai portal pasien. Setelah evaluasi alur penggunaan, kami juga menambahkan beberapa penyempurnaan UX langsung pada aplikasi Web Portal yang akan kita lihat sekarang."
+      },
+      {
+        id: 7,
+        num: "SCENE 07",
+        time: "06:55 - 08:15",
+        duration: "01:20",
+        speaker: "Babak 3",
+        speakerFull: "Single VO · Babak 3 (Figma & Live Demo)",
+        mode: "Browser Demo + VO",
+        title: "Live Demo Web App (1): Publik, Pasien, Loket & Perawat",
+        rubric: "Bobot 20% · Alur 5 Tahap, Session & NEWS2",
+        img: "../03_UI_UX/screenshots/web_audit/full_roles/R1_resepsionis_loket.png",
+        alt: "Layar Loket Resepsionis Web App terbaru dengan strip alur rawat jalan 5 tahap",
+        points: [
+          "Login: toggle Lihat sandi, ID|EN, IGD 119 (Esc), TV Antrean (auto-refresh 10 dtk), 12 Poliklinik publik.",
+          "Pasien: tes F5 tetap login, kartu G-009 stepper 5 tahap (5. Kasir), filter lab 6B/1T/Semua (3/5/6 titik), alergi dinamis.",
+          "Resepsionis: strip 5 tahap, cari pasien, BPJS SEP wajib, 1-form switcher, Bed Admisi; Perawat: SpO2=90 NEWS2 merah & IGD."
+        ],
+        visual: "Buka http://127.0.0.1:3000 (zoom 100%, data seed bersih). Urutan klik: Login -> Pasien -> Resepsionis -> Perawat.",
+        script: "Sekarang kita masuk ke demo langsung Web App lokal yang terhubung penuh ke backend Node.js. Di halaman login tidak ada pemilih peran, sudah dilengkapi tombol lihat kata sandi, pengalih bahasa, modal IGD 24 Jam, layar TV antrean ruang tunggu yang memperbarui otomatis setiap 10 detik, serta direktori 12 poliklinik tanpa perlu login. Masuk sebagai Pasien Ahmad Fauzan, jika browser kita refresh dengan F5, sesi tidak hilang karena dipulihkan lewat sessionStorage dan endpoint auth me. Pada kartu kunjungan terbaru G-009 Poli Gigi dan Mulut, stepper lima tahap sinkron dengan status Obat Diserahkan yang menyorot tahap lima Kasir, lengkap dengan petunjuk langkah saat ini. Keempat kartu ringkasan bisa langsung diklik. Di menu Riwayat Medis, filter 6B, 1T, dan Semua benar-benar mengubah jumlah titik grafik laboratorium, dan ketika profil keluarga diganti ke Rania, informasi alergi terverifikasi ikut berubah dinamis. Lanjut ke Resepsionis: di bagian atas langsung tampil strip alur rawat jalan lima tahap agar petugas tahu posisi kerjanya. Antrean terbaru tampil di atas dengan filter status, kotak cari pasien, switcher satu formulir agar tidak sesak, kolom No. SEP yang otomatis wajib saat penjamin BPJS dipilih, serta catatan SOAP dokter tetap tersembunyi. Di menu kamar, petugas juga bisa langsung melakukan admisi pasien rawat inap. Di akun Perawat, begitu SpO2 diturunkan ke 90, skor NEWS2 langsung berubah menjadi Kritis merah secara real-time, ditambah form pencatatan kasus IGD 24 Jam."
+      },
+      {
+        id: 8,
+        num: "SCENE 08",
+        time: "08:15 - 09:30",
+        duration: "01:15",
+        speaker: "Babak 3",
+        speakerFull: "Single VO · Babak 3 (Figma & Live Demo)",
+        mode: "Browser Demo + VO",
+        title: "Live Demo Web App (2): Dokter, Apoteker, Kasir, Direktur & Admin",
+        rubric: "Bobot 20% · Break-Glass, CDSS 422 & FEFO",
+        img: "../03_UI_UX/screenshots/web_audit/06_dokter_soap_desktop_1440.png",
+        alt: "Layar Dokter CPPT SOAP Web App terbaru dengan antrean terpisah dan strip alur 5 tahap",
+        points: [
+          "Dokter: antrean terpisah + tombol Break-Glass lintas poli, CDSS 422 blokir Amoxicillin, Lab/Rad, revisi obat fleksibel.",
+          "Apoteker: PIN di atas daftar resep (auto-sorot jika kosong), FEFO + Cetak E-Etiket tunggal, retur 2 langkah -> CANCELLED.",
+          "Kasir (klik Tahap 5): konfirmasi 2 langkah + Kuitansi; Direktur: Kurva Ilustrasi + Batang Live; Admin: PIN 6 digit & Audit Break-Glass."
+        ],
+        visual: "Lanjut di http://127.0.0.1:3000 secara urut: Dokter -> Apoteker -> Resepsionis (Tahap 5 Kasir) -> Direktur -> Admin.",
+        script: "Berpindah ke akun Dokter. Antrean dipisah rapi antara pasien yang menunggu diperiksa dan yang sudah diteruskan ke farmasi sehingga angkanya cocok dengan badge menu. Tersedia juga toggle mode darurat Break-Glass lintas poli yang mewajibkan alasan klinis. Saat dokter menulis E-Resep Amoxicillin dengan PIN 123456 untuk Ahmad Fauzan yang alergi Penisilin, CDSS langsung memblokir dengan status 422. Obat aman lalu bisa dipilih, lengkap dengan tab verifikasi Lab dan Radiologi serta revisi obat fleksibel bila ada klarifikasi dari apotek. Di akun Apoteker, kotak PIN diletakkan langsung di atas daftar resep. Jika tombol Serahkan diklik saat PIN kosong, layar menyorot kotak PIN alih-alih melempar error mentah. Begitu PIN 123456 diisi dan obat diserahkan via FEFO, stiker E-Etiket resmi siap cetak langsung keluar dan tagihan otomatis terbentuk. Retur obat juga dilindungi konfirmasi dua langkah yang sekaligus menyinkronkan status kunjungan menjadi dibatalkan. Kembali ke Resepsionis, cukup klik Tahap 5 Kasir di strip atas untuk menyelesaikan pembayaran dengan konfirmasi dua langkah dan cetak kuitansi satu dokumen. Untuk manajemen, Direktur RS hanya menerima KPI agregat, batang distribusi poli live, kurva tren ilustrasi, dan donut tiga luminansi tanpa data SOAP. Terakhir di Admin IT, penambahan staf medis otomatis mewajibkan PIN 6 digit dan dropdown unit agar bebas typo ABAC, jadwal poli bisa diedit atau dinonaktifkan, dan Audit Trail berantai SHA-256 menyediakan filter khusus Break-Glass, ekspor CSV, serta reset data demo lokal."
+      },
+      {
+        id: 9,
+        num: "SCENE 09",
+        time: "09:30 - 11:05",
+        duration: "01:35",
+        speaker: "Babak 4",
+        speakerFull: "Single VO · Babak 4 (Kode & JMeter)",
+        mode: "VS Code + Terminal + VO",
+        title: "Bedah Kode PoC Backend & Jalankan npm test (6/6 PASS)",
+        rubric: "Bobot 20% · Pattern, FEFO & 6/6 Test",
+        img: "../03_UI_UX/screenshots/web_audit/full_roles/R4_apoteker_telaah.png",
+        alt: "Layar Apoteker Telaah FEFO Web App terbaru dengan kotak PIN di atas daftar resep",
+        points: [
+          "100% Node.js v24 stdlib tanpa dependensi pihak ketiga.",
+          "InventoryRepository.js: #stockStore, AsyncMutex, this.#usableQty(record, nowMs), FEFO lewati isExpired, DTO publik.",
+          "EPrescriptionFacade.js (dispense & retur -> CANCELLED), BillingObserver.js (0 import Inventory), npm test 6/6 PASS."
+        ],
+        visual: "Buka VS Code font 16-18 px tanpa minimap: sorot InventoryRepository.js, EPrescriptionFacade.js, BillingObserver.js, lalu jalankan npm test hingga keluar 6/6 pass.",
+        script: "Sekarang kita lihat bukti nyatanya di sisi kode backend. Seluruh PoC dibangun murni dengan Node.js versi 24 standard library tanpa satu pun dependensi pihak ketiga, sehingga ringan dan meminimalkan risiko celah keamanan paket luar. Pertama di InventoryRepository.js. Data stok disimpan dalam private field pagar stockStore untuk menerapkan Information Hiding. Pada proses pemotongan stok, setiap kode obat dikunci antrean AsyncMutex, lalu sistem menghitung stok layak edar melalui method pagar usableQty, mengurutkan batch berdasarkan tanggal kedaluwarsa terdekat secara FEFO, dan otomatis melewati batch yang kedaluwarsa. Komponen luar hanya menerima DTO publik tanpa kolom rak atau SKU internal. Kedua di EPrescriptionFacade.js, satu pintu Facade mengorkestrasi pengecekan Idempotency-Key, pemotongan FEFO, penerbitan E-Etiket, pemancaran event PRESCRIPTION_DISPENSED, serta kompensasi retur obat yang mengembalikan batch stok dan mengubah status kunjungan menjadi CANCELLED. Ketiga di BillingObserver.js, bisa dilihat di baris paling atas bahwa modul ini tidak mengimpor InventoryRepository sama sekali; tagihan dibuat murni dari event bus. Sekarang kita jalankan npm test. Seluruh enam skenario pengujian integrasi otomatis lulus 100 persen: RBAC tujuh peran, alur end-to-end, ABAC Break-Glass dan integritas rantai SHA-256, klarifikasi tanpa hapus dan retur kompensasi, idempotency plus race condition 50 thread, hingga tes regresi keunikan prefix antrean 12 poli, wajib PIN klinis 6 digit, admisi bed, dan intake IGD."
+      },
+      {
+        id: 10,
+        num: "SCENE 10",
+        time: "11:05 - 12:00",
+        duration: "00:55",
+        speaker: "Babak 4",
+        speakerFull: "Single VO · Babak 4 (Kode & JMeter)",
+        mode: "Terminal PowerShell + VO",
+        title: "Praktek Stress Test Apache JMeter 5.6.3 (50 Thread Konkuren)",
+        rubric: "Bobot 15% · Stress Test 865,19 RPS",
+        img: "../02_Arsitektur/diagrams/jmeter_results_chart.png",
+        alt: "Grafik hasil uji beban JMeter Smoke, Stress 865,19 RPS, dan Concurrency",
+        points: [
+          "Rantai endpoint kritis Opsi B: POST /api/prescriptions -> ekstrak ID -> POST .../dispense + Idempotency-Key.",
+          "2 JWT dinamis disuntikkan via CLI parameter tanpa kredensial tertanam di file .jmx.",
+          "Hasil nyata: 17.206 samples, 865,19 RPS (>=300 target), p95 = 83,00 ms (<=1.500 ms), Error 0,00%."
+        ],
+        visual: "Tunjukkan sekilas simrs_stress_test.jmx, pastikan server port 3000 sudah berhenti (Ctrl+C), lalu jalankan run_jmeter_tests.ps1 sambil terus menarasikan.",
+        script: "Untuk membuktikan ketahanan endpoint kritis secara empiris, kita jalankan Apache JMeter 5.6.3 dalam mode CLI non-GUI lewat skrip run_jmeter_tests.ps1. Sebelumnya server demo di port 3000 sudah dimatikan karena skrip ini menyalakan server uji sendiri dan menyuntikkan dua token JWT dinamis untuk Dokter dan Apoteker melalui parameter runtime, jadi tidak ada token hardcoded di dalam file JMX. Fase pertama melakukan smoke test 3 pengguna selama 5 detik yang menghasilkan 781 sampel pada 174,41 request per detik dan nol persen error. Fase kedua adalah stress test dengan 50 thread serentak tanpa jeda selama 20 detik, mengeksekusi rantai nyata pembuatan resep oleh Dokter, mengekstrak prescriptionId dari respons JSON, lalu langsung menebusnya sebagai Apoteker dengan Idempotency-Key unik. Dari total 17.206 permintaan beruntun, sistem mencatat throughput 865,19 request per detik, hampir tiga kali lipat di atas target minimal 300 RPS, dengan latensi persentil ke-95 sebesar 83 milidetik, jauh di bawah batas 1.500 milidetik, dan nol persen error."
+      },
+      {
+        id: 11,
+        num: "SCENE 11",
+        time: "12:00 - 12:30",
+        duration: "00:30",
+        speaker: "Babak 4",
+        speakerFull: "Single VO · Babak 4 (Kode & JMeter)",
+        mode: "Browser HTML Report + VO",
+        title: "Bukti Concurrency 50 Thread (Anti Over-Dispensing) & Dashboard",
+        rubric: "Bobot 15% · SynchronizingTimer 10 OK / 40 Conflict",
+        img: "../02_Arsitektur/diagrams/jmeter_results_chart.png",
+        alt: "Perbandingan hasil JMeter Concurrency Test 10 sukses dan 40 konflik 409",
+        points: [
+          "SynchronizingTimer melepaskan 50 thread Apoteker tepat di milidetik sama berebut 10 unit stok.",
+          "Hasil pasti: 10 HTTP 200 OK, 40 HTTP 409 Conflict, Final Stock = 0 (tidak minus), Invoices = 10.",
+          "Buka kedua HTML Dashboard JMeter (Stress & Concurrency) + catatan AUDIT_KINERJA_DAN_KODE.md."
+        ],
+        visual: "Sorot baris Concurrency Verified di terminal, lalu klik tab Chrome results_stress/report/index.html dan results_concurrency/report/index.html.",
+        script: "Pada fase ketiga untuk membuktikan tidak adanya over-dispensing, JMeter menahan 50 thread Apoteker dengan SynchronizingTimer dan melepaskannya di milidetik yang sama persis untuk berebut stok uji sebanyak 10 unit dengan simulasi jeda I/O 5 milidetik. Hasil di terminal maupun HTML dashboard konsisten: tepat 10 transaksi sukses dengan HTTP 200 OK, 40 transaksi sisanya ditolak rapi dengan HTTP 409 Conflict, stok akhir berhenti tepat di angka nol tanpa pernah minus, dan BillingObserver menerbitkan tepat 10 invoice."
+      },
+      {
+        id: 12,
+        num: "SCENE 12",
+        time: "12:30 - 13:30",
+        duration: "01:00",
+        speaker: "Babak 5",
+        speakerFull: "Single VO · Babak 5 (Closing) · BGM -28 dB fade-in 12:55",
+        mode: "PDF Paper + End Card Kredit Tim",
+        title: "Ringkasan Paper IEEE 6 Halaman & Penutup",
+        rubric: "Bobot 20% · Paper IEEE 6 Hal (Tabel I-VIII)",
+        img: "../03_UI_UX/web_demo/assets/fons-vitae-pavilion.jpg",
+        alt: "End card Fons Vitae Foundation menutup presentasi Single VO 13 menit 30 detik",
+        points: [
+          "Gulir Paper_IEEE_Fons_Vitae_Foundation.pdf zoom 115% dari halaman 1 hingga halaman 6.",
+          "Sorot penomoran rapi Tabel I s.d. Tabel VIII (termasuk Tabel VII hasil JMeter 865,19 RPS).",
+          "Sampaikan catatan jujur PoC in-memory vs Deployment klaster Redis + End Card kredit 4 anggota."
+        ],
+        visual: "Gulir Paper IEEE PDF halaman 1-6 di Chrome, lalu di 12:55 dissolve ke End Card Kredit Tim menampilkan 4 nama + NIM Kelompok 4.",
+        script: "Seluruh tahapan mulai dari analisis SRS versi 1.1, arsitektur IEEE 42010, prototipe 45 layar Figma, kode PoC backend dengan enam uji integrasi lulus, hingga hasil audit JMeter kami rangkum dalam Paper IEEE dua kolom sepanjang 6 halaman ini, lengkap dengan delapan tabel bernomor urut termasuk Tabel VII hasil uji beban. Sebagai catatan transparan, angka uji beban berasal dari PoC satu node dengan penyimpanan in-memory, sementara skala produksi 5.000 pengguna dijawab melalui topologi klaster multi-tier dan Redis pada Deployment View. Singkatnya, tiga masalah utama SIMRS Fons Vitae Foundation sudah teratasi: performa 865,19 RPS dengan p95 83 milidetik, nol persen over-dispensing pada uji rebutan 50 thread, dan isolasi penuh antara stok obat serta billing. Mewakili seluruh anggota Kelompok 4, saya Thalia Alfi Wahab mengucapkan terima kasih atas perhatian Bapak. Mohon maaf bila ada kekurangan, wassalamualaikum warahmatullahi wabarakatuh."
+      }
+    ];
+
+    const CHECKLIST_ITEMS = [
+      { id: "c1", text: "Nyalakan Focus Assist / Do Not Disturb agar notifikasi WhatsApp dan Windows tidak masuk saat rekam." },
+      { id: "c2", text: "Sisakan 5 tab Chrome berurutan: Paper IEEE PDF | Figma 45 Layar | http://127.0.0.1:3000 | Stress HTML | Concurrency HTML." },
+      { id: "c3", text: "Buka Word (projec akhir ansi.docx, SRS v1.1, Arsitektur) pada zoom 130% sebelum menekan Record." },
+      { id: "c4", text: "Atur VS Code pada folder 04_PoC_Backend dengan ukuran huruf 16-18 px dan sembunyikan minimap." },
+      { id: "c5", text: "Klik Reset Data Demo di akun Admin (tab Audit Trail) agar data antrean Web App bersih ke seed awal." },
+      { id: "c6", text: "Tes audio Single VO 10 detik: mic 12-15 cm, level di kuning (-12 s.d. -6 dB), RNNoise aktif, dan PiP (jika dipakai) tidak menutupi header atas." }
+    ];
+
+    const CHECK_STORAGE_KEY = "fv_video_shoot_checklist_v1";
+
+    let activeSpeaker = "ALL";
+    let searchQuery = "";
+    let activeObsMode = "pip";
+    let modalSceneIndex = 0;
+    let prompterFontSize = 20;
+    let lastTriggerBtn = null;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("live-toast");
+      el.textContent = msg;
+      el.classList.add("is-visible");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove("is-visible");
+      }, 2400);
+    }
+
+    async function copyText(text, label) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+        showToast("Disalin: " + label);
+      } catch (err) {
+        showToast("Gagal menyalin otomatis, silakan salin manual.");
+      }
+    }
+
+    function renderObsSvg(mode) {
+      const svg = document.getElementById("obs-svg-stage");
+      const cap = document.getElementById("obs-caption");
+
+      if (mode === "pip") {
+        svg.innerHTML = `
+          <rect x="0" y="0" width="960" height="540" fill="#F5F2F1" rx="8"/>
+          <rect x="0" y="0" width="174" height="540" fill="#FFFFFF" stroke="#E4DCDA"/>
+          <rect x="16" y="18" width="142" height="28" rx="6" fill="#6B0F22"/>
+          <text x="87" y="36" text-anchor="middle" fill="#FFFFFF" font-size="11" font-family="Plus Jakarta Sans, sans-serif" font-weight="700">Sidebar Kiri (260px)</text>
+          <rect x="16" y="64" width="142" height="20" rx="5" fill="#EFE8E6"/>
+          <rect x="16" y="94" width="142" height="20" rx="5" fill="#EFE8E6"/>
+          <rect x="16" y="124" width="142" height="20" rx="5" fill="#EFE8E6"/>
+          <rect x="196" y="16" width="520" height="36" rx="8" fill="#FFFFFF" stroke="#E4DCDA"/>
+          <text x="212" y="39" fill="#181516" font-size="12" font-family="Plus Jakarta Sans, sans-serif" font-weight="700">Area Konten Utama SIMRS / Word / Figma / VS Code / JMeter</text>
+          <rect x="728" y="16" width="216" height="36" rx="8" fill="#F7ECEE" stroke="#6B0F22" stroke-dasharray="4 3"/>
+          <text x="836" y="38" text-anchor="middle" fill="#6B0F22" font-size="11" font-family="Plus Jakarta Sans, sans-serif" font-weight="700">Tombol Atas: IGD 119 · ID|EN</text>
+          <rect x="196" y="68" width="748" height="340" rx="12" fill="#FFFFFF" stroke="#E4DCDA"/>
+          <text x="570" y="232" text-anchor="middle" fill="#574D4F" font-size="15" font-family="Plus Jakarta Sans, sans-serif" font-weight="600">Zona Aman Pembacaan Konten Utama (Bebas Tertutup Kamera)</text>
+          <rect x="196" y="470" width="460" height="50" rx="10" fill="#181516"/>
+          <text x="216" y="492" fill="#D4A553" font-size="10" font-family="Plus Jakarta Sans, sans-serif" font-weight="700">LOWER-THIRD BABAK &amp; SINGLE VO</text>
+          <text x="216" y="509" fill="#FFFFFF" font-size="12" font-family="Plus Jakarta Sans, sans-serif" font-weight="600">Kelompok 4 ADPL · Nama Narator (Single Voice-Over)</text>
+          <rect x="780" y="428" width="164" height="94" rx="10" fill="#6B0F22" stroke="#D4A553" stroke-width="2.5"/>
+          <text x="862" y="470" text-anchor="middle" fill="#FFFFFF" font-size="12" font-family="Plus Jakarta Sans, sans-serif" font-weight="700">1 PiP (OPSIONAL)</text>
+          <text x="862" y="489" text-anchor="middle" fill="#F5F2F1" font-size="10" font-family="JetBrains Mono, monospace">300x170 · Jarak 24px</text>
+        `;
+        cap.textContent = "Layout B (00:40 - 12:55): Layar penuh dengan Single VO. Kotak webcam 1 narator (300x170 px) di pojok kanan bawah bersifat opsional dan menjaga sidebar kiri, strip alur 5 tahap atas, serta tombol IGD/bahasa selalu bebas tertutup.";
+      } else {
+        svg.innerHTML = `
+          <rect x="0" y="0" width="960" height="540" fill="#181516" rx="8"/>
+          <rect x="40" y="34" width="880" height="84" rx="12" fill="#2A2224" stroke="#D4A553"/>
+          <text x="480" y="69" text-anchor="middle" fill="#FFFFFF" font-size="18" font-family="Cinzel, serif" font-weight="700">FONS VITAE FOUNDATION · IN VITA, SPES.</text>
+          <text x="480" y="96" text-anchor="middle" fill="#D4A553" font-size="12" font-family="Plus Jakarta Sans, sans-serif">Redesain Arsitektur SIMRS Multi-Platform &amp; E-Prescription (Opsi B · Skema 2 · Single VO)</text>
+          <rect x="40" y="142" width="428" height="148" rx="12" fill="#2E2528" stroke="#6B0F22" stroke-width="2"/>
+          <text x="254" y="210" text-anchor="middle" fill="#FFFFFF" font-size="14" font-family="Plus Jakarta Sans, sans-serif" font-weight="700">Thalia Alfi Wahab · 251240001658</text>
+          <text x="254" y="232" text-anchor="middle" fill="#D4A553" font-size="11" font-family="Plus Jakarta Sans, sans-serif">SRS IEEE 29148 v1.1 &amp; Paper IEEE 6 Hal</text>
+          <rect x="492" y="142" width="428" height="148" rx="12" fill="#2E2528" stroke="#6B0F22" stroke-width="2"/>
+          <text x="706" y="210" text-anchor="middle" fill="#FFFFFF" font-size="14" font-family="Plus Jakarta Sans, sans-serif" font-weight="700">Muhammad Alwi Nidzam · 251240001589</text>
+          <text x="706" y="232" text-anchor="middle" fill="#D4A553" font-size="11" font-family="Plus Jakarta Sans, sans-serif">Arsitektur IEEE 42010 &amp; 3 Pilar Parnas</text>
+          <rect x="40" y="310" width="428" height="148" rx="12" fill="#2E2528" stroke="#6B0F22" stroke-width="2"/>
+          <text x="254" y="378" text-anchor="middle" fill="#FFFFFF" font-size="14" font-family="Plus Jakarta Sans, sans-serif" font-weight="700">Muhammad Azidun Naim · 251240001639</text>
+          <text x="254" y="400" text-anchor="middle" fill="#D4A553" font-size="11" font-family="Plus Jakarta Sans, sans-serif">Figma 45 Layar &amp; UI/UX Web App 7 Peran</text>
+          <rect x="492" y="310" width="428" height="148" rx="12" fill="#2E2528" stroke="#6B0F22" stroke-width="2"/>
+          <text x="706" y="378" text-anchor="middle" fill="#FFFFFF" font-size="14" font-family="Plus Jakarta Sans, sans-serif" font-weight="700">Ahmad Alina Jagad · 251240001610</text>
+          <text x="706" y="400" text-anchor="middle" fill="#D4A553" font-size="11" font-family="Plus Jakarta Sans, sans-serif">Backend PoC, 6/6 Test &amp; JMeter 5.6.3</text>
+          <text x="480" y="502" text-anchor="middle" fill="#F5F2F1" font-size="11" font-family="Plus Jakarta Sans, sans-serif">Kelompok 4 · Teknik Informatika · UNISNU Jepara · ADPL 24TIF301</text>
+        `;
+        cap.textContent = "Layout A (00:00 - 00:40 dan 12:55 - 13:30): Slide Title Card dan End Card statis menampilkan kredit lengkap 4 anggota Kelompok 4 sementara 1 narator membuka dan menutup video.";
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderScenes() {
+      const grid = document.getElementById("scenes-grid");
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = SCENES.filter((s) => {
+        const matchSpeaker = activeSpeaker === "ALL" || s.speaker === activeSpeaker;
+        if (!matchSpeaker) return false;
+        if (!q) return true;
+        const haystack = [
+          s.num,
+          s.time,
+          s.speakerFull,
+          s.title,
+          s.rubric,
+          s.visual,
+          s.script,
+          s.points.join(" ")
+        ]
+          .join(" ")
+          .toLowerCase();
+        return haystack.includes(q);
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="card" style="grid-column: 1 / -1; text-align:center;">
+            <p style="margin:0; color:var(--ink-muted);">Tidak ada scene yang cocok dengan kata kunci "${escapeHtml(searchQuery)}". Silakan hapus filter pencarian.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((s) => {
+          const idx = SCENES.findIndex((item) => item.id === s.id);
+          const preview = s.script.length > 195 ? s.script.slice(0, 195) + "..." : s.script;
+          const ptsHtml = s.points.map((p) => `<li>${escapeHtml(p)}</li>`).join("");
+          return `
+            <article class="scene-card">
+              <div class="scene-head">
+                <div class="scene-badge-group">
+                  <span class="scene-num">${escapeHtml(s.num)}</span>
+                  <span class="scene-time">${escapeHtml(s.time)} (${escapeHtml(s.duration)})</span>
+                </div>
+                <span class="scene-speaker">${escapeHtml(s.speaker)}</span>
+              </div>
+
+              <div class="scene-media">
+                <img src="${escapeHtml(s.img)}" alt="${escapeHtml(s.alt)}" width="480" height="270" />
+                <span class="scene-mode-tag">${escapeHtml(s.mode)}</span>
+              </div>
+
+              <div class="scene-body">
+                <h3 class="scene-title">${escapeHtml(s.title)}</h3>
+                <span class="scene-rubric">${escapeHtml(s.rubric)}</span>
+
+                <div>
+                  <p class="scene-block-title">Yang Dijelaskan di Scene Ini</p>
+                  <ul class="scene-list">${ptsHtml}</ul>
+                </div>
+
+                <div>
+                  <p class="scene-block-title">Arah Visual &amp; Klik Layar</p>
+                  <p class="scene-visual-note">${escapeHtml(s.visual)}</p>
+                </div>
+
+                <div>
+                  <p class="scene-block-title scene-script-label-screen">Cuplikan Naskah</p>
+                  <p class="scene-block-title scene-script-label-print">Naskah Lengkap Siap Baca</p>
+                  <p class="scene-script-preview">"${escapeHtml(preview)}"</p>
+                  <p class="scene-script-full">"${escapeHtml(s.script)}"</p>
+                </div>
+
+                <div class="scene-foot">
+                  <button type="button" class="btn btn-primary open-prompter-btn" data-index="${idx}">
+                    Buka Teleprompter Penuh
+                  </button>
+                  <button type="button" class="btn copy-script-btn" data-index="${idx}">
+                    Salin Naskah
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function loadChecklistState() {
+      try {
+        return JSON.parse(localStorage.getItem(CHECK_STORAGE_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveChecklistState(state) {
+      try {
+        localStorage.setItem(CHECK_STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // Ignore storage restrictions on locked environments
+      }
+    }
+
+    function renderChecklist() {
+      const root = document.getElementById("shoot-checklist");
+      const state = loadChecklistState();
+      root.innerHTML = CHECKLIST_ITEMS.map((item) => {
+        const checked = Boolean(state[item.id]);
+        return `
+          <label class="check-item" for="${item.id}">
+            <input type="checkbox" id="${item.id}" data-check-id="${item.id}" ${checked ? "checked" : ""} />
+            <span>${escapeHtml(item.text)}</span>
+          </label>
+        `;
+      }).join("");
+
+      const doneCount = CHECKLIST_ITEMS.filter((it) => Boolean(state[it.id])).length;
+      document.getElementById("check-progress").textContent = `${doneCount}/${CHECKLIST_ITEMS.length}`;
+    }
+
+    function populateModal(index) {
+      modalSceneIndex = (index + SCENES.length) % SCENES.length;
+      const s = SCENES[modalSceneIndex];
+      document.getElementById("modal-scene-num").textContent = s.num;
+      document.getElementById("modal-meta").textContent = `${s.time} · Durasi ${s.duration} · ${s.mode}`;
+      document.getElementById("modal-title").textContent = s.title;
+      document.getElementById("modal-rubric").textContent = s.rubric;
+      document.getElementById("modal-speaker").textContent = s.speakerFull;
+      document.getElementById("modal-visual").textContent = s.visual + " Fokus: " + s.points.join(" ");
+      const scriptEl = document.getElementById("modal-script");
+      scriptEl.textContent = s.script;
+      scriptEl.style.fontSize = prompterFontSize + "px";
+    }
+
+    function openModal(index, triggerEl) {
+      lastTriggerBtn = triggerEl || document.activeElement;
+      populateModal(index);
+      const modal = document.getElementById("teleprompter-modal");
+      modal.classList.add("is-open");
+      document.body.style.overflow = "hidden";
+      document.getElementById("close-modal-btn").focus();
+    }
+
+    function closeModal() {
+      const modal = document.getElementById("teleprompter-modal");
+      modal.classList.remove("is-open");
+      document.body.style.overflow = "";
+      if (lastTriggerBtn && typeof lastTriggerBtn.focus === "function") {
+        lastTriggerBtn.focus();
+      }
+    }
+
+    // Event bindings
+    document.getElementById("copy-yt-btn").addEventListener("click", () => {
+      copyText(document.getElementById("yt-title").textContent, "Judul YouTube Wajib");
+    });
+
+    document.querySelectorAll(".swatch-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const hex = btn.getAttribute("data-hex");
+        copyText(hex, "Kode warna " + hex);
+      });
+    });
+
+    document.getElementById("obs-btn-pip").addEventListener("click", (e) => {
+      activeObsMode = "pip";
+      e.currentTarget.classList.add("pill-active");
+      document.getElementById("obs-btn-grid").classList.remove("pill-active");
+      renderObsSvg("pip");
+    });
+
+    document.getElementById("obs-btn-grid").addEventListener("click", (e) => {
+      activeObsMode = "grid";
+      e.currentTarget.classList.add("pill-active");
+      document.getElementById("obs-btn-pip").classList.remove("pill-active");
+      renderObsSvg("grid");
+    });
+
+    document.querySelectorAll("[data-speaker]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeSpeaker = btn.getAttribute("data-speaker");
+        document.querySelectorAll("[data-speaker]").forEach((b) => b.classList.remove("pill-active"));
+        btn.classList.add("pill-active");
+        renderScenes();
+      });
+    });
+
+    document.getElementById("scene-search").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderScenes();
+    });
+
+    document.getElementById("scenes-grid").addEventListener("click", (e) => {
+      const openBtn = e.target.closest(".open-prompter-btn");
+      if (openBtn) {
+        openModal(Number(openBtn.getAttribute("data-index")), openBtn);
+        return;
+      }
+      const copyBtn = e.target.closest(".copy-script-btn");
+      if (copyBtn) {
+        const idx = Number(copyBtn.getAttribute("data-index"));
+        const scene = SCENES[idx];
+        copyText(scene.script, "Naskah " + scene.num);
+      }
+    });
+
+    document.getElementById("shoot-checklist").addEventListener("change", (e) => {
+      const cb = e.target.closest("input[type='checkbox']");
+      if (!cb) return;
+      const state = loadChecklistState();
+      state[cb.getAttribute("data-check-id")] = cb.checked;
+      saveChecklistState(state);
+      renderChecklist();
+    });
+
+    document.getElementById("reset-checks-btn").addEventListener("click", () => {
+      saveChecklistState({});
+      renderChecklist();
+      showToast("Checklist pra-rekam direset");
+    });
+
+    document.getElementById("copy-cmd-btn").addEventListener("click", () => {
+      copyText(document.getElementById("cmd-snippet").textContent, "Perintah Terminal PowerShell");
+    });
+
+    document.getElementById("close-modal-btn").addEventListener("click", closeModal);
+    document.getElementById("teleprompter-modal").addEventListener("click", (e) => {
+      if (e.target.id === "teleprompter-modal") closeModal();
+    });
+
+    document.getElementById("prev-scene-btn").addEventListener("click", () => {
+      populateModal(modalSceneIndex - 1);
+    });
+
+    document.getElementById("next-scene-btn").addEventListener("click", () => {
+      populateModal(modalSceneIndex + 1);
+    });
+
+    document.getElementById("copy-scene-script-btn").addEventListener("click", () => {
+      const s = SCENES[modalSceneIndex];
+      copyText(s.script, "Naskah " + s.num);
+    });
+
+    document.getElementById("font-inc-btn").addEventListener("click", () => {
+      prompterFontSize = Math.min(34, prompterFontSize + 2);
+      document.getElementById("modal-script").style.fontSize = prompterFontSize + "px";
+    });
+
+    document.getElementById("font-dec-btn").addEventListener("click", () => {
+      prompterFontSize = Math.max(15, prompterFontSize - 2);
+      document.getElementById("modal-script").style.fontSize = prompterFontSize + "px";
+    });
+
+    document.getElementById("toggle-dark-btn").addEventListener("click", (e) => {
+      const panel = document.getElementById("modal-panel");
+      const isDark = panel.classList.toggle("is-dark-prompter");
+      e.currentTarget.textContent = isDark ? "Mode Terang Teleprompter" : "Mode Gelap Teleprompter";
+    });
+
+    document.addEventListener("keydown", (e) => {
+      const modal = document.getElementById("teleprompter-modal");
+      if (e.key === "Escape" && modal.classList.contains("is-open")) {
+        closeModal();
+      }
+    });
+
+    // Initial render
+    renderObsSvg(activeObsMode);
+    renderScenes();
+    renderChecklist();
+  </script>
+</body>
+</html>

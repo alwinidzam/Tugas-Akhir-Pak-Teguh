@@ -1,0 +1,244 @@
+import crypto from "node:crypto";
+
+const DEFAULT_DEV_SECRET = "simrs-adpl-dev-secret-change-in-prod";
+
+export const ROLES = Object.freeze({
+  DIREKTUR: "direktur",
+  ADMIN: "admin",
+  RESEPSIONIS: "resepsionis",
+  PERAWAT: "perawat",
+  DOKTER: "dokter",
+  APOTEKER: "apoteker",
+  PASIEN: "pasien",
+});
+
+export const ROLE_PERMISSIONS = Object.freeze({
+  [ROLES.DIREKTUR]: Object.freeze([
+    "reports:executive:read",
+    "audit:summary:read",
+    "queue:public:read",
+  ]),
+  [ROLES.ADMIN]: Object.freeze([
+    "users:manage",
+    "master:manage",
+    "audit:read",
+    "audit:verify",
+    "sla:read",
+    "queue:public:read",
+  ]),
+  [ROLES.RESEPSIONIS]: Object.freeze([
+    "patients:manage",
+    "encounters:checkin",
+    "encounters:cancel",
+    "queue:manage",
+    "billing:read",
+    "billing:pay",
+    "queue:public:read",
+  ]),
+  [ROLES.PERAWAT]: Object.freeze([
+    "patients:read",
+    "encounters:triage",
+    "triage:write",
+    "nursing:notes:write",
+    "queue:read",
+    "queue:public:read",
+  ]),
+  [ROLES.DOKTER]: Object.freeze([
+    "patients:read",
+    "encounters:consult",
+    "ehr:read",
+    "ehr:write",
+    "prescriptions:create",
+    "prescriptions:revise",
+    "prescriptions:read",
+    "inventory:public:read",
+    "breakglass:invoke",
+    "queue:read",
+    "queue:public:read",
+  ]),
+  [ROLES.APOTEKER]: Object.freeze([
+    "prescriptions:read",
+    "prescriptions:verify",
+    "prescriptions:clarify",
+    "prescriptions:dispense",
+    "prescriptions:return",
+    "inventory:public:read",
+    "inventory:manage",
+    "queue:public:read",
+  ]),
+  [ROLES.PASIEN]: Object.freeze([
+    "self:profile:read",
+    "self:encounters:book",
+    "self:encounters:read",
+    "self:prescriptions:read",
+    "self:billing:read",
+    "self:billing:pay",
+    "self:resume:read",
+    "queue:public:read",
+  ]),
+});
+
+export function resolveJwtSecret(explicitSecret) {
+  if (explicitSecret) return explicitSecret;
+  if (process.env.JWT_SECRET) return process.env.JWT_SECRET;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("JWT_SECRET environment variable is required in production");
+  }
+  return DEFAULT_DEV_SECRET;
+}
+
+/**
+ * Hashes a secret (password or clinical PIN) with Node stdlib scrypt + random salt.
+ */
+export function hashSecret(plain, salt = crypto.randomBytes(16).toString("hex")) {
+  const derived = crypto.scryptSync(String(plain), salt, 32).toString("hex");
+  return `${salt}:${derived}`;
+}
+
+/**
+ * Verifies a password or clinical PIN using constant-time comparison.
+ */
+export function verifySecret(plain, storedHash) {
+  if (typeof plain !== "string" || typeof storedHash !== "string") return false;
+  const [salt, expectedHex] = storedHash.split(":");
+  if (!salt || !expectedHex) return false;
+  const actualBuf = crypto.scryptSync(plain, salt, 32);
+  const expectedBuf = Buffer.from(expectedHex, "hex");
+  if (actualBuf.length !== expectedBuf.length) return false;
+  return crypto.timingSafeEqual(actualBuf, expectedBuf);
+}
+
+function base64UrlEncode(input) {
+  return Buffer.from(input).toString("base64url");
+}
+
+function base64UrlDecode(input) {
+  return Buffer.from(input, "base64url").toString("utf8");
+}
+
+/**
+ * Issues a compact HMAC-SHA256 JWT (stateless NFR-03 authentication).
+ */
+export function signToken(payload, secret, expiresInSec = 3600) {
+  const now = Math.floor(Date.now() / 1000);
+  const header = base64UrlEncode(JSON.stringify({ alg: "HS256", typ: "JWT" }));
+  const permissions = payload.permissions ?? ROLE_PERMISSIONS[payload.role] ?? [];
+  const claims = base64UrlEncode(
+    JSON.stringify({
+      ...payload,
+      permissions,
+      iat: now,
+      exp: now + expiresInSec,
+    }),
+  );
+  const signingInput = `${header}.${claims}`;
+  const signature = crypto.createHmac("sha256", secret).update(signingInput).digest("base64url");
+  return `${signingInput}.${signature}`;
+}
+
+/**
+ * Verifies JWT signature with timing-safe comparison and checks expiration.
+ */
+export function verifyToken(token, secret) {
+  if (typeof token !== "string") return null;
+  const parts = token.split(".");
+  if (parts.length !== 3) return null;
+
+  const [headerB64, claimsB64, sigB64] = parts;
+  const signingInput = `${headerB64}.${claimsB64}`;
+  const expectedSig = crypto.createHmac("sha256", secret).update(signingInput).digest("base64url");
+
+  const actualBuf = Buffer.from(sigB64);
+  const expectedBuf = Buffer.from(expectedSig);
+  if (actualBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(actualBuf, expectedBuf)) {
+    return null;
+  }
+
+  try {
+    const claims = JSON.parse(base64UrlDecode(claimsB64));
+    const now = Math.floor(Date.now() / 1000);
+    if (typeof claims.exp !== "number" || claims.exp < now) {
+      return null;
+    }
+    return claims;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Extracts and validates Bearer JWT and enforces strict role allowlist.
+ */
+export function authenticateRequest(req, secret, allowedRoles = []) {
+  const authHeader = req.headers.authorization;
+  let token = "";
+  if (authHeader && authHeader.startsWith("Bearer ")) {
+    token = authHeader.slice(7).trim();
+  } else if (req.url) {
+    // Allow query token ONLY for EventSource (SSE) where browsers cannot set Authorization headers.
+    const url = new URL(req.url, "http://127.0.0.1");
+    if (url.pathname === "/api/events/stream") {
+      token = (url.searchParams.get("token") || "").trim();
+    }
+  }
+
+  if (!token) {
+    return { ok: false, status: 401, error: "UNAUTHORIZED", message: "Token autentikasi Bearer tidak ditemukan" };
+  }
+
+  const claims = verifyToken(token, secret);
+  if (!claims) {
+    return { ok: false, status: 401, error: "UNAUTHORIZED", message: "Token JWT tidak valid atau kedaluwarsa" };
+  }
+
+  if (allowedRoles.length > 0 && !allowedRoles.includes(claims.role)) {
+    return {
+      ok: false,
+      status: 403,
+      error: "FORBIDDEN",
+      message: `Peran '${claims.role}' tidak memiliki hak akses untuk operasi ini`,
+      user: claims,
+    };
+  }
+
+  return { ok: true, user: claims };
+}
+
+/**
+ * Simple in-memory sliding login lockout to mitigate credential brute-force attacks.
+ */
+export class LoginRateLimiter {
+  #attempts = new Map();
+  constructor({ maxAttempts = 5, windowMs = 60_000 } = {}) {
+    this.maxAttempts = maxAttempts;
+    this.windowMs = windowMs;
+  }
+
+  check(key) {
+    const now = Date.now();
+    const rec = this.#attempts.get(key);
+    if (!rec) return { allowed: true };
+    if (now > rec.resetAt) {
+      this.#attempts.delete(key);
+      return { allowed: true };
+    }
+    if (rec.count >= this.maxAttempts) {
+      return { allowed: false, retryAfterSec: Math.ceil((rec.resetAt - now) / 1000) };
+    }
+    return { allowed: true };
+  }
+
+  recordFailure(key) {
+    const now = Date.now();
+    const rec = this.#attempts.get(key);
+    if (!rec || now > rec.resetAt) {
+      this.#attempts.set(key, { count: 1, resetAt: now + this.windowMs });
+    } else {
+      rec.count += 1;
+    }
+  }
+
+  reset(key) {
+    this.#attempts.delete(key);
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "POST Create E-Prescription" : {
+    "transaction" : "POST Create E-Prescription",
+    "sampleCount" : 391,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 6.061381074168806,
+    "medianResTime" : 4.0,
+    "minResTime" : 2.0,
+    "maxResTime" : 275.0,
+    "pct1ResTime" : 6.800000000000011,
+    "pct2ResTime" : 8.399999999999977,
+    "pct3ResTime" : 31.19999999999817,
+    "throughput" : 87.47203579418344,
+    "receivedKBytesPerSec" : 84.14058130592842,
+    "sentKBytesPerSec" : 77.56309423937361
+  },
+  "Total" : {
+    "transaction" : "Total",
+    "sampleCount" : 781,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 5.180537772087066,
+    "medianResTime" : 4.0,
+    "minResTime" : 2.0,
+    "maxResTime" : 275.0,
+    "pct1ResTime" : 6.0,
+    "pct2ResTime" : 8.0,
+    "pct3ResTime" : 14.3599999999999,
+    "throughput" : 174.40821795444396,
+    "receivedKBytesPerSec" : 290.23947807335867,
+    "sentKBytesPerSec" : 155.16134435015633
+  },
+  "POST Dispense E-Prescription" : {
+    "transaction" : "POST Dispense E-Prescription",
+    "sampleCount" : 390,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 4.2974358974358955,
+    "medianResTime" : 4.0,
+    "minResTime" : 2.0,
+    "maxResTime" : 24.0,
+    "pct1ResTime" : 6.0,
+    "pct2ResTime" : 8.449999999999989,
+    "pct3ResTime" : 13.089999999999975,
+    "throughput" : 270.27027027027026,
+    "receivedKBytesPerSec" : 640.0443412162161,
+    "sentKBytesPerSec" : 241.23733108108107
+  }
+}

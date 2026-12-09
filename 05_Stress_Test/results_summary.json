@@ -1,0 +1,23 @@
+﻿{
+    "stress":  {
+                   "threads":  50,
+                   "durationSec":  20,
+                   "totalSamples":  17206,
+                   "throughputRps":  865.19,
+                   "meanMs":  50.71,
+                   "p50Ms":  50.0,
+                   "p90Ms":  70.0,
+                   "p95Ms":  83.0,
+                   "p99Ms":  111.0,
+                   "errorPct":  0.0
+               },
+    "concurrency":  {
+                        "simultaneousThreads":  50,
+                        "initialStock":  10,
+                        "http200Count":  10,
+                        "http409Count":  40,
+                        "finalStock":  0,
+                        "billingInvoiceCount":  10,
+                        "overDispensingOccurred":  false
+                    }
+}

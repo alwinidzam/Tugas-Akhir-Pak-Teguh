@@ -1,0 +1,34 @@
+{
+  "Total" : {
+    "transaction" : "Total",
+    "sampleCount" : 50,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 551.7800000000001,
+    "medianResTime" : 549.5,
+    "minResTime" : 208.0,
+    "maxResTime" : 930.0,
+    "pct1ResTime" : 867.1,
+    "pct2ResTime" : 903.3,
+    "pct3ResTime" : 930.0,
+    "throughput" : 53.475935828877006,
+    "receivedKBytesPerSec" : 40.40357620320855,
+    "sentKBytesPerSec" : 47.60820521390374
+  },
+  "POST Concurrent Dispense RX-RACE" : {
+    "transaction" : "POST Concurrent Dispense RX-RACE",
+    "sampleCount" : 50,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 551.7800000000001,
+    "medianResTime" : 549.5,
+    "minResTime" : 208.0,
+    "maxResTime" : 930.0,
+    "pct1ResTime" : 867.1,
+    "pct2ResTime" : 903.3,
+    "pct3ResTime" : 930.0,
+    "throughput" : 53.475935828877006,
+    "receivedKBytesPerSec" : 40.40357620320855,
+    "sentKBytesPerSec" : 47.60820521390374
+  }
+}
