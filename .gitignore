@@ -8,6 +8,9 @@ _arsip/
 05_Stress_Test/*/jmeter.log
 05_Stress_Test/*/results.jtl
 
+# Local runtime snapshot created by npm run dev (disabled during tests/JMeter)
+04_PoC_Backend/data/
+
 # OS, editor, and Office lock artifacts
 ~$*.docx
 ~$*.xlsx

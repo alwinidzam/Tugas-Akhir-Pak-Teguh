@@ -3516,3 +3516,98 @@ body.is-auth .public-topbar {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* ==========================================================================
+   V3 POLISH: TABULAR NUMERALS, GOLD ACTIVE RAIL, CDSS OVERRIDE & A11Y FOCUS
+   ========================================================================== */
+.num,
+.kpi-value,
+.code-chip,
+.nav-count-badge,
+.mini-stat strong,
+.er-hotline-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.app-sidebar .nav-item-btn[aria-selected="true"] {
+  box-shadow: inset 3.5px 0 0 #d4a553, 0 8px 20px rgba(107, 15, 34, 0.22);
+}
+
+.app-sidebar .nav-item-btn:not([aria-selected="true"]):hover {
+  background: rgba(107, 15, 34, 0.06);
+}
+
+.sidebar-security-btn {
+  width: 100%;
+  justify-content: center;
+  margin-bottom: 8px;
+  min-height: 36px;
+  border: 1px solid rgba(107, 15, 34, 0.14);
+}
+
+.bento-card {
+  box-shadow: 0 1px 2px rgba(24, 21, 22, 0.03), 0 10px 28px rgba(24, 21, 22, 0.035);
+}
+
+.ledger-row {
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.ledger-row:hover {
+  border-color: rgba(107, 15, 34, 0.22);
+}
+
+.cdss-override-box {
+  margin: 12px 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #fdf2f4;
+  border: 1px solid #e5b4be;
+  border-left: 4px solid #8b152c;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cdss-override-box strong {
+  color: #6b0f22;
+  font-size: 0.92rem;
+}
+
+.cdss-override-box label.check-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #181516;
+  cursor: pointer;
+}
+
+.diag-create-form {
+  margin-bottom: 16px;
+  padding: 16px;
+  border-radius: 14px;
+  background: #faf7f6;
+  border: 1px solid #e6dcdf;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #6b0f22;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

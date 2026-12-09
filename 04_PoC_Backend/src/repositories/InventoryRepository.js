@@ -397,4 +397,17 @@ export class InventoryRepository {
       expiredLotCount,
     };
   }
+
+  exportSnapshot() {
+    return { stock: Array.from(this.#stockStore.values()).map((r) => structuredClone(r)) };
+  }
+
+  importSnapshot(snap) {
+    if (!snap || !Array.isArray(snap.stock)) return;
+    this.#stockStore.clear();
+    this.#locks.clear();
+    for (const r of snap.stock) {
+      this.#stockStore.set(r.drugCode, structuredClone(r));
+    }
+  }
 }

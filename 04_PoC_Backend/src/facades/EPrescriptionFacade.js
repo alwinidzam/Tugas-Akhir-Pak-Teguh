@@ -12,12 +12,32 @@ import { evaluatePrescriptionSafety } from "../services/ClinicalSafetyEngine.js"
  * Return Compensation, Encounter State syncing, and decoupled Domain Events.
  */
 export class EPrescriptionFacade {
+  #rxInFlight = new Map();
+  #idemInFlight = new Map();
+
   constructor({ prescriptionRepo, inventoryRepo, encounterRepo = null, eventBus, simulateIoMs = 0 }) {
     this.prescriptionRepo = prescriptionRepo;
     this.inventoryRepo = inventoryRepo;
     this.encounterRepo = encounterRepo;
     this.eventBus = eventBus;
     this.simulateIoMs = simulateIoMs;
+  }
+
+  async #runExclusiveRx(prescriptionId, task) {
+    const prev = this.#rxInFlight.get(prescriptionId) || Promise.resolve();
+    let release;
+    const gate = new Promise((r) => { release = r; });
+    const chain = prev.then(() => gate, () => gate);
+    this.#rxInFlight.set(prescriptionId, chain);
+    await prev.catch(() => {});
+    try {
+      return await task();
+    } finally {
+      release();
+      if (this.#rxInFlight.get(prescriptionId) === chain) {
+        this.#rxInFlight.delete(prescriptionId);
+      }
+    }
   }
 
   #normalizeItems({ items, drugCode, qty, dosage }) {
@@ -96,9 +116,14 @@ export class EPrescriptionFacade {
       }
     }
 
+    const existingActiveDrugCodes = this.prescriptionRepo.listActiveDrugCodesForPatient
+      ? this.prescriptionRepo.listActiveDrugCodesForPatient(patientId, replacesPrescriptionId)
+      : [];
+
     const safetyReport = evaluatePrescriptionSafety({
       items: normalizedItems,
       patientAllergies,
+      existingActiveDrugCodes,
       overrideAllergy,
       overrideReason,
     });
@@ -206,7 +231,33 @@ export class EPrescriptionFacade {
       if (cached) {
         return { ...cached, idempotentReplay: true };
       }
+      const pending = this.#idemInFlight.get(idempotencyKey);
+      if (pending) {
+        const res = await pending;
+        return { ...res, idempotentReplay: true };
+      }
     }
+
+    const work = this.#runExclusiveRx(prescriptionId, async () => {
+      if (idempotencyKey) {
+        const cached = this.prescriptionRepo.getIdempotentResult(idempotencyKey);
+        if (cached) {
+          return { ...cached, idempotentReplay: true };
+        }
+      }
+      return this.#dispenseUnlocked({ prescriptionId, pharmacistId, pharmacistName, idempotencyKey });
+    });
+
+    if (!idempotencyKey) return work;
+    this.#idemInFlight.set(idempotencyKey, work);
+    try {
+      return await work;
+    } finally {
+      this.#idemInFlight.delete(idempotencyKey);
+    }
+  }
+
+  async #dispenseUnlocked({ prescriptionId, pharmacistId, pharmacistName = null, idempotencyKey }) {
 
     const rx = this.prescriptionRepo.findById(prescriptionId);
     if (!rx) {
@@ -325,40 +376,48 @@ export class EPrescriptionFacade {
    * Medication return compensating transaction: restores FEFO batches and adjusts BillingObserver via event.
    */
   async returnPrescription({ prescriptionId, pharmacistId, reason = "Pasien membatalkan penebusan" }) {
-    const rx = this.prescriptionRepo.findById(prescriptionId);
-    if (!rx) {
-      const err = new Error(`Resep ${prescriptionId} tidak ditemukan`);
-      err.statusCode = 404;
-      err.code = "PRESCRIPTION_NOT_FOUND";
-      throw err;
-    }
-    if (rx.status !== "DISPENSED") {
-      const err = new Error(`Hanya resep berstatus DISPENSED yang dapat diretur (saat ini: ${rx.status})`);
-      err.statusCode = 409;
-      err.code = "INVALID_RX_STATUS";
-      throw err;
-    }
+    return this.#runExclusiveRx(prescriptionId, async () => {
+      const rx = this.prescriptionRepo.findById(prescriptionId);
+      if (!rx) {
+        const err = new Error(`Resep ${prescriptionId} tidak ditemukan`);
+        err.statusCode = 404;
+        err.code = "PRESCRIPTION_NOT_FOUND";
+        throw err;
+      }
+      if (rx.status !== "DISPENSED") {
+        const err = new Error(`Hanya resep berstatus DISPENSED yang dapat diretur (saat ini: ${rx.status})`);
+        err.statusCode = 409;
+        err.code = "INVALID_RX_STATUS";
+        throw err;
+      }
 
-    const restored = [];
-    for (const batchEntry of rx.dispensedBatches || []) {
-      const stockAfter = await this.inventoryRepo.returnStock(batchEntry.drugCode, batchEntry.allocatedBatches);
-      restored.push(stockAfter);
-    }
+      const restored = [];
+      for (const batchEntry of rx.dispensedBatches || []) {
+        const lots = Array.isArray(batchEntry.allocatedBatches)
+          ? batchEntry.allocatedBatches
+          : batchEntry.batchNo
+            ? [{ batchNo: batchEntry.batchNo, expiryDate: batchEntry.expiryDate, qty: batchEntry.qty }]
+            : [];
+        if (lots.length === 0) continue;
+        const stockAfter = await this.inventoryRepo.returnStock(batchEntry.drugCode, lots);
+        restored.push(stockAfter);
+      }
 
-    const updatedRx = this.prescriptionRepo.markReturned(prescriptionId, { pharmacistId, reason });
-    if (this.encounterRepo && rx.encounterId) {
-      this.encounterRepo.transitionBySystem(rx.encounterId, ENCOUNTER_STATES.CANCELLED, {
-        actorId: pharmacistId,
-        note: `Retur obat: ${reason}`,
+      const updatedRx = this.prescriptionRepo.markReturned(prescriptionId, { pharmacistId, reason });
+      if (this.encounterRepo && rx.encounterId) {
+        this.encounterRepo.transitionBySystem(rx.encounterId, ENCOUNTER_STATES.CANCELLED, {
+          actorId: pharmacistId,
+          note: `Retur obat: ${reason}`,
+        });
+      }
+      this.eventBus.emit(PRESCRIPTION_RETURNED_EVENT, {
+        prescriptionId,
+        patientId: rx.patientId,
+        pharmacistId,
+        reason,
       });
-    }
-    this.eventBus.emit(PRESCRIPTION_RETURNED_EVENT, {
-      prescriptionId,
-      patientId: rx.patientId,
-      pharmacistId,
-      reason,
-    });
 
-    return { prescription: updatedRx, restoredStocks: restored };
+      return { prescription: updatedRx, restoredStocks: restored };
+    });
   }
 }

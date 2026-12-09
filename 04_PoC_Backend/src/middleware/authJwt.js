@@ -126,6 +126,7 @@ export function signToken(payload, secret, expiresInSec = 3600) {
   const claims = base64UrlEncode(
     JSON.stringify({
       ...payload,
+      jti: payload.jti || crypto.randomBytes(12).toString("hex"),
       permissions,
       iat: now,
       exp: now + expiresInSec,
@@ -137,9 +138,9 @@ export function signToken(payload, secret, expiresInSec = 3600) {
 }
 
 /**
- * Verifies JWT signature with timing-safe comparison and checks expiration.
+ * Verifies JWT header alg/typ, HMAC-SHA256 signature (timing-safe), expiration, and revocation.
  */
-export function verifyToken(token, secret) {
+export function verifyToken(token, secret, { isRevoked } = {}) {
   if (typeof token !== "string") return null;
   const parts = token.split(".");
   if (parts.length !== 3) return null;
@@ -155,9 +156,16 @@ export function verifyToken(token, secret) {
   }
 
   try {
+    const header = JSON.parse(base64UrlDecode(headerB64));
+    if (!header || header.alg !== "HS256" || header.typ !== "JWT") {
+      return null;
+    }
     const claims = JSON.parse(base64UrlDecode(claimsB64));
     const now = Math.floor(Date.now() / 1000);
     if (typeof claims.exp !== "number" || claims.exp < now) {
+      return null;
+    }
+    if (isRevoked && claims.jti && isRevoked(claims.jti)) {
       return null;
     }
     return claims;
@@ -169,7 +177,7 @@ export function verifyToken(token, secret) {
 /**
  * Extracts and validates Bearer JWT and enforces strict role allowlist.
  */
-export function authenticateRequest(req, secret, allowedRoles = []) {
+export function authenticateRequest(req, secret, allowedRoles = [], { isRevoked } = {}) {
   const authHeader = req.headers.authorization;
   let token = "";
   if (authHeader && authHeader.startsWith("Bearer ")) {
@@ -186,7 +194,7 @@ export function authenticateRequest(req, secret, allowedRoles = []) {
     return { ok: false, status: 401, error: "UNAUTHORIZED", message: "Token autentikasi Bearer tidak ditemukan" };
   }
 
-  const claims = verifyToken(token, secret);
+  const claims = verifyToken(token, secret, { isRevoked });
   if (!claims) {
     return { ok: false, status: 401, error: "UNAUTHORIZED", message: "Token JWT tidak valid atau kedaluwarsa" };
   }
@@ -230,6 +238,15 @@ export class LoginRateLimiter {
 
   recordFailure(key) {
     const now = Date.now();
+    if (this.#attempts.size >= 5000) {
+      for (const [k, v] of this.#attempts) {
+        if (now > v.resetAt) this.#attempts.delete(k);
+        if (this.#attempts.size < 4500) break;
+      }
+      if (this.#attempts.size >= 5000) {
+        this.#attempts.delete(this.#attempts.keys().next().value);
+      }
+    }
     const rec = this.#attempts.get(key);
     if (!rec || now > rec.resetAt) {
       this.#attempts.set(key, { count: 1, resetAt: now + this.windowMs });
@@ -240,5 +257,41 @@ export class LoginRateLimiter {
 
   reset(key) {
     this.#attempts.delete(key);
+  }
+}
+
+/**
+ * Bounded in-memory JWT jti denylist that automatically drops expired tokens.
+ */
+export class TokenRevocationList {
+  #revoked = new Map();
+
+  revoke(jti, expSec) {
+    if (!jti) return;
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (this.#revoked.size >= 10000) {
+      for (const [k, exp] of this.#revoked) {
+        if (exp < nowSec) this.#revoked.delete(k);
+      }
+      if (this.#revoked.size >= 10000) {
+        this.#revoked.delete(this.#revoked.keys().next().value);
+      }
+    }
+    this.#revoked.set(jti, Number(expSec) || nowSec + 3600);
+  }
+
+  has(jti) {
+    if (!jti) return false;
+    const exp = this.#revoked.get(jti);
+    if (exp === undefined) return false;
+    if (exp < Math.floor(Date.now() / 1000)) {
+      this.#revoked.delete(jti);
+      return false;
+    }
+    return true;
+  }
+
+  clear() {
+    this.#revoked.clear();
   }
 }

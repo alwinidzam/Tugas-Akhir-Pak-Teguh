@@ -166,45 +166,73 @@ export function evaluateTriageVitals({
  * Evaluates a multi-item prescription against patient allergies, drug-drug interactions,
  * and safe dispense quantity ceilings.
  */
-export function evaluatePrescriptionSafety({ items, patientAllergies = [], overrideAllergy = false, overrideReason = "" }) {
+export function evaluatePrescriptionSafety({
+  items,
+  patientAllergies = [],
+  existingActiveDrugCodes = [],
+  overrideAllergy = false,
+  overrideReason = "",
+}) {
   const normalizedAllergies = patientAllergies
     .map((a) => String(a).trim().toLowerCase())
     .filter(Boolean);
 
   const allergyConflicts = [];
   const doseWarnings = [];
+  const totalQtyByDrug = new Map();
+  const seenCountByDrug = new Map();
 
   for (const item of items) {
-    const classes = DRUG_ALLERGY_CLASSES[item.drugCode] ?? [];
+    totalQtyByDrug.set(item.drugCode, (totalQtyByDrug.get(item.drugCode) || 0) + Number(item.qty || 0));
+    seenCountByDrug.set(item.drugCode, (seenCountByDrug.get(item.drugCode) || 0) + 1);
+  }
+
+  const duplicateDrugs = Array.from(seenCountByDrug.entries())
+    .filter(([, count]) => count > 1)
+    .map(([drugCode, count]) => ({
+      drugCode,
+      occurrences: count,
+      combinedQty: totalQtyByDrug.get(drugCode),
+      message: `Duplikasi baris obat ${drugCode} (${count} baris, total ${totalQtyByDrug.get(drugCode)} unit).`,
+    }));
+
+  for (const [drugCode, combinedQty] of totalQtyByDrug.entries()) {
+    const classes = DRUG_ALLERGY_CLASSES[drugCode] ?? [];
     for (const allergy of normalizedAllergies) {
       const hit = classes.some((cls) => cls.includes(allergy) || allergy.includes(cls));
       if (hit) {
         allergyConflicts.push({
-          drugCode: item.drugCode,
+          drugCode,
           matchedAllergy: allergy,
           drugClasses: classes,
           severity: "CRITICAL",
-          message: `Kontraindikasi alergi: obat ${item.drugCode} termasuk golongan ${classes.join("/")} yang bentrok dengan alergi '${allergy}'.`,
+          message: `Kontraindikasi alergi: obat ${drugCode} termasuk golongan ${classes.join("/")} yang bentrok dengan alergi '${allergy}'.`,
         });
       }
     }
 
-    const maxQty = MAX_QTY_PER_RX[item.drugCode] ?? 100;
-    if (item.qty > maxQty) {
+    const maxQty = MAX_QTY_PER_RX[drugCode] ?? 100;
+    if (combinedQty > maxQty) {
       doseWarnings.push({
-        drugCode: item.drugCode,
-        qty: item.qty,
+        drugCode,
+        qty: combinedQty,
         maxAllowed: maxQty,
-        message: `Jumlah ${item.drugCode} (${item.qty}) melebihi batas aman sekali tebus (${maxQty}).`,
+        message: `Total jumlah ${drugCode} (${combinedQty}) melebihi batas aman sekali tebus (${maxQty}).`,
       });
     }
   }
 
-  const drugSet = new Set(items.map((i) => i.drugCode));
+  const newDrugSet = new Set(totalQtyByDrug.keys());
+  const existingSet = new Set(existingActiveDrugCodes.filter((c) => c && !newDrugSet.has(c)));
+  const combinedSet = new Set([...newDrugSet, ...existingSet]);
   const interactions = [];
   for (const rule of DRUG_INTERACTIONS) {
-    if (drugSet.has(rule.pair[0]) && drugSet.has(rule.pair[1])) {
-      interactions.push({ ...rule });
+    const [a, b] = rule.pair;
+    if (combinedSet.has(a) && combinedSet.has(b) && (newDrugSet.has(a) || newDrugSet.has(b))) {
+      interactions.push({
+        ...rule,
+        source: newDrugSet.has(a) && newDrugSet.has(b) ? "SAME_PRESCRIPTION" : "ACTIVE_THERAPY",
+      });
     }
   }
 
@@ -213,11 +241,16 @@ export function evaluatePrescriptionSafety({ items, patientAllergies = [], overr
     (allergyConflicts.length > 0 && (!overrideAllergy || !String(overrideReason).trim()));
 
   return {
-    safe: allergyConflicts.length === 0 && interactions.length === 0 && doseWarnings.length === 0,
+    safe:
+      allergyConflicts.length === 0 &&
+      interactions.length === 0 &&
+      doseWarnings.length === 0 &&
+      duplicateDrugs.length === 0,
     blocked,
     allergyConflicts,
     interactions,
     doseWarnings,
+    duplicateDrugs,
     overrideApplied: allergyConflicts.length > 0 && overrideAllergy && Boolean(String(overrideReason).trim()),
     overrideReason: overrideAllergy ? String(overrideReason).trim() : null,
   };

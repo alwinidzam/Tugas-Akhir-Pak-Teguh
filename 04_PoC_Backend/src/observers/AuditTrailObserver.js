@@ -7,12 +7,13 @@ import crypto from "node:crypto";
  */
 export class AuditTrailObserver {
   #entries = [];
+  #seq = 0;
   #lastHash = "GENESIS-FONS-VITAE-SIMRS-2026";
   #sseClients = new Set();
 
   record({ actorId = "ANONYMOUS", role = "unknown", action, resourceType, resourceId = null, status = "SUCCESS", detail = "", breakGlass = false, ip = "127.0.0.1" }) {
     const entryCore = {
-      seq: this.#entries.length + 1,
+      seq: ++this.#seq,
       timestamp: new Date().toISOString(),
       actorId,
       role,
@@ -68,7 +69,8 @@ export class AuditTrailObserver {
     if (action) rows = rows.filter((e) => e.action === action);
     if (role) rows = rows.filter((e) => e.role === role);
     if (breakGlassOnly) rows = rows.filter((e) => e.breakGlass);
-    return rows.slice(-limit).reverse().map((e) => ({ ...e }));
+    const safeLimit = Math.max(1, Math.min(500, Number.isFinite(Number(limit)) ? Number(limit) : 100));
+    return rows.slice(-safeLimit).reverse().map((e) => ({ ...e }));
   }
 
   getSummary() {
@@ -117,6 +119,22 @@ export class AuditTrailObserver {
 
   reset() {
     this.#entries = [];
+    this.#seq = 0;
     this.#lastHash = "GENESIS-FONS-VITAE-SIMRS-2026";
+  }
+
+  exportSnapshot() {
+    return {
+      seq: this.#seq,
+      lastHash: this.#lastHash,
+      entries: this.#entries.map((e) => ({ ...e })),
+    };
+  }
+
+  importSnapshot(snap) {
+    if (!snap || !Array.isArray(snap.entries)) return;
+    this.#entries = snap.entries.slice(-10000).map((e) => ({ ...e }));
+    this.#seq = Number(snap.seq) || (this.#entries.at(-1)?.seq ?? 0);
+    this.#lastHash = typeof snap.lastHash === "string" ? snap.lastHash : "GENESIS-FONS-VITAE-SIMRS-2026";
   }
 }

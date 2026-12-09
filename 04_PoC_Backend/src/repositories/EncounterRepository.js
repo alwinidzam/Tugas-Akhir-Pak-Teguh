@@ -23,7 +23,7 @@ const ALLOWED_TRANSITIONS = Object.freeze({
   [ENCOUNTER_STATES.PHARMACY_REVIEW]: [ENCOUNTER_STATES.NEEDS_CLARIFICATION, ENCOUNTER_STATES.DISPENSED],
   [ENCOUNTER_STATES.NEEDS_CLARIFICATION]: [ENCOUNTER_STATES.PHARMACY_REVIEW, ENCOUNTER_STATES.CANCELLED],
   [ENCOUNTER_STATES.DISPENSED]: [ENCOUNTER_STATES.PAID, ENCOUNTER_STATES.COMPLETED, ENCOUNTER_STATES.CANCELLED],
-  [ENCOUNTER_STATES.PAID]: [ENCOUNTER_STATES.COMPLETED],
+  [ENCOUNTER_STATES.PAID]: [ENCOUNTER_STATES.COMPLETED, ENCOUNTER_STATES.CANCELLED],
   [ENCOUNTER_STATES.COMPLETED]: [],
   [ENCOUNTER_STATES.CANCELLED]: [],
   [ENCOUNTER_STATES.NO_SHOW]: [],
@@ -848,6 +848,44 @@ export class EncounterRepository {
     return { ...entry };
   }
 
+  addDiagnosticOrder({ patientId, modality, testName, summary = "", flag = "NORMAL", orderedBy = "Dokter" }) {
+    const patient = this.#patients.get(patientId);
+    if (!patient) {
+      const err = new Error(`Pasien ${patientId} tidak ditemukan di Master Patient Index`);
+      err.statusCode = 404;
+      err.code = "PATIENT_NOT_FOUND";
+      throw err;
+    }
+    const cleanTest = String(testName || "").trim();
+    if (!cleanTest) {
+      const err = new Error("Nama pemeriksaan penunjang wajib diisi");
+      err.statusCode = 400;
+      err.code = "VALIDATION_ERROR";
+      throw err;
+    }
+    const isRad = String(modality || "").toLowerCase().includes("radio");
+    const normModality = isRad ? "Radiologi (CT/X-Ray)" : "Laboratorium (LIS)";
+    const prefix = isRad ? "RIS" : "LIS";
+    const normFlag = ["NORMAL", "WATCH", "CRITICAL"].includes(String(flag).toUpperCase())
+      ? String(flag).toUpperCase()
+      : "NORMAL";
+    const entry = {
+      orderId: `${prefix}-2026-${crypto.randomInt(100, 9999)}`,
+      modality: normModality,
+      patientId: patient.patientId,
+      patientName: patient.fullName,
+      testName: cleanTest,
+      summary: String(summary || "").trim() || `Menunggu hasil laboratorium/radiologi (diminta oleh ${orderedBy})`,
+      flag: normFlag,
+      status: "PENDING_REVIEW",
+      verifiedBy: null,
+      orderedBy,
+      updatedAt: new Date().toISOString(),
+    };
+    this.#diagnosticOrders.unshift(entry);
+    return { ...entry };
+  }
+
   verifyDiagnosticOrder(orderId, doctorName) {
     const ord = this.#diagnosticOrders.find((d) => d.orderId === orderId);
     if (!ord) {
@@ -1152,5 +1190,30 @@ export class EncounterRepository {
 
   #cloneEncounter(enc) {
     return structuredClone(enc);
+  }
+
+  exportSnapshot() {
+    return {
+      queueSeq: this.#queueSeq,
+      patients: Array.from(this.#patients.values()).map((v) => structuredClone(v)),
+      clinics: Array.from(this.#clinics.values()).map((v) => structuredClone(v)),
+      schedules: Array.from(this.#schedules.values()).map((v) => structuredClone(v)),
+      encounters: Array.from(this.#encounters.values()).map((v) => structuredClone(v)),
+      inpatientBeds: this.#inpatientBeds.map((v) => structuredClone(v)),
+      igdCases: this.#igdCases.map((v) => structuredClone(v)),
+      diagnosticOrders: this.#diagnosticOrders.map((v) => structuredClone(v)),
+    };
+  }
+
+  importSnapshot(snap) {
+    if (!snap || !Array.isArray(snap.patients) || !Array.isArray(snap.encounters)) return;
+    this.#patients = new Map(snap.patients.map((v) => [v.patientId, structuredClone(v)]));
+    if (Array.isArray(snap.clinics)) this.#clinics = new Map(snap.clinics.map((v) => [v.clinicId, structuredClone(v)]));
+    if (Array.isArray(snap.schedules)) this.#schedules = new Map(snap.schedules.map((v) => [v.scheduleId, structuredClone(v)]));
+    this.#encounters = new Map(snap.encounters.map((v) => [v.encounterId, structuredClone(v)]));
+    if (Array.isArray(snap.inpatientBeds)) this.#inpatientBeds = snap.inpatientBeds.map((v) => structuredClone(v));
+    if (Array.isArray(snap.igdCases)) this.#igdCases = snap.igdCases.map((v) => structuredClone(v));
+    if (Array.isArray(snap.diagnosticOrders)) this.#diagnosticOrders = snap.diagnosticOrders.map((v) => structuredClone(v));
+    if (Number.isFinite(Number(snap.queueSeq))) this.#queueSeq = Number(snap.queueSeq);
   }
 }

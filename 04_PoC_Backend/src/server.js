@@ -1,4 +1,5 @@
 import http from "node:http";
+import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { EventEmitter } from "node:events";
@@ -10,6 +11,7 @@ import {
   ROLE_PERMISSIONS,
   ROLES,
   signToken,
+  TokenRevocationList,
 } from "./middleware/authJwt.js";
 import { UserRepository } from "./repositories/UserRepository.js";
 import { EncounterRepository, ENCOUNTER_STATES } from "./repositories/EncounterRepository.js";
@@ -21,6 +23,18 @@ import { EPrescriptionFacade } from "./facades/EPrescriptionFacade.js";
 import { ExecutiveAnalyticsService } from "./services/ExecutiveAnalyticsService.js";
 
 const MAX_BODY_BYTES = 128 * 1024;
+const STATIC_CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data: blob:",
+  "connect-src 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join("; ");
+const DEFAULT_DATA_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../data/simrs-state.json");
 const WEB_DEMO_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../03_UI_UX/web_demo");
 const STATIC_ALLOWLIST = new Map([
   ["/", { file: "index.html", type: "text/html; charset=utf-8" }],
@@ -81,6 +95,7 @@ export function createAppServer({
   jwtSecret = resolveJwtSecret(),
   allowTestReset = process.env.ALLOW_TEST_RESET === "true",
   simulateIoMs = Number(process.env.SIMULATE_IO_MS ?? 0),
+  persistPath = null,
 } = {}) {
   const eventBus = new EventEmitter();
   const userRepo = new UserRepository();
@@ -90,6 +105,42 @@ export function createAppServer({
   const billingObserver = new BillingObserver(eventBus);
   const auditObserver = new AuditTrailObserver();
   const rateLimiter = new LoginRateLimiter({ maxAttempts: 5, windowMs: 60_000 });
+  const revokedTokens = new TokenRevocationList();
+  const activePersistPath = allowTestReset ? null : persistPath;
+  let saveTimer = null;
+  let saveInFlight = Promise.resolve();
+
+  function writeSnapshotNow() {
+    if (!activePersistPath) return Promise.resolve();
+    const payload = JSON.stringify({
+      version: 1,
+      savedAt: new Date().toISOString(),
+      users: userRepo.exportSnapshot(),
+      encounters: encounterRepo.exportSnapshot(),
+      inventory: inventoryRepo.exportSnapshot(),
+      prescriptions: prescriptionRepo.exportSnapshot(),
+      billing: billingObserver.exportSnapshot(),
+      audit: auditObserver.exportSnapshot(),
+    });
+    const dir = path.dirname(activePersistPath);
+    const tmp = `${activePersistPath}.tmp`;
+    saveInFlight = saveInFlight
+      .then(() => fs.mkdir(dir, { recursive: true }))
+      .then(() => fs.writeFile(tmp, payload, "utf8"))
+      .then(() => fs.rename(tmp, activePersistPath))
+      .catch((err) => console.warn("[SIMRS] Gagal menyimpan snapshot:", err.message));
+    return saveInFlight;
+  }
+
+  function schedulePersist() {
+    if (!activePersistPath) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      saveTimer = null;
+      writeSnapshotNow();
+    }, 200);
+    saveTimer.unref?.();
+  }
   const facade = new EPrescriptionFacade({
     prescriptionRepo,
     inventoryRepo,
@@ -167,10 +218,29 @@ export function createAppServer({
       ip: "127.0.0.1",
     });
   }
-  if (!allowTestReset) seedOperationalShowcase();
+  if (!allowTestReset) {
+    let loaded = false;
+    if (activePersistPath && fsSync.existsSync(activePersistPath)) {
+      try {
+        const snap = JSON.parse(fsSync.readFileSync(activePersistPath, "utf8"));
+        userRepo.importSnapshot(snap.users);
+        encounterRepo.importSnapshot(snap.encounters);
+        inventoryRepo.importSnapshot(snap.inventory);
+        prescriptionRepo.importSnapshot(snap.prescriptions);
+        billingObserver.importSnapshot(snap.billing);
+        auditObserver.importSnapshot(snap.audit);
+        loaded = true;
+      } catch (err) {
+        console.warn("[SIMRS] Snapshot tidak valid, memuat seed awal:", err.message);
+      }
+    }
+    if (!loaded) seedOperationalShowcase();
+  }
 
   function guard(req, res, allowedRoles, action, resourceType, resourceId = null) {
-    const auth = authenticateRequest(req, jwtSecret, allowedRoles);
+    const auth = authenticateRequest(req, jwtSecret, allowedRoles, {
+      isRevoked: (jti) => revokedTokens.has(jti),
+    });
     if (!auth.ok) {
       auditObserver.record({
         actorId: auth.user?.sub || "ANONYMOUS",
@@ -195,16 +265,26 @@ export function createAppServer({
       const method = req.method || "GET";
       const ip = getClientIp(req);
 
+      if (activePersistPath && method !== "GET" && pathname !== "/api/auth/login" && pathname !== "/api/auth/logout") {
+        res.on("finish", () => {
+          if (res.statusCode < 400) schedulePersist();
+        });
+      }
+
       // ── Static Web App ───────────────────────────────────────────────
       const staticEntry = method === "GET" ? STATIC_ALLOWLIST.get(pathname) : undefined;
       if (staticEntry) {
         const content = await fs.readFile(path.join(WEB_DEMO_DIR, staticEntry.file));
-        res.writeHead(200, {
+        const headers = {
           "Content-Type": staticEntry.type,
           "Content-Length": content.length,
           "X-Content-Type-Options": "nosniff",
           "X-Frame-Options": "DENY",
-        });
+          "Referrer-Policy": "no-referrer",
+          "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+        };
+        if (staticEntry.file === "index.html") headers["Content-Security-Policy"] = STATIC_CSP;
+        res.writeHead(200, headers);
         return res.end(content);
       }
 
@@ -353,6 +433,43 @@ export function createAppServer({
           ? { ...profile, allergies: encounterRepo.findPatient(profile.patientId)?.allergies || [] }
           : profile;
         return sendJson(res, 200, { status: "OK", data });
+      }
+
+      if (method === "POST" && pathname === "/api/auth/logout") {
+        const user = guard(req, res, [], "AUTH_LOGOUT", "AUTH");
+        if (!user) return;
+        revokedTokens.revoke(user.jti, user.exp);
+        auditObserver.record({
+          actorId: user.sub,
+          role: user.role,
+          action: "AUTH_LOGOUT",
+          resourceType: "AUTH",
+          resourceId: user.sub,
+          detail: "Keluar dari sesi portal (token JWT dicabut server)",
+          ip,
+        });
+        return sendJson(res, 200, { status: "LOGGED_OUT" });
+      }
+
+      if (method === "POST" && pathname === "/api/auth/change-password") {
+        const user = guard(req, res, [], "AUTH_PASSWORD_CHANGED", "AUTH");
+        if (!user) return;
+        const body = await readJsonBody(req);
+        const updated = userRepo.changeCredentials(user.sub, {
+          currentPassword: body.currentPassword,
+          newPassword: body.newPassword,
+          newPin: body.newPin,
+        });
+        auditObserver.record({
+          actorId: user.sub,
+          role: user.role,
+          action: "AUTH_PASSWORD_CHANGED",
+          resourceType: "AUTH",
+          resourceId: user.sub,
+          detail: body.newPin ? "Pembaruan kata sandi / PIN klinis akun" : "Pembaruan kata sandi akun",
+          ip,
+        });
+        return sendJson(res, 200, { status: "UPDATED", data: updated });
       }
 
       // ── Real-Time SSE Notifications (Role & Ownership Filtered) ──────
@@ -532,6 +649,38 @@ export function createAppServer({
           title: `Kasus IGD Baru (${created.bay})`,
           message: `${created.patientName}: ${created.complaint}`,
           resourceId: created.caseId,
+        });
+        return sendJson(res, 201, { status: "CREATED", data: created });
+      }
+
+      if (method === "POST" && pathname === "/api/hospital/diagnostics") {
+        const user = guard(req, res, [ROLES.DOKTER], "DIAGNOSTIC_CREATE", "DIAGNOSTIC");
+        if (!user) return;
+        const body = await readJsonBody(req);
+        const created = encounterRepo.addDiagnosticOrder({
+          patientId: body.patientId,
+          modality: body.modality,
+          testName: body.testName,
+          summary: body.summary,
+          flag: body.flag,
+          orderedBy: user.fullName || user.sub,
+        });
+        auditObserver.record({
+          actorId: user.sub,
+          role: user.role,
+          action: "DIAGNOSTIC_CREATE",
+          resourceType: "DIAGNOSTIC",
+          resourceId: created.orderId,
+          detail: `Order ${created.modality}: ${created.testName} untuk ${created.patientId}`,
+          ip,
+        });
+        auditObserver.broadcastNotification({
+          targetRoles: [ROLES.DOKTER, ROLES.PERAWAT, ROLES.PASIEN],
+          targetPatientId: created.patientId,
+          eventType: "HOSPITAL_OPS_UPDATED",
+          title: `Order Penunjang Baru (${created.orderId})`,
+          message: `${created.testName} untuk ${created.patientName}.`,
+          resourceId: created.orderId,
         });
         return sendJson(res, 201, { status: "CREATED", data: created });
       }
@@ -1183,7 +1332,11 @@ export function createAppServer({
         prescriptionRepo.resetDefaults();
         billingObserver.reset();
         auditObserver.reset();
-        if (pathname === "/api/admin/reset-demo") seedOperationalShowcase();
+        revokedTokens.clear();
+        if (pathname === "/api/admin/reset-demo") {
+          seedOperationalShowcase();
+          await writeSnapshotNow();
+        }
         return sendJson(res, 200, { status: "RESET_OK" });
       }
 
@@ -1211,6 +1364,13 @@ export function createAppServer({
     billingObserver,
     auditObserver,
     executiveService,
+    flushPersistence: async () => {
+      if (saveTimer) {
+        clearTimeout(saveTimer);
+        saveTimer = null;
+      }
+      await writeSnapshotNow();
+    },
   };
 }
 
@@ -1218,8 +1378,12 @@ const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv
 if (isMain) {
   const host = process.env.HOST || "127.0.0.1";
   const port = Number(process.env.PORT || 3000);
-  const { server } = createAppServer();
+  const persistPath =
+    process.env.ALLOW_TEST_RESET === "true" || process.env.DISABLE_PERSIST === "true"
+      ? null
+      : process.env.DATA_FILE || DEFAULT_DATA_FILE;
+  const { server } = createAppServer({ persistPath });
   server.listen(port, host, () => {
-    console.log(`Fons Vitae Foundation SIMRS Core listening at http://${host}:${port}`);
+    console.log(`Fons Vitae Foundation SIMRS Core listening at http://${host}:${port}${persistPath ? ` (persist: ${path.basename(persistPath)})` : " (in-memory)"}`);
   });
 }

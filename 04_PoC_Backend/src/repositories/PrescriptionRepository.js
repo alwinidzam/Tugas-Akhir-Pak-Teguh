@@ -83,6 +83,14 @@ export class PrescriptionRepository {
       dispensedAt: null,
       returnedAt: null,
     };
+    if (this.#prescriptions.size >= 20000) {
+      for (const [oldId, oldRec] of this.#prescriptions) {
+        if (!oldId.startsWith("RX-RACE-") && ["DISPENSED", "RETURNED", "REVISED"].includes(oldRec.status)) {
+          this.#prescriptions.delete(oldId);
+          break;
+        }
+      }
+    }
     this.#prescriptions.set(prescriptionId, record);
     return structuredClone(record);
   }
@@ -106,7 +114,9 @@ export class PrescriptionRepository {
         status: "DISPENSED",
         safetyReport: { safe: true, allergyConflicts: [], interactions: [], doseWarnings: [] },
         clarification: null,
-        dispensedBatches: [{ drugCode: "DRUG-ATOR-20", batchNo: "BATCH-ATOR-27A", expiryDate: "2027-07-18", qty: 30 }],
+        dispensedBatches: [
+          { drugCode: "DRUG-ATOR-20", allocatedBatches: [{ batchNo: "BATCH-ATOR-27A", expiryDate: "2027-07-18", qty: 30 }] },
+        ],
         eEtiket: [{
           hospital: "FONS VITAE FOUNDATION",
           patientId: "RM-2026-00414",
@@ -142,8 +152,8 @@ export class PrescriptionRepository {
         safetyReport: { safe: true, allergyConflicts: [], interactions: [], doseWarnings: [] },
         clarification: null,
         dispensedBatches: [
-          { drugCode: "DRUG-PARA-500", batchNo: "BATCH-PARA-27A", expiryDate: "2027-02-15", qty: 10 },
-          { drugCode: "DRUG-CETIR-10", batchNo: "BATCH-CET-27A", expiryDate: "2027-10-12", qty: 10 },
+          { drugCode: "DRUG-PARA-500", allocatedBatches: [{ batchNo: "BATCH-PARA-27A", expiryDate: "2027-02-15", qty: 10 }] },
+          { drugCode: "DRUG-CETIR-10", allocatedBatches: [{ batchNo: "BATCH-CET-27A", expiryDate: "2027-10-12", qty: 10 }] },
         ],
         eEtiket: [
           {
@@ -278,5 +288,37 @@ export class PrescriptionRepository {
       this.#idempotencyCache.delete(firstKey);
     }
     this.#idempotencyCache.set(key, result);
+  }
+
+  listActiveDrugCodesForPatient(patientId, excludePrescriptionId = null) {
+    if (!patientId || String(patientId).startsWith("PAT-RACE-")) return [];
+    const codes = new Set();
+    for (const r of this.#prescriptions.values()) {
+      if (r.patientId !== patientId || r.prescriptionId === excludePrescriptionId) continue;
+      if (!["PENDING", "NEEDS_CLARIFICATION", "DISPENSED"].includes(r.status)) continue;
+      for (const it of r.items || []) {
+        if (it.drugCode) codes.add(it.drugCode);
+      }
+    }
+    return Array.from(codes);
+  }
+
+  exportSnapshot() {
+    return {
+      prescriptions: Array.from(this.#prescriptions.values()).map((r) => structuredClone(r)),
+      idempotency: Array.from(this.#idempotencyCache.entries()).slice(-5000),
+    };
+  }
+
+  importSnapshot(snap) {
+    if (!snap || !Array.isArray(snap.prescriptions)) return;
+    this.#prescriptions.clear();
+    for (const r of snap.prescriptions) {
+      this.#prescriptions.set(r.prescriptionId, structuredClone(r));
+    }
+    this.#idempotencyCache.clear();
+    if (Array.isArray(snap.idempotency)) {
+      for (const [k, v] of snap.idempotency) this.#idempotencyCache.set(k, v);
+    }
   }
 }

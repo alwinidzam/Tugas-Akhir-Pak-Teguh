@@ -16,6 +16,50 @@ const ROLE_LABELS = {
   pasien: "Pasien Terdaftar",
 };
 
+const ROLE_LABELS_EN = {
+  direktur: "Hospital Director",
+  admin: "SIMRS / IT Admin",
+  resepsionis: "Reception & Cashier",
+  perawat: "Clinic Nurse",
+  dokter: "Attending Physician",
+  apoteker: "Clinical Pharmacist",
+  pasien: "Registered Patient",
+};
+
+const TAB_LABELS_EN = {
+  exec: ["Executive Dashboard", "Executive"],
+  ops: ["Inpatient & ER", "Inpatient"],
+  users: ["Accounts & RBAC", "Accounts"],
+  schedules: ["Clinic Schedules", "Schedules"],
+  audit: ["SHA-256 Audit Trail", "Audit"],
+  frontdesk: ["Front Desk & Queue", "Desk"],
+  cashier: ["Cashier & Billing", "Cashier"],
+  beds: ["Inpatient Bed Board", "Beds"],
+  triage: ["Nurse Triage Station", "Triage"],
+  acute: ["24/7 ER & Inpatient", "ER & Beds"],
+  consult: ["Queue & SOAP", "SOAP"],
+  erx: ["Multi-Drug E-Rx", "E-Rx"],
+  diagnostics: ["Lab & Radiology", "Lab/Rad"],
+  clarify: ["Clarification Inbox", "Clarify"],
+  rxqueue: ["Review & Dispense", "Dispense"],
+  inventory: ["Batch Inventory", "Inventory"],
+  home: ["Home", "Home"],
+  services: ["12 Live Clinics", "Clinics"],
+  history: ["Medical History", "History"],
+  booking: ["Booking & Billing", "Booking"],
+};
+
+function roleLabelFor(role) {
+  return (state.lang === "en" ? ROLE_LABELS_EN[role] : ROLE_LABELS[role]) || role;
+}
+
+function tabLabelFor(tab, short = false) {
+  if (state.lang === "en" && TAB_LABELS_EN[tab.id]) {
+    return short ? TAB_LABELS_EN[tab.id][1] : TAB_LABELS_EN[tab.id][0];
+  }
+  return short ? tab.shortLabel || tab.label : tab.label;
+}
+
 const I18N = {
   id: {
     nav_clinics: "12 Poliklinik & Dokter",
@@ -40,6 +84,21 @@ const I18N = {
     er_note: "Tim dokter jaga IGD, resusitasi jantung, dan penerjemah pasien internasional siaga 24 jam penuh di Sayap Timur Lantai 1.",
     refresh: "Muat Ulang",
     patient_sub: "Pantau jadwal dokter, profil keluarga, antrean aktif, dan riwayat kesehatan Anda di satu tempat.",
+    staff_id: "ID Staf",
+    security_btn: "Keamanan Akun",
+    queue_short: "Antrean",
+    logout_btn: "Keluar",
+    sec_eyebrow: "Perlindungan Sesi & Kredensial",
+    sec_title: "Ubah Kata Sandi & PIN",
+    sec_current_pw: "Kata Sandi Saat Ini",
+    sec_new_pw: "Kata Sandi Baru (minimal 8 karakter)",
+    sec_new_pin: "PIN Klinis 6 Digit Baru (opsional)",
+    cancel_btn: "Batal",
+    save_btn: "Simpan Perubahan",
+    wf_title: "Alur Layanan Rawat Jalan (5 Tahap)",
+    next_step: "Langkah Berikutnya",
+    synced_title: "Data Disinkronkan",
+    synced_msg: "Seluruh data layanan telah diperbarui.",
   },
   en: {
     nav_clinics: "12 Specialist Clinics",
@@ -64,6 +123,21 @@ const I18N = {
     er_note: "Emergency physicians, cardiac resuscitation team, and multilingual international patient coordinators are on duty 24/7 at East Wing Floor 1.",
     refresh: "Refresh",
     patient_sub: "Manage live doctor schedules, family profiles, active queues, and personal medical records in one place.",
+    staff_id: "Staff ID",
+    security_btn: "Account Security",
+    queue_short: "Queue TV",
+    logout_btn: "Sign Out",
+    sec_eyebrow: "Session & Credential Protection",
+    sec_title: "Change Password & PIN",
+    sec_current_pw: "Current Password",
+    sec_new_pw: "New Password (at least 8 characters)",
+    sec_new_pin: "New 6-Digit Clinical PIN (optional)",
+    cancel_btn: "Cancel",
+    save_btn: "Save Changes",
+    wf_title: "Outpatient Clinical Workflow (5 Stages)",
+    next_step: "Next Step",
+    synced_title: "Data Synchronized",
+    synced_msg: "All hospital service records have been refreshed.",
   },
 };
 
@@ -83,7 +157,7 @@ const FAMILY_PROFILES = [
     bp: "122/78",
     spo2: 98,
     temp: 36.7,
-    nextCheckup: "07 Des 2026",
+    nextCheckup: null, // Computed dynamically from today
     nextClinic: "Kontrol Poli Penyakit Dalam",
   },
   {
@@ -517,6 +591,8 @@ const state = {
   },
   selectedEncounterId: null,
   draftRxItems: [{ drugCode: "DRUG-PARA-500", qty: 10, dosage: "3x1 sesudah makan" }],
+  cdssBlockReport: null,
+  showDiagForm: false,
   lastDispenseEtiket: [],
   lastFeedback: null,
 };
@@ -575,7 +651,11 @@ function applyLanguageUi() {
     btn.setAttribute("aria-pressed", btn.dataset.lang === state.lang ? "true" : "false");
   });
   if (state.user) {
+    const rl = roleLabelFor(state.user.role);
+    document.getElementById("sidebarRoleLabel").textContent = rl;
+    document.getElementById("mobileRoleLabel").textContent = rl;
     renderWorkspaceHeader();
+    renderRoleTabs();
     renderCurrentPanel();
   }
 }
@@ -599,6 +679,7 @@ function getActiveFamilyProfile() {
   return {
     ...found,
     allergy: allergyLabel,
+    nextCheckup: found.nextCheckup || formatShortFutureDate(5),
     displayName: found.name || state.user?.fullName || "Ahmad Fauzan",
     displayRm: found.rm || state.user?.patientId || "RM-2026-00412",
     displayRelation: state.lang === "en" ? found.relationEn : found.relation,
@@ -609,6 +690,23 @@ function defaultFollowUpDate(daysAhead = 7) {
   const d = new Date();
   d.setDate(d.getDate() + daysAhead);
   return d.toISOString().slice(0, 10);
+}
+
+function formatShortFutureDate(daysAhead = 5) {
+  const d = new Date();
+  d.setDate(d.getDate() + daysAhead);
+  return d.toLocaleDateString(state.lang === "en" ? "en-US" : "id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function csvSafeCell(val) {
+  const raw = String(val ?? "");
+  // Prefix formula-trigger characters to prevent spreadsheet formula injection (OWASP CSV Injection).
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return `"${safe.replace(/"/g, '""')}"`;
 }
 
 function printDocumentHtml(title, bodyHtml) {
@@ -858,7 +956,7 @@ function tabCounter(tabId) {
 
 function enterAuthenticatedView() {
   setScreenMode("workspace");
-  const roleLabel = ROLE_LABELS[state.user.role] || state.user.role;
+  const roleLabel = roleLabelFor(state.user.role);
   document.getElementById("sidebarRoleLabel").textContent = roleLabel;
   document.getElementById("mobileRoleLabel").textContent = roleLabel;
 
@@ -888,7 +986,7 @@ function renderWorkspaceHeader() {
   const subText =
     state.user.role === "pasien"
       ? t("patient_sub")
-      : `ID Staf: <span class="mono">${esc(state.user.nip || state.user.userId)}</span>`;
+      : `${esc(t("staff_id"))}: <span class="mono">${esc(state.user.nip || state.user.userId)}</span>`;
   header.innerHTML = `
     <div>
       <p class="greeting-eyebrow">${esc(todayFormatted())} · ${esc(state.user.unitName)}</p>
@@ -921,7 +1019,7 @@ function renderWorkspaceHeader() {
     await refreshRoleData();
     renderRoleTabs();
     renderCurrentPanel();
-    showToast("Data Disinkronkan", "Seluruh data layanan telah diperbarui.");
+    showToast(t("synced_title"), t("synced_msg"));
   };
 }
 
@@ -944,13 +1042,13 @@ function renderRoleTabs() {
   };
 
   sidebarList.innerHTML = tabs
-    .map((t) => {
-      const cnt = tabCounter(t.id);
+    .map((tab) => {
+      const cnt = tabCounter(tab.id);
       return `
         <button type="button" class="nav-item-btn" role="tab"
-          aria-selected="${state.activeTab === t.id ? "true" : "false"}"
-          data-tab="${esc(t.id)}">
-          <span class="nav-item-left">${ICONS[t.icon] || ""}<span>${esc(t.label)}</span></span>
+          aria-selected="${state.activeTab === tab.id ? "true" : "false"}"
+          data-tab="${esc(tab.id)}">
+          <span class="nav-item-left">${ICONS[tab.icon] || ""}<span>${esc(tabLabelFor(tab))}</span></span>
           ${cnt ? `<span class="nav-count-badge num">${esc(cnt)}</span>` : ""}
         </button>
       `;
@@ -960,12 +1058,12 @@ function renderRoleTabs() {
 
   tabletList.innerHTML = tabs
     .map(
-      (t) => `
+      (tab) => `
       <button type="button" class="tablet-pill-btn" role="tab"
-        aria-selected="${state.activeTab === t.id ? "true" : "false"}"
-        data-tab="${esc(t.id)}">
-        ${ICONS[t.icon] || ""}
-        <span>${esc(t.label)}</span>
+        aria-selected="${state.activeTab === tab.id ? "true" : "false"}"
+        data-tab="${esc(tab.id)}">
+        ${ICONS[tab.icon] || ""}
+        <span>${esc(tabLabelFor(tab))}</span>
       </button>`,
     )
     .join("");
@@ -977,12 +1075,12 @@ function renderRoleTabs() {
     document.body.classList.add("has-mobile-tabs");
     mobileBar.innerHTML = tabs
       .map(
-        (t) => `
+        (tab) => `
         <button type="button" class="mobile-tab" role="tab"
-          aria-selected="${state.activeTab === t.id ? "true" : "false"}"
-          data-tab="${esc(t.id)}">
-          ${ICONS[t.icon] || ""}
-          <span>${esc(t.shortLabel || t.label)}</span>
+          aria-selected="${state.activeTab === tab.id ? "true" : "false"}"
+          data-tab="${esc(tab.id)}">
+          ${ICONS[tab.icon] || ""}
+          <span>${esc(tabLabelFor(tab, true))}</span>
         </button>`,
       )
       .join("");
@@ -999,7 +1097,7 @@ function feedbackHtml() {
     <div class="feedback-banner ${state.lastFeedback.ok ? "is-ok" : "is-err"}" role="status" aria-live="polite">
       <div class="feedback-body">
         <p>${esc(state.lastFeedback.message)}</p>
-        ${state.lastFeedback.nextStep ? `<p class="feedback-next"><strong>Langkah Berikutnya:</strong> ${esc(state.lastFeedback.nextStep)}</p>` : ""}
+        ${state.lastFeedback.nextStep ? `<p class="feedback-next"><strong>${esc(t("next_step"))}:</strong> ${esc(state.lastFeedback.nextStep)}</p>` : ""}
       </div>
     </div>`;
 }
@@ -1007,13 +1105,14 @@ function feedbackHtml() {
 function clinicalWorkflowRibbonHtml() {
   const role = state.user?.role;
   if (!["resepsionis", "perawat", "dokter", "apoteker"].includes(role)) return "";
+  const isEn = state.lang === "en";
 
   const stages = [
-    { num: 1, title: "Loket & Check-In", owner: "Resepsionis", jumpTab: role === "resepsionis" ? "frontdesk" : null },
-    { num: 2, title: "Triase Tanda Vital", owner: "Perawat Poli", jumpTab: role === "perawat" ? "triage" : null },
-    { num: 3, title: "SOAP & E-Resep", owner: "Dokter Poli", jumpTab: role === "dokter" ? "consult" : null },
-    { num: 4, title: "Telaah & FEFO", owner: "Apoteker", jumpTab: role === "apoteker" ? "rxqueue" : null },
-    { num: 5, title: "Kasir & Lunas", owner: "Resepsionis / Pasien", jumpTab: role === "resepsionis" ? "cashier" : null },
+    { num: 1, title: isEn ? "Desk & Check-In" : "Loket & Check-In", owner: isEn ? "Reception" : "Resepsionis", jumpTab: role === "resepsionis" ? "frontdesk" : null },
+    { num: 2, title: isEn ? "Vitals Triage" : "Triase Tanda Vital", owner: isEn ? "Clinic Nurse" : "Perawat Poli", jumpTab: role === "perawat" ? "triage" : null },
+    { num: 3, title: isEn ? "SOAP & E-Rx" : "SOAP & E-Resep", owner: isEn ? "Physician" : "Dokter Poli", jumpTab: role === "dokter" ? "consult" : null },
+    { num: 4, title: isEn ? "Review & FEFO" : "Telaah & FEFO", owner: isEn ? "Pharmacist" : "Apoteker", jumpTab: role === "apoteker" ? "rxqueue" : null },
+    { num: 5, title: isEn ? "Cashier & Paid" : "Kasir & Lunas", owner: isEn ? "Cashier / Patient" : "Resepsionis / Pasien", jumpTab: role === "resepsionis" ? "cashier" : null },
   ];
 
   let activeIdx = 0;
@@ -1037,7 +1136,9 @@ function clinicalWorkflowRibbonHtml() {
     guide =
       state.activeTab === "erx"
         ? "<strong>Tahap 3B (E-Resep):</strong> Pilih pasien dan obat, masukkan 6 digit PIN Dokter, lalu kirim agar resep langsung masuk antrean <strong>Apoteker</strong>."
-        : "<strong>Tahap 3A (SOAP):</strong> Pilih pasien dari daftar Menunggu Diperiksa, isi CPPT/SOAP, lalu klik <strong>Simpan CPPT &amp; Lanjut Tulis E-Resep</strong>.";
+        : state.activeTab === "diagnostics"
+          ? "<strong>Tahap 3C (Penunjang LIS/RIS):</strong> Buat order pemeriksaan baru atau verifikasi hasil laboratorium dan radiologi pasien."
+          : "<strong>Tahap 3A (SOAP):</strong> Pilih pasien dari daftar Menunggu Diperiksa, isi CPPT/SOAP, lalu klik <strong>Simpan CPPT &amp; Lanjut Tulis E-Resep</strong>.";
   } else if (role === "apoteker") {
     activeIdx = 3;
     guide = "<strong>Tahap 4 (Farmasi):</strong> Isi 6 digit <strong>PIN Verifikasi Apoteker</strong> di bagian atas daftar resep, lalu klik <strong>Serahkan (FEFO)</strong>. Tagihan otomatis muncul di <strong>Kasir Resepsionis</strong> dan akun <strong>Pasien</strong>.";
@@ -1046,8 +1147,8 @@ function clinicalWorkflowRibbonHtml() {
   return `
     <section class="workflow-ribbon" aria-label="Alur Layanan Rawat Jalan 5 Tahap">
       <div class="workflow-ribbon-head">
-        <h2 class="workflow-ribbon-title">Alur Layanan Rawat Jalan (5 Tahap)</h2>
-        <span class="badge badge-neutral">Tahap Aktif: ${activeIdx + 1} dari 5</span>
+        <h2 class="workflow-ribbon-title">${esc(t("wf_title"))}</h2>
+        <span class="badge badge-neutral">${isEn ? `Active Stage: ${activeIdx + 1} of 5` : `Tahap Aktif: ${activeIdx + 1} dari 5`}</span>
       </div>
       <div class="workflow-steps">
         ${stages.map((st, idx) => {
@@ -1996,7 +2097,7 @@ function renderAdminPanel(mount) {
     if (expBtn) {
       expBtn.onclick = () => {
         const rows = [["Seq", "Timestamp", "Action", "Role", "Actor", "Status", "Detail", "SHA256"]];
-        entries.forEach((e) => rows.push([e.seq, e.timestamp, e.action, e.role, e.actorId, e.status, `"${String(e.detail).replace(/"/g, '""')}"`, e.hash]));
+        entries.forEach((e) => rows.push([e.seq, csvSafeCell(e.timestamp), csvSafeCell(e.action), csvSafeCell(e.role), csvSafeCell(e.actorId), csvSafeCell(e.status), csvSafeCell(e.detail), csvSafeCell(e.hash)]));
         const blob = new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
@@ -2481,7 +2582,7 @@ function renderPerawatPanel(mount) {
                 <div class="ledger-row">
                   <div class="ledger-main">
                     <div class="ledger-title"><span class="code-chip">${esc(e.queueNumber)}</span> ${esc(e.patientName)} ${statusBadge(e.status)}</div>
-                    <div class="ledger-meta">${e.triage ? `NEWS2: ${e.triage.assessment.news2Score} · TD ${e.triage.systolicBp}/${e.triage.diastolicBp} · Alergi: ${e.triage.allergies.join(", ") || "Tidak ada"}` : ""}</div>
+                    <div class="ledger-meta">${e.triage ? `NEWS2: ${esc(e.triage.assessment.news2Score)} · TD ${esc(e.triage.systolicBp)}/${esc(e.triage.diastolicBp)} · Alergi: ${e.triage.allergies.length ? e.triage.allergies.map(esc).join(", ") : "Tidak ada"}` : ""}</div>
                   </div>
                   ${e.triage ? statusBadge(e.triage.assessment.acuityLevel) : ""}
                 </div>
@@ -2859,6 +2960,15 @@ function renderDokterPanel(mount) {
               `).join("")}
             </div>
 
+            ${state.cdssBlockReport?.allergyConflicts?.length ? `
+              <div class="cdss-override-box" id="cdssOverrideBox" role="alert">
+                <strong>Blokir CDSS Alergi (HTTP 422): ${esc(state.cdssBlockReport.allergyConflicts[0].message)}</strong>
+                <span class="field-hint">Disarankan mengganti obat ke alternatif aman. Jika indikasi klinis darurat memaksa, centang override dan tuliskan alasan medis (tercatat di Audit SHA-256).</span>
+                <label class="check-inline"><input type="checkbox" id="rxOverrideCheck" /> Saya mengonfirmasi override klinis alergi</label>
+                <input id="rxOverrideReason" type="text" placeholder="Alasan klinis wajib (mis. manfaat melebihi risiko, observasi ketat)" />
+              </div>
+            ` : ""}
+
             <div style="display:flex;gap:10px;flex-wrap:wrap">
               <button type="button" id="addRxItemBtn" class="btn-secondary">+ Tambah Obat</button>
               <button type="submit" class="btn-primary" style="flex:1">Tanda Tangani &amp; Kirim ke Farmasi</button>
@@ -2873,8 +2983,8 @@ function renderDokterPanel(mount) {
               <div class="ledger-row">
                 <div class="ledger-main">
                   <div class="ledger-title"><span class="code-chip">${esc(rx.prescriptionId)}</span> v${rx.version || 1} ${statusBadge(rx.status)}</div>
-                  <div class="ledger-meta">${esc(rx.patientId)} · ${(rx.items || []).map((i) => `${i.drugName} (${i.qty})`).join(", ")}</div>
-                  ${rx.safetyReport?.interactions?.length ? `<div class="field-error">Peringatan Interaksi Obat (${rx.safetyReport.interactions[0].severity}): ${esc(rx.safetyReport.interactions[0].mechanism)}</div>` : ""}
+                  <div class="ledger-meta">${esc(rx.patientId)} · ${(rx.items || []).map((i) => `${esc(i.drugName)} (${Number(i.qty)})`).join(", ")}</div>
+                  ${rx.safetyReport?.interactions?.length ? `<div class="field-error">Peringatan Interaksi Obat (${esc(rx.safetyReport.interactions[0].severity)}${rx.safetyReport.interactions[0].source === "ACTIVE_THERAPY" ? " · Lintas Resep Aktif" : ""}): ${esc(rx.safetyReport.interactions[0].mechanism)}</div>` : ""}
                 </div>
               </div>
             `).join("")}
@@ -2889,7 +2999,10 @@ function renderDokterPanel(mount) {
     }
     mount.querySelectorAll(".rx-drug").forEach((sel) => {
       sel.value = state.draftRxItems[Number(sel.dataset.idx)].drugCode;
-      sel.onchange = () => (state.draftRxItems[Number(sel.dataset.idx)].drugCode = sel.value);
+      sel.onchange = () => {
+        state.draftRxItems[Number(sel.dataset.idx)].drugCode = sel.value;
+        if (state.cdssBlockReport) { state.cdssBlockReport = null; renderCurrentPanel(); }
+      };
     });
     mount.querySelectorAll(".rx-qty").forEach((inp) => {
       inp.onchange = () => (state.draftRxItems[Number(inp.dataset.idx)].qty = Number(inp.value));
@@ -2898,7 +3011,7 @@ function renderDokterPanel(mount) {
       inp.onchange = () => (state.draftRxItems[Number(inp.dataset.idx)].dosage = inp.value);
     });
     mount.querySelectorAll(".rm-rx-row").forEach((btn) => {
-      btn.onclick = () => { state.draftRxItems.splice(Number(btn.dataset.idx), 1); renderCurrentPanel(); };
+      btn.onclick = () => { state.draftRxItems.splice(Number(btn.dataset.idx), 1); state.cdssBlockReport = null; renderCurrentPanel(); };
     });
     document.getElementById("addRxItemBtn").onclick = () => {
       state.draftRxItems.push({ drugCode: "DRUG-OMEP-20", qty: 10, dosage: "1x1 sebelum makan" });
@@ -2907,6 +3020,8 @@ function renderDokterPanel(mount) {
     document.getElementById("erxForm").onsubmit = async (e) => {
       e.preventDefault();
       const [encounterId, patientId] = (document.getElementById("rxEncSelect").value || "|RM-2026-00412").split("|");
+      const overrideAllergy = Boolean(document.getElementById("rxOverrideCheck")?.checked);
+      const overrideReason = (document.getElementById("rxOverrideReason")?.value || "").trim();
       try {
         const res = await api("/api/prescriptions", {
           method: "POST",
@@ -2915,8 +3030,11 @@ function renderDokterPanel(mount) {
             encounterId: encounterId || null,
             clinicalPin: document.getElementById("rxPin").value,
             items: state.draftRxItems,
+            overrideAllergy,
+            overrideReason,
           },
         });
+        state.cdssBlockReport = null;
         await refreshRoleData();
         renderRoleTabs();
         const ddiWarn = res.data.safetyReport?.interactions?.length
@@ -2927,10 +3045,22 @@ function renderDokterPanel(mount) {
           `E-Resep ${res.data.prescriptionId} (${res.data.items.length} obat) terkirim ke Farmasi.${ddiWarn}`,
           "Masuk dengan akun Apoteker (apoteker@fonsvitae.org) di menu Telaah & Dispense untuk menyerahkan obat via FEFO.",
         );
-      } catch (err) { setBanner(false, err.message); }
+      } catch (err) {
+        state.cdssBlockReport = err.code === "ALLERGY_CONTRAINDICATION" ? err.details : null;
+        setBanner(false, err.message);
+      }
     };
   } else if (state.activeTab === "diagnostics") {
     const diagList = state.cache.operations?.diagnostics || [];
+    const patMap = new Map();
+    [...(state.cache.patients || []), ...(state.cache.encounters || []), ...diagList].forEach((p) => {
+      if (p.patientId && !patMap.has(p.patientId)) {
+        patMap.set(p.patientId, p.fullName || p.patientName || p.patientId);
+      }
+    });
+    const patOpts = Array.from(patMap.entries())
+      .map(([id, name]) => `<option value="${esc(id)}">${esc(name)} (${esc(id)})</option>`)
+      .join("");
     mount.innerHTML = `
       ${clinicalWorkflowRibbonHtml()}
       ${feedbackHtml()}
@@ -2938,10 +3068,51 @@ function renderDokterPanel(mount) {
         <div class="section-head">
           <div class="section-title-row">
             <h2 class="section-title">Hasil Pemeriksaan Laboratorium (LIS) &amp; Radiologi (RIS)</h2>
-            <span class="badge badge-neutral">${diagList.length} Pemeriksaan</span>
+            <div style="display:flex;gap:8px;align-items:center">
+              <span class="badge badge-neutral">${diagList.length} Pemeriksaan</span>
+              <button type="button" id="toggleDiagFormBtn" class="btn-primary-sm">${state.showDiagForm ? "Tutup Form" : "+ Order Penunjang"}</button>
+            </div>
           </div>
-          <p class="section-sub">Telaah dan verifikasi hasil penunjang diagnostik pasien sebelum diterbitkan ke Riwayat Medis Pasien.</p>
+          <p class="section-sub">Buat permintaan baru atau verifikasi hasil penunjang diagnostik pasien sebelum diterbitkan ke Riwayat Medis Pasien.</p>
         </div>
+        ${state.showDiagForm ? `
+          <form id="createDiagForm" class="form-stack diag-create-form">
+            <div class="form-row-2">
+              <div class="field">
+                <label for="dgPatient">Pasien</label>
+                <select id="dgPatient" required>${patOpts}</select>
+              </div>
+              <div class="field">
+                <label for="dgModality">Unit Penunjang</label>
+                <select id="dgModality">
+                  <option value="Laboratorium (LIS)">Laboratorium (LIS)</option>
+                  <option value="Radiologi (CT/X-Ray)">Radiologi (CT/X-Ray)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="dgTestName">Nama Pemeriksaan</label>
+                <input id="dgTestName" type="text" placeholder="mis. Darah Lengkap (CBC) & CRP" required />
+              </div>
+              <div class="field">
+                <label for="dgFlag">Prioritas / Penanda</label>
+                <select id="dgFlag">
+                  <option value="NORMAL">Normal</option>
+                  <option value="WATCH">Perlu Pantau (Watch)</option>
+                  <option value="CRITICAL">Kritis (Cito)</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="dgSummary">Indikasi Klinis / Catatan Awal</label>
+              <input id="dgSummary" type="text" placeholder="Opsional, mis. Evaluasi demam hari ke-3" />
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px">
+              <button type="submit" class="btn-primary-sm">Kirim Order Penunjang</button>
+            </div>
+          </form>
+        ` : ""}
         <div class="ledger-list">
           ${diagList.map((d) => `
             <div class="ledger-row">
@@ -2963,6 +3134,32 @@ function renderDokterPanel(mount) {
       </div>
     `;
     bindWorkflowRibbon(mount);
+    const toggleDg = document.getElementById("toggleDiagFormBtn");
+    if (toggleDg) {
+      toggleDg.onclick = () => { state.showDiagForm = !state.showDiagForm; renderCurrentPanel(); };
+    }
+    const createDg = document.getElementById("createDiagForm");
+    if (createDg) {
+      createDg.onsubmit = async (e) => {
+        e.preventDefault();
+        try {
+          const res = await api("/api/hospital/diagnostics", {
+            method: "POST",
+            body: {
+              patientId: document.getElementById("dgPatient").value,
+              modality: document.getElementById("dgModality").value,
+              testName: document.getElementById("dgTestName").value.trim(),
+              flag: document.getElementById("dgFlag").value,
+              summary: document.getElementById("dgSummary").value.trim(),
+            },
+          });
+          state.showDiagForm = false;
+          await refreshRoleData();
+          renderRoleTabs();
+          setBanner(true, `Order penunjang ${res.data.orderId} (${res.data.testName}) berhasil dibuat.`);
+        } catch (err) { setBanner(false, err.message); }
+      };
+    }
     mount.querySelectorAll(".verify-diag-btn").forEach((btn) => {
       btn.onclick = async () => {
         try {
@@ -3055,7 +3252,7 @@ function renderApotekerPanel(mount) {
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
           <div class="ledger-main">
             <div class="ledger-title"><span class="code-chip">${esc(rx.prescriptionId)}</span> v${rx.version || 1} ${statusBadge(rx.status)}</div>
-            <div class="ledger-meta">${esc(rx.patientId)} · ${(rx.items || []).map((i) => `${i.drugName} × ${i.qty} (${i.dosage})`).join(" + ")}</div>
+            <div class="ledger-meta">${esc(rx.patientId)} · ${(rx.items || []).map((i) => `${esc(i.drugName)} × ${Number(i.qty)} (${esc(i.dosage)})`).join(" + ")}</div>
             ${rx.safetyReport?.interactions?.length ? `<div class="field-error">Peringatan Interaksi Obat: ${esc(rx.safetyReport.interactions[0].mechanism)}</div>` : ""}
           </div>
           <div class="ledger-actions">
@@ -4029,7 +4226,7 @@ function renderPatientMedicalHistory(mount) {
             </summary>
             <div class="ah-record-body">
               <p><strong>Ringkasan Dokter:</strong> Evaluasi rutin stabil. Kolesterol total 208 mg/dL disarankan pengaturan pola makan rendah lemak jenuh serta olahraga aerobik 150 menit/minggu.</p>
-              <p><strong>Anjuran Kontrol:</strong> 07 Des 2026 di Poli Penyakit Dalam.</p>
+              <p><strong>Anjuran Kontrol:</strong> ${esc(formatShortFutureDate(5))} di Poli Penyakit Dalam.</p>
             </div>
           </details>
         `}
@@ -4340,7 +4537,34 @@ function showAuthFeedback(ok, msg) {
   document.getElementById("authFeedbackMsg").textContent = msg;
 }
 
+function openSecurityModal() {
+  if (!state.user) return;
+  const modal = document.getElementById("securityModal");
+  const fb = document.getElementById("securityFeedback");
+  const form = document.getElementById("changePasswordForm");
+  const pinField = document.getElementById("secNewPinField");
+  if (form) form.reset();
+  if (fb) fb.hidden = true;
+  if (pinField) pinField.hidden = !["dokter", "apoteker", "perawat"].includes(state.user.role);
+  if (modal) modal.hidden = false;
+  document.getElementById("secCurrentPw")?.focus();
+}
+
+function closeSecurityModal() {
+  const modal = document.getElementById("securityModal");
+  if (modal) modal.hidden = true;
+}
+
 function doLogout() {
+  const tokenToRevoke = state.token;
+  if (tokenToRevoke) {
+    fetch(`${API_BASE}/api/auth/logout`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${tokenToRevoke}` },
+      keepalive: true,
+    }).catch(() => {});
+  }
+  closeSecurityModal();
   if (state.sse) state.sse.close();
   if (state.queueTimer) clearInterval(state.queueTimer);
   try { sessionStorage.removeItem("fv_token"); } catch {}
@@ -4360,6 +4584,8 @@ function doLogout() {
   state.editingScheduleId = null;
   state.admitBedId = null;
   state.showIgdForm = false;
+  state.showDiagForm = false;
+  state.cdssBlockReport = null;
   state.doctorAllUnits = false;
   state.patientSelectedEncId = null;
   setScreenMode("auth");
@@ -4473,6 +4699,40 @@ function init() {
 
   document.getElementById("sidebarLogoutBtn").onclick = doLogout;
   document.getElementById("mobileLogoutBtn").onclick = doLogout;
+  document.getElementById("sidebarSecurityBtn").onclick = openSecurityModal;
+  document.getElementById("mobileSecurityBtn").onclick = openSecurityModal;
+  document.getElementById("closeSecurityModalBtn").onclick = closeSecurityModal;
+  document.getElementById("cancelSecurityModalBtn").onclick = closeSecurityModal;
+  document.getElementById("securityModal").addEventListener("click", (e) => {
+    if (e.target.id === "securityModal") closeSecurityModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeSecurityModal();
+  });
+  document.getElementById("changePasswordForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const fb = document.getElementById("securityFeedback");
+    const msgEl = document.getElementById("securityFeedbackMsg");
+    const showSecFb = (ok, msg) => {
+      fb.hidden = false;
+      fb.className = `feedback-banner ${ok ? "is-ok" : "is-err"}`;
+      msgEl.textContent = msg;
+    };
+    const currentPassword = document.getElementById("secCurrentPw").value;
+    const newPassword = document.getElementById("secNewPw").value;
+    const newPin = document.getElementById("secNewPin").value.trim();
+    try {
+      await api("/api/auth/change-password", {
+        method: "POST",
+        body: { currentPassword, newPassword: newPassword || undefined, newPin: newPin || undefined },
+      });
+      e.target.reset();
+      showSecFb(true, state.lang === "en" ? "Credentials updated successfully." : "Kata sandi / PIN berhasil diperbarui.");
+      showToast(t("security_btn"), state.lang === "en" ? "Account credentials updated." : "Kredensial akun berhasil diperbarui.");
+    } catch (err) {
+      showSecFb(false, err.message);
+    }
+  };
   document.getElementById("queueBoardBtn").onclick = openQueueBoard;
   document.getElementById("authQueueDesktopBtn").onclick = openQueueBoard;
   document.getElementById("sidebarQueueBtn").onclick = openQueueBoard;

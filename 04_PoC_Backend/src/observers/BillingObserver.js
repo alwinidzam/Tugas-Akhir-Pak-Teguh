@@ -155,8 +155,14 @@ export class BillingObserver {
     let unpaidIdr = 0;
     const byPayer = { UMUM: 0, BPJS: 0, ASURANSI: 0 };
 
+    let activeInvoices = 0;
+    let voidedInvoices = 0;
     for (const inv of this.#invoices) {
-      if (inv.status === "VOID_RETURNED" || inv.status === "REFUNDED") continue;
+      if (inv.status === "VOID_RETURNED" || inv.status === "REFUNDED") {
+        voidedInvoices += 1;
+        continue;
+      }
+      activeInvoices += 1;
       grossRevenueIdr += inv.totalAmountIdr;
       byPayer[inv.payerType] = (byPayer[inv.payerType] || 0) + 1;
       if (inv.status === "PAID") collectedCashIdr += inv.patientPayableIdr;
@@ -166,7 +172,8 @@ export class BillingObserver {
     }
 
     return {
-      totalInvoices: this.#invoices.length,
+      totalInvoices: activeInvoices,
+      voidedInvoices,
       grossRevenueIdr,
       collectedCashIdr,
       bpjsClaimIdr,
@@ -179,5 +186,19 @@ export class BillingObserver {
   reset() {
     this.#invoices = [];
     this.#byId.clear();
+  }
+
+  exportSnapshot() {
+    return { invoices: this.#invoices.map((inv) => structuredClone(inv)) };
+  }
+
+  importSnapshot(snap) {
+    if (!snap || !Array.isArray(snap.invoices)) return;
+    this.reset();
+    for (const inv of snap.invoices.slice(-20000)) {
+      const copy = structuredClone(inv);
+      this.#invoices.push(copy);
+      this.#byId.set(copy.invoiceId, copy);
+    }
   }
 }

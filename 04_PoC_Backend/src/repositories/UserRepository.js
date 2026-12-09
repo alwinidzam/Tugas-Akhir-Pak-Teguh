@@ -243,4 +243,66 @@ export class UserRepository {
     if (unitName) user.unitName = unitName;
     return this.#sanitize(user);
   }
+
+  changeCredentials(userId, { currentPassword, newPassword, newPin }) {
+    const user = this.#usersById.get(userId);
+    if (!user || !user.active) {
+      const err = new Error("Akun tidak ditemukan atau tidak aktif");
+      err.statusCode = 404;
+      err.code = "USER_NOT_FOUND";
+      throw err;
+    }
+    if (!verifySecret(String(currentPassword ?? ""), user.passwordHash)) {
+      const err = new Error("Kata sandi saat ini tidak sesuai");
+      err.statusCode = 401;
+      err.code = "INVALID_CURRENT_PASSWORD";
+      throw err;
+    }
+    const wantsPw = typeof newPassword === "string" && newPassword.length > 0;
+    const wantsPin = typeof newPin === "string" && newPin.trim().length > 0;
+    if (!wantsPw && !wantsPin) {
+      const err = new Error("Isi kata sandi baru atau PIN klinis baru");
+      err.statusCode = 400;
+      err.code = "VALIDATION_ERROR";
+      throw err;
+    }
+    if (wantsPw && newPassword.length < 8) {
+      const err = new Error("Kata sandi baru minimal 8 karakter");
+      err.statusCode = 400;
+      err.code = "VALIDATION_ERROR";
+      throw err;
+    }
+    if (wantsPin) {
+      if (![ROLES.DOKTER, ROLES.APOTEKER, ROLES.PERAWAT].includes(user.role)) {
+        const err = new Error("PIN klinis hanya berlaku untuk Dokter, Apoteker, atau Perawat");
+        err.statusCode = 400;
+        err.code = "PIN_NOT_APPLICABLE";
+        throw err;
+      }
+      if (!/^\d{6}$/.test(newPin.trim())) {
+        const err = new Error("PIN klinis baru harus tepat 6 digit angka");
+        err.statusCode = 400;
+        err.code = "PIN_REQUIRED";
+        throw err;
+      }
+      user.clinicalPinHash = hashSecret(newPin.trim());
+    }
+    if (wantsPw) {
+      user.passwordHash = hashSecret(newPassword);
+    }
+    return this.#sanitize(user);
+  }
+
+  exportSnapshot() {
+    return { users: Array.from(this.#usersById.values()).map((u) => ({ ...u })) };
+  }
+
+  importSnapshot(snap) {
+    if (!snap || !Array.isArray(snap.users)) return;
+    this.#usersById.clear();
+    this.#identifierIndex.clear();
+    for (const u of snap.users) {
+      this.#insertUser({ ...u });
+    }
+  }
 }

@@ -1,5 +1,8 @@
 import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { createAppServer } from "../src/server.js";
 
 async function startTestServer(options = {}) {
@@ -527,5 +530,167 @@ describe("SIMRS Fons Vitae Foundation — 7-Role RBAC, Clinical Safety, FEFO & A
     const { accessToken: patToken } = await login(app.baseUrl, "pasien@fonsvitae.org");
     const me = await fetch(`${app.baseUrl}/api/auth/me`, { headers: { Authorization: `Bearer ${patToken}` } }).then((r) => r.json());
     assert.ok(Array.isArray(me.data.allergies));
+  });
+
+  it("Same-Rx Double-Dispense Lock, Seeded Paid Return, CDSS Duplicate/Active-DDI, JWT Logout/Password, Diagnostics, CSP & Snapshot", async () => {
+    // 1. Concurrent dispense on the SAME prescriptionId must never double-dispense
+    const { accessToken: docToken } = await login(app.baseUrl, "dokter@fonsvitae.org");
+    const { accessToken: pharmToken } = await login(app.baseUrl, "apoteker@fonsvitae.org");
+    const { accessToken: adminToken } = await login(app.baseUrl, "admin@fonsvitae.org");
+    const { accessToken: resToken } = await login(app.baseUrl, "resepsionis@fonsvitae.org");
+
+    const stockBefore = (await fetch(`${app.baseUrl}/api/inventory/DRUG-PARA-500`, { headers: { Authorization: `Bearer ${pharmToken}` } }).then((r) => r.json())).data.availableQty;
+    const rxRes = await fetch(`${app.baseUrl}/api/prescriptions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${docToken}` },
+      body: JSON.stringify({ patientId: "RM-2026-00413", clinicalPin: "123456", items: [{ drugCode: "DRUG-PARA-500", qty: 5, dosage: "3x1" }] }),
+    }).then((r) => r.json());
+    const rxId = rxRes.data.prescriptionId;
+
+    const [d1, d2] = await Promise.all([
+      fetch(`${app.baseUrl}/api/prescriptions/${rxId}/dispense`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${pharmToken}`, "Idempotency-Key": `k-a-${rxId}` },
+        body: JSON.stringify({ clinicalPin: "123456" }),
+      }),
+      fetch(`${app.baseUrl}/api/prescriptions/${rxId}/dispense`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${pharmToken}`, "Idempotency-Key": `k-b-${rxId}` },
+        body: JSON.stringify({ clinicalPin: "123456" }),
+      }),
+    ]);
+    assert.deepEqual([d1.status, d2.status].sort((a, b) => a - b), [200, 409]);
+    const stockAfter = (await fetch(`${app.baseUrl}/api/inventory/DRUG-PARA-500`, { headers: { Authorization: `Bearer ${pharmToken}` } }).then((r) => r.json())).data.availableQty;
+    assert.equal(stockAfter, stockBefore - 5);
+
+    // 2. Concurrent in-flight dispense with the SAME Idempotency-Key coalesces to single deduction + replay flag
+    const rx2 = (await fetch(`${app.baseUrl}/api/prescriptions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${docToken}` },
+      body: JSON.stringify({ patientId: "RM-2026-00413", clinicalPin: "123456", items: [{ drugCode: "DRUG-PARA-500", qty: 4, dosage: "3x1" }] }),
+    }).then((r) => r.json())).data.prescriptionId;
+    const sharedKey = `same-${rx2}`;
+    const [i1, i2] = await Promise.all([
+      fetch(`${app.baseUrl}/api/prescriptions/${rx2}/dispense`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${pharmToken}`, "Idempotency-Key": sharedKey },
+        body: JSON.stringify({ clinicalPin: "123456" }),
+      }).then(async (r) => ({ status: r.status, body: await r.json() })),
+      fetch(`${app.baseUrl}/api/prescriptions/${rx2}/dispense`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${pharmToken}`, "Idempotency-Key": sharedKey },
+        body: JSON.stringify({ clinicalPin: "123456" }),
+      }).then(async (r) => ({ status: r.status, body: await r.json() })),
+    ]);
+    assert.equal(i1.status, 200);
+    assert.equal(i2.status, 200);
+    assert.ok(
+      i1.body.idempotentReplay || i2.body.idempotentReplay || i1.body.data?.idempotentReplay || i2.body.data?.idempotentReplay,
+    );
+    const stockAfter2 = (await fetch(`${app.baseUrl}/api/inventory/DRUG-PARA-500`, { headers: { Authorization: `Bearer ${pharmToken}` } }).then((r) => r.json())).data.availableQty;
+    assert.equal(stockAfter2, stockAfter - 4);
+
+    // 3. Returning seeded PAID RX-2026-801 restores +30 DRUG-ATOR-20 stock, transitions PAID -> CANCELLED, excludes from active invoice count
+    await fetch(`${app.baseUrl}/api/admin/reset-demo`, { method: "POST", headers: { Authorization: `Bearer ${adminToken}` } });
+    const atorBefore = (await fetch(`${app.baseUrl}/api/inventory/DRUG-ATOR-20`, { headers: { Authorization: `Bearer ${pharmToken}` } }).then((r) => r.json())).data.availableQty;
+    const ret801 = await fetch(`${app.baseUrl}/api/prescriptions/RX-2026-801/return`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${pharmToken}` },
+      body: JSON.stringify({ reason: "Retur obat terbayar" }),
+    });
+    assert.equal(ret801.status, 200);
+    const atorAfter = (await fetch(`${app.baseUrl}/api/inventory/DRUG-ATOR-20`, { headers: { Authorization: `Bearer ${pharmToken}` } }).then((r) => r.json())).data.availableQty;
+    assert.equal(atorAfter, atorBefore + 30);
+    const rev = app.billingObserver.getRevenueSummary();
+    assert.equal(rev.voidedInvoices, 1);
+    assert.equal(rev.totalInvoices, 1);
+
+    // 4. CDSS blocks split duplicate rows exceeding MAX_QTY_PER_RX (40 + 40 = 80 > 60) & detects cross-prescription DDI
+    const dupRes = await fetch(`${app.baseUrl}/api/prescriptions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${docToken}` },
+      body: JSON.stringify({
+        patientId: "RM-2026-00413",
+        clinicalPin: "123456",
+        items: [
+          { drugCode: "DRUG-PARA-500", qty: 40, dosage: "3x1" },
+          { drugCode: "DRUG-PARA-500", qty: 40, dosage: "3x1" },
+        ],
+      }),
+    });
+    assert.equal(dupRes.status, 422);
+    await fetch(`${app.baseUrl}/api/prescriptions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${docToken}` },
+      body: JSON.stringify({ patientId: "RM-2026-00413", clinicalPin: "123456", items: [{ drugCode: "DRUG-CLOP-75", qty: 10, dosage: "1x1" }] }),
+    });
+    const crossDdi = await fetch(`${app.baseUrl}/api/prescriptions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${docToken}` },
+      body: JSON.stringify({ patientId: "RM-2026-00413", clinicalPin: "123456", items: [{ drugCode: "DRUG-IBU-400", qty: 10, dosage: "3x1" }] }),
+    }).then((r) => r.json());
+    assert.ok(crossDdi.data.safetyReport.interactions.some((x) => x.source === "ACTIVE_THERAPY"));
+
+    // 5. Static HTML includes CSP, Referrer-Policy, and Permissions-Policy
+    const homeRes = await fetch(`${app.baseUrl}/`);
+    assert.ok(homeRes.headers.get("content-security-policy")?.includes("default-src 'self'"));
+    assert.equal(homeRes.headers.get("referrer-policy"), "no-referrer");
+
+    // 6. Diagnostics order creation: Dokter 201, Resepsionis 403
+    const dgDeny = await fetch(`${app.baseUrl}/api/hospital/diagnostics`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${resToken}` },
+      body: JSON.stringify({ patientId: "RM-2026-00412", testName: "CBC" }),
+    });
+    assert.equal(dgDeny.status, 403);
+    const dgOk = await fetch(`${app.baseUrl}/api/hospital/diagnostics`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${docToken}` },
+      body: JSON.stringify({ patientId: "RM-2026-00412", modality: "Laboratorium (LIS)", testName: "Darah Lengkap (CBC)", flag: "WATCH" }),
+    });
+    assert.equal(dgOk.status, 201);
+
+    // 7. Change password + server-side JWT logout revocation
+    const chPw = await fetch(`${app.baseUrl}/api/auth/change-password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${resToken}` },
+      body: JSON.stringify({ currentPassword: "FonsVitae#2026", newPassword: "NewSecure#2026" }),
+    });
+    assert.equal(chPw.status, 200);
+    const oldLogin = await fetch(`${app.baseUrl}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ identifier: "resepsionis@fonsvitae.org", password: "FonsVitae#2026" }),
+    });
+    assert.equal(oldLogin.status, 401);
+    const { accessToken: newResToken } = await login(app.baseUrl, "resepsionis@fonsvitae.org", "NewSecure#2026");
+    const lo = await fetch(`${app.baseUrl}/api/auth/logout`, { method: "POST", headers: { Authorization: `Bearer ${newResToken}` } });
+    assert.equal(lo.status, 200);
+    const afterLo = await fetch(`${app.baseUrl}/api/auth/me`, { headers: { Authorization: `Bearer ${newResToken}` } });
+    assert.equal(afterLo.status, 401);
+
+    // 8. Atomic JSON snapshot persistence round-trips across fresh server instance
+    const snapFile = path.join(os.tmpdir(), `fv-snap-${Date.now()}.json`);
+    const pSrv1 = await startTestServer({ allowTestReset: false, persistPath: snapFile });
+    try {
+      const { accessToken: dTok } = await login(pSrv1.baseUrl, "dokter@fonsvitae.org");
+      await fetch(`${pSrv1.baseUrl}/api/hospital/diagnostics`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${dTok}` },
+        body: JSON.stringify({ patientId: "RM-2026-00412", testName: "Persist-Check-HbA1c" }),
+      });
+      await pSrv1.flushPersistence();
+    } finally {
+      await pSrv1.close();
+    }
+    const pSrv2 = await startTestServer({ allowTestReset: false, persistPath: snapFile });
+    try {
+      const { accessToken: dTok2 } = await login(pSrv2.baseUrl, "dokter@fonsvitae.org");
+      const ops = await fetch(`${pSrv2.baseUrl}/api/hospital/operations`, { headers: { Authorization: `Bearer ${dTok2}` } }).then((r) => r.json());
+      assert.ok(ops.data.diagnostics.some((d) => d.testName === "Persist-Check-HbA1c"));
+    } finally {
+      await pSrv2.close();
+      fs.rmSync(snapFile, { force: true });
+    }
   });
 });
