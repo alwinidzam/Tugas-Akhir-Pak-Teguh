@@ -1,10 +1,10 @@
-# Rencana Pengembangan UI, Copywriting & Blueprint 43 Layar Figma
+# Rencana Pengembangan UI, Copywriting & Blueprint 48 Layar Figma
 ## Fons Vitae Foundation · Premier Integrated Hospital (SIMRS Multi-Platform)
 
-> **Status Dokumen:** ✅ **TEREALISASI PENUH DI FIGMA (43 Layar + Design System + 137 Koneksi Prototype + Terverifikasi Visual)**  
+> **Status Dokumen:** ✅ **TEREALISASI & DIPERBARUI DI FIGMA (48 Layar UI + Design System V03 + 25 Alur Prototype + Terverifikasi Visual)**  
 > **Posisi Brand:** Rumah Sakit Modern *High-End* Terintegrasi (**Fons Vitae Foundation** · *In Vita, Spes.*)  
-> **File Figma Target:** `Fons Vitae Foundation · SIMRS` (`7GIwcDh7zBJHCS7UEJWD77`)  
-> **Audit Otomatis & Visual:** 43/43 Layar · 0 Overflow · 0 Em Dash · 0 Emoji · 0 Jargon Developer di Layar Klinis/Pasien · Logo Primer Diperbesar (52–96 px)  
+> **File Figma Target:** `Fons Vitae Foundation - SIMRS Multi-Platform` (`https://www.figma.com/design/BNoBUkchM5PPx2Num1Hj2G`)  
+> **Audit Otomatis & Visual:** 48/48 Layar UI (`21 Mobile + 26 Desktop Web + 1 Tablet 820px + Page 1 Design System V03`) · 0 Overflow · 0 Em Dash · 0 Emoji · 0 Jargon Developer di Layar Klinis/Pasien · Logo Primer Diperbesar (58–184 px)  
 > **Kelompok 4 (UNISNU Jepara):** Thalia Alfi Wahab · Muhammad Alwi Nidzam · Ahmad Alina Jagad · Muhammad Azidun Naim
 
 ---
@@ -110,7 +110,7 @@ Pasien dengan kebutuhan rutin (misalnya kontrol rutin Poli Jantung, perawatan be
 
 ---
 
-## 4. Blueprint Lengkap 43 Layar Figma (21 Mobile + 22 Web + Design System)
+## 4. Blueprint Lengkap 48 Layar UI Figma (21 Mobile + 26 Web + 1 Tablet + Design System V03)
 
 ### A. Halaman 1: Mobile App Pasien & Klinis (21 Layar · iPhone 390×844)
 
@@ -138,38 +138,43 @@ Pasien dengan kebutuhan rutin (misalnya kontrol rutin Poli Jantung, perawatan be
 | `M8` | Pemeriksaan, Rujuk Internal & E-Resep (Mobile) | Dokter | Upgrade | Ringkasan vital & alergi, catatan SOAP + ICD-10, order Lab/Radiologi, tombol Rujuk Internal ke poli lain, tulis/revisi resep dengan cek alergi langsung. |
 | `M5` | Cek Ketersediaan Obat Formularium (Mobile) | Dokter | Upgrade | Katalog stok obat publik (Tersedia / Menipis / Habis) untuk membantu dokter memilih obat tanpa menampilkan data rak internal gudang farmasi. |
 
-### B. Halaman 2: Web Portal SIMRS High-End (22 Layar · Desktop 1440×900)
+### B. Halaman 3: Web Portal SIMRS High-End (26 Layar Desktop 1440×900 + 1 Tablet 820×1024)
 
 | Kode | Nama Layar | Peran / Unit | Status | Komposisi Layar Khusus (Unik per Unit!) |
 | :--- | :--- | :--- | :--- | :--- |
-| `W1` | Masuk Portal SIMRS | Semua Staf | Upgrade | Split editorial 55/45: identitas tenang *Fons Vitae Foundation* di kiri, formulir masuk 1 pintu bersih di kanan tanpa daftar akun dummy dan tanpa dropdown role. |
-| `W9` | Ringkasan Eksekutif RS | Direktur | Upgrade | **Layout BI Eksekutif:** Strip angka ringkas, grafik tren kunjungan 7 hari (area/spline) lintas 12 poli, tingkat keterisian kamar (*BOR Rawat Inap*), komposisi penjamin (donut), serta performa layanan utama. |
-| `W2` | Loket Pendaftaran Multi-Poli & Check-In | Resepsionis | Upgrade | **Layout Split Operasional:** Kiri tabel hairline 56 px antrean 12 poliklinik dengan filter poli & aksi cepat; Kanan panel Check-In QR, verifikasi SEP BPJS, dan pendaftaran loket. |
+| `W1` | Masuk Portal SIMRS | Semua Staf | Upgrade | Split inset arsitektural pavilion 55/45: identitas tenang *Fons Vitae Foundation* (logo standalone 146 px) di kiri, foto paviliun berbingkai 20 px di kanan tanpa daftar akun dummy dan tanpa dropdown role. |
+| `W25` | **Katalog Guest-First 12 Poliklinik & Jadwal Live** | Publik / Pasien | **BARU** | Direktori 12 poliklinik dan jadwal praktik dokter langsung dari layar login tanpa perlu masuk akun terlebih dahulu. |
+| `W9` | Ringkasan Eksekutif RS | Direktur | Upgrade | **Layout BI Eksekutif:** Strip angka ringkas, grafik *Kurva Ilustrasi · Batang Live* 7 hari lintas 12 poli, tingkat keterisian kamar (*BOR Rawat Inap*), komposisi penjamin (donut 3-luminansi kontras tinggi), serta performa layanan utama. |
+| `W2` | Loket Pendaftaran Multi-Poli & Check-In | Resepsionis | Upgrade | **Layout Split Operasional + Strip Alur 5-Tahap:** Kiri tabel hairline 56 px antrean 12 poliklinik dengan filter poli & aksi cepat; Kanan panel Check-In QR, verifikasi SEP BPJS, dan pendaftaran loket. |
 | `W14` | **Master Pasien (MPI) & Registrasi Baru** | Resepsionis | **BARU** | Pencarian cepat NIK/No. RM, deteksi data ganda, formulir pendaftaran pasien baru lengkap (identitas, kontak darurat, data BPJS/Asuransi Swasta). |
+| `T1` | **Layar Adaptif Tablet `820×1024` (SOAP & Triase)** | Dokter / Perawat | **BARU** | Tata letak adaptif khusus iPad/Tablet ruang perawatan tanpa overflow horizontal untuk triase cepat dan konsultasi SOAP di sisi tempat tidur. |
 | `W13` | **Layar TV Antrean Publik Multi-Poli & Farmasi** | Publik / TV | **BARU** | Mode layar lebar kontras tinggi (tanpa sidebar): panggilan serentak multi-poli (`Poli Umum A-012`, `Poli Dalam B-041`, `Poli Gigi C-008`, `Poli Anak D-019`, `Poli Kandungan E-006`, `Loket Obat F-018`) dengan nama disamarkan (`Ah*** Fa***`). |
 | `W19` | **Instalasi Gawat Darurat (IGD 24 Jam)** | Perawat & Dokter IGD | **BARU** | **Layout Papan Zona Triase IGD:** Kolom prioritas warna (Merah Resusitasi, Kuning Mendesak, Hijau Stabil), penghitung waktu tunggu respons, tombol **Akses Rekam Medis Darurat (*Break-Glass*)**, dan transfer cepat ke Rawat Inap / Kamar Operasi. |
 | `W20` | **Manajemen Rawat Inap & Peta Tempat Tidur** | Perawat / Admisi / Dokter | **BARU** | **Layout Bed Occupancy Board:** Denah kamar interaktif (VVIP Suite, VIP, Kelas 1–3, ICU/NICU/HCU, Isolasi) dengan status warna (Terisi, Tersedia, Pembersihan), panel admisi SPR, visitasi dokter, dan pemulangan (*Discharge*). |
 | `W21` | **Kamar Operasi (IBS) & Checklist WHO** | Tim Bedah & Perawat OK | **BARU** | **Layout Jadwal Ruang Operasi (OK 1–4):** Lini masa jadwal tindakan bedah harian, susunan dokter bedah & anestesi, *WHO Surgical Safety Checklist* (*Sign-In, Time-Out, Sign-Out*), dan pemantauan ruang pemulihan (*Recovery Room*). |
-| `W10` | Meja Triase & Tanda Vital Poli | Perawat Poli | Upgrade | **Layout Clinical Workbench (Tanpa 4 KPI Card):** Daftar tunggu kiri + form tanda vital & alergi tengah + barometer skor NEWS2 kanan. |
-| `W11` | Rekam Medis & Konsultasi Dokter | Dokter | Upgrade | **Layout 3-Pane EHR:** Kiri profil pasien, riwayat lintas poli, alergi & tanda vital; Tengah SOAP, ICD-10, Order Lab/Radiologi, Surat Medis & Admisi Ranap; Kanan E-Resep Multi-Obat & status klarifikasi apotek. |
+| `W10` | Meja Triase & Tanda Vital Poli | Perawat Poli | Upgrade | **Layout Clinical Workbench (Tanpa 4 KPI Card + Strip 5-Tahap):** Daftar tunggu kiri + form tanda vital & alergi tengah + barometer skor NEWS2 kanan. |
+| `W11` | Rekam Medis & Konsultasi Dokter | Dokter | Upgrade | **Layout 3-Pane EHR + Strip 5-Tahap:** Kiri profil pasien, riwayat lintas poli, alergi & tanda vital; Tengah SOAP, ICD-10, Order Lab/Radiologi, Surat Medis & Admisi Ranap; Kanan E-Resep Multi-Obat & status klarifikasi apotek. |
 | `W18` | **Modul Pemeriksaan Spesialistik & Rujukan Internal** | Dokter Spesialis | **BARU** | Menampilkan varian form dinamis sesuai poli dokter: **Odontogram Peta 32 Gigi (Poli Gigi)**, switcher template **ANC Kehamilan (OBGYN)**, **Kalkulator Dosis `mg/kgBB` (Anak)**, **Visus (Mata)**, serta modal **Rujuk Internal ke Poli Lain**. |
-| `W15` | **Revisi Resep Klarifikasi, Blokir Alergi & Break-Glass** | Dokter | **BARU** | Tampilan 3 alur keselamatan klinis: (1) Revisi resep v1 ke v2 atas catatan Apoteker, (2) Peringatan blokir alergi/interaksi obat beserta pilihan pengganti aman, (3) Formulir **Akses Darurat (*Break-Glass*)** wajib isi alasan medis. |
-| `W22` | **Laboratorium (LIS) & Radiologi (PACS Imaging)** | Penunjang Medis | **BARU** | **Layout Split Diagnostik:** Daftar sampel Lab & jadwal alat Radiologi (MRI 3T, CT-Scan 128 Slice, USG 4D, X-Ray, EKG), formulir input hasil angka dengan penanda **Nilai Kritis**, serta editor laporan ekspertise radiologi. |
-| `W3` | Antrean Telaah Resep Farmasi | Apoteker | Upgrade | **Layout Split Verifikasi:** Filter asal resep (**Rawat Jalan · IGD · Rawat Inap UDD**), lembar telaah 7 Benar, cek ketersediaan batch FEFO, tombol `Setujui & Racik` atau `Minta Klarifikasi Dokter`. |
+| `W15` | **CDSS 422, Revisi Resep & Break-Glass** | Dokter | **BARU** | Tampilan 3 alur keselamatan klinis: (1) Peringatan blokir alergi & interaksi obat (`ACTIVE_THERAPY` DDI HTTP `422`) beserta alasan *override* klinis, (2) Revisi resep v1 ke v2 atas catatan Apoteker, (3) Formulir **Akses Darurat (*Break-Glass*)** wajib isi alasan medis. |
+| `W22` | **Laboratorium (LIS), Radiologi & `+ Order Penunjang`** | Dokter & Penunjang Medis | **BARU** | **Layout Split Diagnostik:** Daftar sampel Lab & jadwal alat Radiologi (MRI 3T, CT-Scan 128 Slice, USG 4D, X-Ray, EKG), modal **`+ Order Penunjang`**, input hasil dengan penanda **Nilai Kritis**, serta editor laporan ekspertise radiologi. |
+| `W3` | Antrean Telaah Resep Farmasi & PIN Apoteker | Apoteker | Upgrade | **Layout Split Verifikasi + PIN 6-Digit:** Filter asal resep (**Rawat Jalan · IGD · Rawat Inap UDD**), kotak PIN Apoteker 6-digit di posisi atas, lembar telaah 7 Benar, cek batch FEFO, tombol `Setujui & Racik` atau `Minta Klarifikasi Dokter`. |
 | `W4` | Penyerahan Obat FEFO, E-Etiket & Pengantaran | Apoteker | Upgrade | Rincian pemotongan lot tertua (FEFO), **Pratinjau Stiker E-Etiket RS asli**, opsi serahkan di loket atau kirim via **Antar Obat ke Rumah**. |
 | `W5` | Inventori Obat Multi-Batch & Penerimaan | Apoteker | Upgrade | **Layout Rak Farmasi Bersih (Nol Jargon JMeter):** Filter status (Aman / Menipis / Mendekati Kedaluwarsa), tabel multi-batch lengkap nomor lot & tanggal kedaluwarsa, panel terima barang baru (*Restock*). |
 | `W16` | **Retur Obat & Penyesuaian Tagihan** | Apoteker | **BARU** | Pilih item & jumlah obat diretur (pasien batal tebus sebagian/penuh), alasan retur, pratinjau pengembalian stok ke batch asal, dan pembaruan tagihan kasir otomatis. |
+| `W26` | **Modal Keamanan Akun & Cabut Sesi JWT** | Semua Peran | **BARU** | Pengelolaan kata sandi, PIN klinis 6-digit, serta tombol pencabutan seluruh sesi JWT aktif lintas perangkat. |
 | `W6` | Daftar Tagihan Terpadu & Verifikasi Penjamin | Kasir / Resepsionis | Upgrade | Tagihan tergabung lintas layanan (Poli, IGD, Rawat Inap, Operasi, Lab/Radiologi, MCU, Farmasi) dengan filter status dan penjamin (BPJS SEP / Asuransi Swasta / Mandiri). |
 | `W8` | Kasir POS Pembayaran & Kuitansi Resmi | Kasir / Resepsionis | Upgrade | **Layout POS + Kuitansi Kertas Vertikal:** Perhitungan porsi penjamin vs bayar mandiri, pilihan metode bayar (Tunai/QRIS/Kartu Debit-Kredit), hitung kembalian, dan pratinjau kuitansi resmi siap cetak. |
 | `W12` | Manajemen Pengguna & Hak Akses | Admin SIMRS | Upgrade | Direktori staf seluruh unit & peran, filter departemen, status aktif/nonaktif, modal tambah akun staf baru & reset kata sandi. |
 | `W17` | **Penjadwalan Dokter 12 Poli, Kuota & Pengganti** | Admin SIMRS | **BARU** | **Matriks Kalender Mingguan (Senin–Sabtu)** dengan filter 12 poliklinik, atur sesi Pagi/Siang/Sore, batas kuota pasien, persetujuan cuti, dan penunjukan dokter pengganti. |
-| `W7` | Monitoring Sistem, Audit SHA-256 & Uji Beban | Admin SIMRS | Upgrade | **Satu-satunya layar teknis IT:** Verifikasi integritas log audit SHA-256 (termasuk catatan *Break-Glass*), status layanan, serta grafik hasil uji beban nyata JMeter (`1.092,50 RPS`, `p95 59 ms`, `21.672 permintaan`, `0% error`, `10x200 / 40x409`). |
+| `W7` | Monitoring Sistem, Audit SHA-256 & Uji Beban | Admin SIMRS | Upgrade | **Satu-satunya layar teknis IT:** Verifikasi integritas log audit SHA-256 (termasuk catatan *Break-Glass*), status layanan, serta grafik hasil uji beban nyata JMeter (`865,19 RPS`, `p95 83 ms`, `51.922 permintaan`, `0% error`, `10x200 / 40x409`). |
+| `W23` | **Portal Web Pasien (Beranda, QR & Layanan Tersemat)** | Pasien | **BARU** | Kartu anggota QR Burgundy, pelacak 5-tahap, profil anggota keluarga aktif, dan daftar layanan poliklinik tersemat lintas perangkat. |
+| `W24` | **Riwayat Medis Pasien Web (Apple Health PHR)** | Pasien | **BARU** | Grafik tren vital & hasil lab interaktif dengan rentang normal, jadwal minum obat harian, kalender kontrol dokter, serta ekspor PDF ringkas. |
 
-### C. Halaman 3: Design System High-End, Komponen & Prototype Mode
-- Palet warna *Fons Vitae Clinical Heritage* (putih bersih `#FFFFFF`, latar hangat `#FAF8F8`, garis hairline `#E7E0E2`, aksen Burgundy `#6B0F22` hemat, tinta gelap `#181516`).
-- Tipografi terukur (*Cinzel* hanya untuk kop institusi & kuitansi/surat resmi, *EB Garamond Italic* untuk motto, *Lato* untuk antarmuka kerja + angka tabular).
-- Komponen khusus RS modern: **Kartu Odontogram**, **Lencana Zona Triase IGD**, **Denah Kamar Bed Board**, **Stiker E-Etiket**, **Kertas Kuitansi**, serta **Empty State, Error State, dan Confirmation Dialog**.
-- Sambungan klik **Prototype Mode** lintas layar agar dapat didemonstrasikan secara interaktif.
+### C. Halaman 1: Design System V03, Komponen & Prototype Mode
+- **35 Variabel Token Lokal** (`Fons Vitae Tokens`, mode `Clinical Light`): 24 token warna *Warm Alabaster `#F5F2F1`*, `#FFFFFF`, garis hairline `#E7E0E2`, aksen Burgundy `#6B0F22`, Champagne Gold `#D4A553`, serta 11 token spacing & radius ber-`codeSyntax WEB`.
+- **10 Text Styles** (*Cinzel*, *EB Garamond Italic*, *Plus Jakarta Sans*, *JetBrains Mono*) dan **3 Effect Styles** (`Elevation/Soft Bento`, `Elevation/Glass`, `Elevation/FocusRing`).
+- **18 Komponen Ikon Vektor (`Icon/*`)** dan **9 Komponen/Variant Sets Asli**: `Button` (4 varian), `StatusBadge` (5 tone), `Chrome/iPhoneStatusBar`, `Chrome/iPhoneHomeIndicator`, `Pattern/Workflow5Stage`, `Artifact/E-Etiket RS`, `Artifact/Kuitansi Resmi RS`, `Artifact/InpatientBed`, dan `Artifact/OdontogramRow`.
+- **25 Alur Interaksi Prototype Mode** (`11` alur Mobile + `14` alur Web) lengkap dengan *starting point* di `M1` dan `W1`.
 
 ---
 
@@ -209,4 +214,4 @@ Agar tidak berhenti di gambar saja dan benar-benar **terealisasi penuh di sistem
 3. **Tahap 3 · Redesign Total Figma Page 2 (22 Layar Web `W1–W22`) + Prototype Mode:**
    - Bangun ulang seluruh layar Web dengan komposisi unik per departemen (termasuk IGD, Bed Board Rawat Inap, Kamar Operasi, Lab/Radiologi, Odontogram Spesialis, Jadwal Dokter 12 Poli, Layar TV), lalu sambungkan interaksi klik Prototype Mode dan verifikasi visual lewat screenshot.
 4. **Tahap 4 · Sinkronisasi Dokumen Akhir ADPL:**
-   - Perbarui SRS, Dokumen Arsitektur, Panduan Figma, dan Paper IEEE agar seluruh 8 pilar layanan RS *high-end* dan 43 layar Figma tercatat konsisten.
+   - Perbarui SRS, Dokumen Arsitektur, Panduan Figma, dan Paper IEEE agar seluruh 8 pilar layanan RS *high-end* dan 48 layar UI Figma (`21 Mobile + 26 Desktop Web + 1 Tablet 820px`) tercatat konsisten.

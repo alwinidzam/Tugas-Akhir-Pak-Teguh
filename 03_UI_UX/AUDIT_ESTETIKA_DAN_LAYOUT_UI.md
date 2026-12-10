@@ -8,7 +8,7 @@
 
 Audit menyeluruh ini dilakukan pada **dua permukaan UI utama** proyek kita:
 1. **Surface A (Live Web Portal)**: [`03_UI_UX/web_demo/`](web_demo/index.html) -> **Sudah diaudit, didesain ulang total ke estetika Pinterest Luxury Bento, dilengkapi fitur Riwayat Medis Pasien & 12 Poliklinik Live, dan diverifikasi visual di Desktop (1440px), Tablet (820px), serta Mobile (390px).**
-2. **Surface B (Figma 45-Screen Suite · LIVE & TERVERIFIKASI)**: `fileKey: 7GIwcDh7zBJHCS7UEJWD77` (hasil tangkapan layar terbaru di [`03_UI_UX/screenshots/v3_figma_final/`](screenshots/v3_figma_final/)) -> **Seluruh upgrade Pinterest Luxury Bento, Inset Pavilion Login (`W1`), Mobile Login 184px (`M1`), Apple Health Medical History (`M9` & `W24`), Portal Web Pasien (`W23`), Warm Alabaster `#F5F2F1` Design System, dan perbaikan audit sudah direalisasikan langsung di Figma dan diverifikasi visual (`0` overflow).**
+2. **Surface B (Figma 48-Screen UI Suite + Design System V03 · LIVE & TERVERIFIKASI)**: `fileKey: BNoBUkchM5PPx2Num1Hj2G` (hasil tangkapan layar terbaru di [`03_UI_UX/screenshots/v3_figma_final/`](screenshots/v3_figma_final/)) -> **Seluruh upgrade Pinterest Luxury Bento, Inset Pavilion Login (`W1`), Mobile Login 184px (`M1`), Apple Health Medical History (`M9` & `W24`), Portal Web Pasien (`W23`), strip alur 5 tahap, PIN Apoteker 6-digit (`W3`), modal Keamanan Akun & JWT revocation (`M14` & `W26`), CDSS `422` + `ACTIVE_THERAPY` DDI + `+ Order Penunjang` (`M8`, `W15`, `W22`), High-Contrast Donut `W9`, Warm Alabaster `#F5F2F1` Design System V03, dan layar Tablet `T1` (`820px`) sudah dibangun ulang dan diverifikasi visual (`0` overflow).**
 
 | Dimensi Evaluasi | Kondisi Sebelum Audit (Web Portal) | Kondisi Sesudah Upgrade (Terverifikasi) | Status |
 | :--- | :--- | :--- | :--- |
@@ -61,23 +61,25 @@ Seluruh 10 tangkapan layar berada di [`03_UI_UX/screenshots/web_audit/`](screens
 
 ---
 
-## 4. Surface B: Realisasi Lengkap di Figma (45 Layar Live · Terverifikasi)
+## 4. Surface B: Realisasi Lengkap di Figma (48 Layar UI + Design System V03 Live · Terverifikasi)
 
-Seluruh temuan audit dan desain terbaru sudah **langsung direalisasikan ke file Figma** (`https://www.figma.com/design/7GIwcDh7zBJHCS7UEJWD77`) dengan verifikasi visual tanpa overflow (`0` error) dan tersimpan di [`03_UI_UX/screenshots/v3_figma_final/`](screenshots/v3_figma_final/):
+Seluruh temuan audit, rekonstruksi v3, dan desain terbaru sudah **dibangun ulang bersih di file Figma baru** (`https://www.figma.com/design/BNoBUkchM5PPx2Num1Hj2G`) dengan verifikasi visual tanpa overflow (`0` error) dan tersimpan di [`03_UI_UX/screenshots/v3_figma_final/`](screenshots/v3_figma_final/):
 
-- **Page 3 Design System (`26:1325`)**: Token `neutral/ivory` diperbarui ke **Warm Alabaster `#F5F2F1`**, `neutral/subtle` ke `#FAF8F8`, dan ditambahkan effect style baru **`Elevation/Soft Bento`** (`S:aa3ab38e7ca4dbea92b05f01aa81bf86ac4521c9,`).
-- **Page 1 Mobile (`0:1`, 21 Layar)**:
-  - **`M1 (58:3)`**: Direkonstruksi ke gaya Apple HIG bersih dengan **logo primer 184px standalone tanpa kotak**, 0 akun uji coba, 0 pill status server ([M1_login_mobile_figma.png](screenshots/v3_figma_final/M1_login_mobile_figma.png)).
-  - **`M9 (60:139)`**: Direkonstruksi total ke **Ringkasan Kesehatan & Riwayat Medis (Apple Health)** lengkap dengan grafik tren SVG + pita `Rentang Normal`, kartu `Obat Hari Ini` berikon pil 2-warna, Apple Calendar Date Tile `DES 07`, dan glass bottom tab bar ([M9_apple_health_mobile_figma.png](screenshots/v3_figma_final/M9_apple_health_mobile_figma.png)).
-  - **`M18 (59:145)`, `M3 (59:228)`, `M19 (60:3)`**: Ruang kosong bagian bawah sudah diisi kartu pendukung fungsional (*Jadwal 7 Hari & Lokasi Ruang*, *Ringkasan Biaya & Kebijakan Batal*, *Pertolongan Pertama IGD*) ([M18_poli_gigi_fixed_figma.png](screenshots/v3_figma_final/M18_poli_gigi_fixed_figma.png)).
+- **Page 1 Design System V03 (`0:1`, Board `4:73`)**: `35` Token Variabel lokal (`Fons Vitae Tokens`, **Warm Alabaster `#F5F2F1`** + 24 Color tokens + 11 Spacing/Radius), `10` Text Styles, `3` Effect Styles termasuk **`Elevation/Soft Bento`**, `18` komponen ikon vektor SVG (`Icon/*`), dan `9` Komponen/Variant Sets asli RS ([DS_design_system.png](screenshots/DS_design_system.png)).
+- **Page 2 Mobile (`2:2`, 21 Layar · `11` Alur Prototype)**:
+  - **`M1 (6:79)`**: Gaya Apple HIG bersih dengan **logo primer 184px standalone tanpa kotak**, `0` akun uji coba, `0` pill status server ([M1_login_mobile_figma.png](screenshots/v3_figma_final/M1_login_mobile_figma.png)).
+  - **`M9 (9:308)`**: **Ringkasan Kesehatan & Riwayat Medis (Apple Health)** lengkap dengan grafik tren SVG + pita `Rentang Normal`, kartu `Obat Hari Ini` berikon pil 2-warna, Apple Calendar Date Tile `DES 07`, dan tombol `Jadwalkan` ([M9_apple_health_mobile_figma.png](screenshots/v3_figma_final/M9_apple_health_mobile_figma.png)).
+  - **`M18 (7:223)`, `M3 (7:289)`, `M19 (9:214)`**: Ruang bawah terisi kartu pendukung fungsional (*Jadwal 7 Hari & Lokasi Ruang*, *Ringkasan Biaya & Kebijakan Batal*, *Pertolongan Pertama IGD*) ([M18_poli_gigi_fixed_figma.png](screenshots/v3_figma_final/M18_poli_gigi_fixed_figma.png)).
+  - **`M14 (6:310)` & `M8 (10:412)`**: Dilengkapi panel **`Keamanan Akun`** (ubah sandi/PIN & cabut sesi JWT) serta blok **CDSS `422` + Override + `+ Order Penunjang` + PIN 6 digit TTE**.
   - Seluruh kanvas layar kerja mobile diselaraskan ke **Warm Alabaster `#F5F2F1`**.
-- **Page 2 Web (`3:2`, kini 24 Layar · Total Suite 45 Layar)**:
-  - **`W1 (64:3)`**: Direkonstruksi ke **Luxury Inset Architectural Pavilion Login** (kanvas putih kiri lapang + logo standalone `146px` + foto arsitektur paviliun travertine-zaitun asli `imageHash: 04882c14c30b97f7bc6b3dedb61040eeef169772` di kanan dengan *frosted glass pill* & *velvet burgundy lockup*) ([W1_login_pavilion_figma.png](screenshots/v3_figma_final/W1_login_pavilion_figma.png)).
-  - **Section Baru 6 (`83:207`) · Portal Web Pasien & Riwayat Medis Apple Health**:
-    - **`W23 (83:208)`**: *Portal Web Pasien (Beranda, Kartu QR, Pelacak 5-Tahap & Layanan Tersemat)* ([W23_portal_web_pasien_figma.png](screenshots/v3_figma_final/W23_portal_web_pasien_figma.png)).
-    - **`W24 (83:370)`**: *Riwayat Medis Pasien Web (Apple Health)* ([W24_apple_health_web_figma.png](screenshots/v3_figma_final/W24_apple_health_web_figma.png)).
+- **Page 3 Web (`2:3`, 26 Layar Desktop `1440x900` + 1 Tablet `820x1024` · `14` Alur Prototype)**:
+  - **`W1 (11:79)`**: **Luxury Inset Architectural Pavilion Login** (kanvas putih kiri lapang + logo standalone `146px` + foto arsitektur paviliun travertine-zaitun asli `imageHash: 04882c14c30b97f7bc6b3dedb61040eeef169772` di kanan dengan *frosted glass pill* & *velvet burgundy lockup*) ([W1_login_pavilion_figma.png](screenshots/v3_figma_final/W1_login_pavilion_figma.png)).
+  - **Sinkronisasi Fitur v3 Penuh**: Strip alur 5-tahap di loket/klinis (`W2`, `W10`, `W11`), Katalog *Guest-First* 12 Poli (`W25`), layar adaptif Tablet `T1 (11:557)`, CDSS `422` + `ACTIVE_THERAPY` DDI + Override (`W15`), `+ Order Penunjang` (`W22`), PIN Apoteker 6-digit (`W3`), modal **`Keamanan Akun`** + JWT revocation (`W26`), JMeter `865,19 RPS` (`W7`), dan Donut 3-luminansi kontras tinggi + `Kurva Ilustrasi · Batang Live` (`W9`) ([W9_direktur_luminous_donut.png](screenshots/v3_figma_final/W9_direktur_luminous_donut.png), [W15_cdss_override_figma.png](screenshots/v3_figma_final/W15_cdss_override_figma.png), [W26_keamanan_akun_modal_figma.png](screenshots/v3_figma_final/W26_keamanan_akun_modal_figma.png)).
+  - **Section 6 (`16:630`) · Portal Web Pasien & Riwayat Medis Apple Health**:
+    - **`W23 (16:633)`**: *Portal Web Pasien (Beranda, Kartu QR, Pelacak 5-Tahap & Layanan Tersemat)* ([W23_portal_web_pasien_figma.png](screenshots/v3_figma_final/W23_portal_web_pasien_figma.png)).
+    - **`W24 (16:837)`**: *Riwayat Medis Pasien Web (Apple Health)* ([W24_apple_health_web_figma.png](screenshots/v3_figma_final/W24_apple_health_web_figma.png)).
     - Terhubung interaksi Prototype langsung (`W1 -> W23 <-> W24`).
-  - **Perbaikan Audit Lintas Layar Web**: Kanvas kerja Warm Alabaster `#F5F2F1`, logo sidebar diperbesar ke `58px`, pembatasan warna pada `W13` TV Publik & `W7` Admin IT.
+  - **Perbaikan Audit Lintas Layar Web**: Kanvas kerja Warm Alabaster `#F5F2F1`, logo sidebar `58px`, pembatasan warna pada `W13` TV Publik & `W7` Admin IT.
 
 ---
 

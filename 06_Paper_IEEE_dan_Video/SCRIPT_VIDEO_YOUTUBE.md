@@ -38,7 +38,7 @@
 | :--- | :---: | :--- |
 | **Thalia Alfi Wahab** *(Narator VO)* | `251240001658` | Analisis Kebutuhan (`SRS IEEE 29148 v1.1`), Use Case, RTM, Paper IEEE & Pengisi Suara |
 | **Muhammad Alwi Nidzam** | `251240001589` | Arsitektur `ISO/IEC/IEEE 42010`, 3 Pilar David Parnas & Topologi `5.000 Users` |
-| **Muhammad Azidun Naim** | `251240001639` | Prototipe 45 Layar Figma, Design System & Pengujian UI Web App 7 Peran |
+| **Muhammad Azidun Naim** | `251240001639` | Prototipe 48 Layar Figma, Design System V03 & Pengujian UI Web App 7 Peran |
 | **Ahmad Alina Jagad** | `251240001610` | Backend PoC Node.js Stdlib, Uji Integrasi (`7/7 PASS`) & Stress Test JMeter `5.6.3` |
 
 ---
@@ -59,7 +59,7 @@ Siapkan tepat **4 kelompok jendela** ini sebelum menekan *Start Recording*:
 
 1. **Browser Chrome (Zoom `100%`, 6 Tab Berurutan):**
    - Tab 1 (Paper IEEE PDF, zoom `115%`): [Paper_IEEE_Fons_Vitae_Foundation.pdf](Paper_IEEE_Fons_Vitae_Foundation.pdf)
-   - Tab 2 (Figma 45 Layar): https://www.figma.com/design/7GIwcDh7zBJHCS7UEJWD77
+   - Tab 2 (Figma 48 Layar UI + DS V03): https://www.figma.com/design/BNoBUkchM5PPx2Num1Hj2G
    - Tab 3 (Web App Live Lokal): http://127.0.0.1:3000 *(jalankan `npm run dev` dulu, lihat Bagian 6.1)*
    - Tab 4 (JMeter Smoke Report, opsional): [results_smoke/report/index.html](../05_Stress_Test/results_smoke/report/index.html)
    - Tab 5 (JMeter Stress Report): [results_stress/report/index.html](../05_Stress_Test/results_stress/report/index.html)
@@ -119,7 +119,7 @@ Siapkan tepat **4 kelompok jendela** ini sebelum menekan *Start Recording*:
 | **03** | 1 · Pembuka & SRS | `01:40 - 03:30` | `01:50` | [scene_03_srs_usecase_rtm_01m50s.webm](video_footage_single_vo/scene_03_srs_usecase_rtm_01m50s.webm) | `SRS v1.1`, 7 peran RBAC+ABAC, Use Case, `UC-04`, NFR, RTM | **SRS 20%** |
 | **04** | 2 · Arsitektur | `03:30 - 04:55` | `01:25` | [scene_04_arsitektur_parnas_01m25s.webm](video_footage_single_vo/scene_04_arsitektur_parnas_01m25s.webm) | Stakeholders IEEE 42010 & Component Diagram 3 Pilar Parnas | **Ars 25%** |
 | **05** | 2 · Arsitektur | `04:55 - 06:05` | `01:10` | [scene_05_interfaces_deployment_01m10s.webm](video_footage_single_vo/scene_05_interfaces_deployment_01m10s.webm) | Tabel Lollipop/Socket & Deployment View `5.000 Users` | **Ars 25%** |
-| **06** | 3 · Figma & Demo | `06:05 - 06:55` | `00:50` | [scene_06_figma_baseline_00m50s.webm](video_footage_single_vo/scene_06_figma_baseline_00m50s.webm) | Figma baseline 45 layar: Page 3 DS, Page 1 Mobile, Page 2 Web | **UI 20%** |
+| **06** | 3 · Figma & Demo | `06:05 - 06:55` | `00:50` | [scene_06_figma_baseline_00m50s.webm](video_footage_single_vo/scene_06_figma_baseline_00m50s.webm) | Figma 48 layar UI: Page 1 DS V03, Page 2 Mobile (21), Page 3 Web (26 + Tablet) | **UI 20%** |
 | **07** | 3 · Figma & Demo | `06:55 - 08:15` | `01:20` | [scene_07_live_demo_part1_01m20s.webm](video_footage_single_vo/scene_07_live_demo_part1_01m20s.webm) | **Live Web App (1):** Login, TV, 12 Poli, Pasien, Resepsionis, Perawat | **UI 20%** |
 | **08** | 3 · Figma & Demo | `08:15 - 09:30` | `01:15` | [scene_08_live_demo_part2_01m15s.webm](video_footage_single_vo/scene_08_live_demo_part2_01m15s.webm) | **Live Web App (2):** Dokter, Apoteker, Kasir, Direktur, Admin | **UI 20%** |
 | **09** | 4 · Kode & JMeter | `09:30 - 11:05` | `01:35` | [scene_09_kode_backend_npm_test_01m35s.webm](video_footage_single_vo/scene_09_kode_backend_npm_test_01m35s.webm) | 3 file inti backend Node.js stdlib + output `npm test` `7/7 PASS` | **PoC 20%** |
@@ -294,31 +294,31 @@ Siapkan tepat **4 kelompok jendela** ini sebelum menekan *Start Recording*:
 
 ---
 
-### Scene 06 · Baseline UI/UX Figma 45 Layar & Design System
+### Scene 06 · Cetak Biru UI/UX Figma 48 Layar UI & Design System V03
 - **Babak:** 3 · Figma & Live Demo (**Bobot UI/UX & PoC 20%**)
 - **Timestamp / Durasi:** `06:05 - 06:55` (`50 detik`)
 - **Video Bisu Siap Dubbing:** [scene_06_figma_baseline_00m50s.webm](video_footage_single_vo/scene_06_figma_baseline_00m50s.webm)
 - **File / Tautan yang Dibuka (jika rekam manual):**
-  - Kanvas Figma live: https://www.figma.com/design/7GIwcDh7zBJHCS7UEJWD77
-  - Panduan daftar 45 layar: [PANDUAN_FIGMA_MULTIPLATFORM.md](../03_UI_UX/PANDUAN_FIGMA_MULTIPLATFORM.md)
+  - Kanvas Figma live: https://www.figma.com/design/BNoBUkchM5PPx2Num1Hj2G
+  - Panduan daftar 48 layar UI: [PANDUAN_FIGMA_MULTIPLATFORM.md](../03_UI_UX/PANDUAN_FIGMA_MULTIPLATFORM.md)
   - Tangkapan layar HD lokal: [DS_design_system.png](../03_UI_UX/screenshots/DS_design_system.png) & folder `03_UI_UX/screenshots/v3_figma_final/`
 
 #### Storyboard Shot-by-Shot
 | Shot | Timestamp | Durasi | Visual di Layar | Aksi Layar / Kursor | Overlay / Audio Cue |
 | :---: | :---: | :---: | :--- | :--- | :--- |
-| `6A` | `06:05 - 06:20` | `15 dtk` | **Page 3 · Design System** ([DS_design_system.png](../03_UI_UX/screenshots/DS_design_system.png)) + 5 sampel warna (`#F5F2F1`, `#FFFFFF`, `#6B0F22`, `#D4A553`, `#6B9B94`). | Sorot kartu palet warna dan contoh tipografi. | Sebutkan gaya visual *Calm Luxury Clinical Editorial*. |
-| `6B` | `06:20 - 06:37` | `17 dtk` | **Page 1 · Mobile Baseline (`390x844`, 21 Layar):** 4 bingkai ponsel berdampingan (`M1` Login, `M2` Beranda Pasien, `M17-M18` 12 Poliklinik, `M9` Riwayat Medis & Lab). | Sapu pandangan dari kiri (`M1`) ke kanan (`M9`). | Sorot konsistensi tampilan bersih tanpa pilih peran. |
-| `6C` | `06:37 - 06:55` | `18 dtk` | **Page 2 · Web Baseline (`1440x900`, 24 Layar):** grid 2x2 (`W1` Login Desktop, `W9` Direktur Donut 3-Luminansi, `W23` Portal Web Pasien, `W24` Riwayat Medis Web) + banner catatan jujur di bawah. | Tunjukkan 4 layar, lalu sampaikan kalimat transisi ke Web App live. | **Penting:** sampaikan jujur bahwa Figma adalah baseline desain 45 layar. |
+| `6A` | `06:05 - 06:20` | `15 dtk` | **Page 1 · Design System V03** ([DS_design_system.png](../03_UI_UX/screenshots/DS_design_system.png)) + 35 variabel (`Fons Vitae Tokens`), 18 ikon SVG, Variant Set `Button` & `StatusBadge`. | Sorot kartu palet warna dan komponen RS. | Sebutkan gaya visual *Calm Luxury Clinical Editorial*. |
+| `6B` | `06:20 - 06:37` | `17 dtk` | **Page 2 · Mobile High-End (`390x844`, 21 Layar):** 4 bingkai ponsel (`M1` Login, `M9` Apple Health, `M18` 12 Poliklinik, `M8` CDSS + TTE PIN). | Sapu pandangan dari kiri (`M1`) ke kanan (`M8`). | Sorot tampilan bersih tanpa pilih peran & alur klinis Mobile. |
+| `6C` | `06:37 - 06:55` | `18 dtk` | **Page 3 · Web Portal (`1440x900`, 26 Web + 1 Tablet `820px`):** grid (`W1` Inset Pavilion, `W9` Donut 3-Luminansi, `W15` CDSS 422 Override, `W23` Portal Pasien, `W26` Keamanan Akun). | Tunjukkan sinkronisasi fitur v3, lalu transisi ke Web App live. | Jelaskan Figma 48 layar UI & Design System V03 sudah sinkron 100% dengan Web App live. |
 
-#### Naskah VO Siap Baca (Thalia · 142 kata · ~170 wpm)
-> `[06:05]` Masuk ke tahap ketiga, kami menyusun cetak biru UI/UX multi-platform di **Figma** sebanyak **45 layar baseline operasional** ditambah satu papan **Design System** di Page 3. Gaya visualnya mengusung palet **Warm Alabaster**, putih bersih, aksen **Burgundy**, **Champagne Gold**, dan **Mineral Sage**, agar tampilan rumah sakit terasa tenang, kontras, dan mudah dibaca. `[jeda 0,5 dtk]`
+#### Naskah VO Siap Baca (Thalia · 141 kata · ~169 wpm)
+> `[06:05]` Masuk ke tahap ketiga, kami menyusun cetak biru UI/UX multi-platform di **Figma** sebanyak **48 layar antarmuka** beserta satu papan **Design System V03** di Page 1 yang memuat 35 token variabel, 18 ikon vektor, dan komponen RS asli. Gaya visualnya mengusung palet **Warm Alabaster**, putih bersih, aksen **Burgundy**, **Champagne Gold**, dan **Mineral Sage**. `[jeda 0,5 dtk]`
 >
-> `[06:20]` Di **Page 1 Mobile** berukuran `390 x 844`, terdapat **21 layar**, termasuk layar `M1` *Unified Single Login* tanpa pemilih peran, `M2` beranda antrean pasien, direktori **12 poliklinik**, hingga `M9` riwayat medis dan grafik laboratorium bergaya *Apple Health*. `[jeda 0,5 dtk]`
+> `[06:20]` Di **Page 2 Mobile** berukuran `390 x 844`, terdapat **21 layar**, mulai dari `M1` *Unified Single Login* tanpa pemilih peran, direktori **12 poliklinik**, `M9` riwayat medis bergaya *Apple Health*, hingga panel keamanan akun dan resep dokter. `[jeda 0,5 dtk]`
 >
-> `[06:37]` Di **Page 2 Web** berukuran `1440 x 900`, terdapat **24 layar** yang mencakup seluruh unit rumah sakit, mulai dari login desktop, *dashboard* **Direktur** dengan donut tiga luminansi, hingga portal web pasien. Figma ini merupakan **baseline desain 45 layar** kami; penyempurnaan alur UX terbaru langsung diterapkan dan akan kita lihat secara **live** pada Web App berikutnya.
+> `[06:37]` Di **Page 3 Web**, terdapat **26 layar desktop** `1440 x 900` plus **1 layar adaptif Tablet `820 px`**, mencakup `W1` *Inset Pavilion Login*, *dashboard* **Direktur** dengan donut tiga luminansi kontras tinggi, `W15` blokir CDSS 422, PIN Apoteker 6 digit, hingga portal pasien. Seluruh 48 layar Figma ini sudah sinkron penuh dengan Web App yang kita uji langsung sekarang.
 
 #### Bekal Pemahaman Thalia
-- **Kenapa pakai kalimat "baseline desain 45 layar"?** Karena setelah desain Figma selesai, kelompok kita melakukan audit UX dan menambahkan fitur baru langsung di Web App (seperti strip alur 5 tahap di atas halaman dan perbaikan alur PIN Apoteker). Dengan menyebut jujur bahwa Figma adalah *baseline* desain dan pembaruan terbaru ada di Web App, presentasi jadi akurat dan aman jika dosen membandingkan keduanya.
+- **Apa keunggulan Figma versi terbaru ini?** Seluruh temuan audit Web App v3 (strip alur 5 tahap, PIN Apoteker 6 digit, modal Keamanan Akun & cabut sesi JWT, peringatan CDSS 422 + alasan *override*, order Lab/Radiologi `+ Order Penunjang`, layar Tablet 820px, dan donut 3-luminansi kontras tinggi `W9`) sudah dibangun langsung ke dalam **48 layar UI Figma** + **Design System V03** beserta **25 alur prototype**. Jadi saat dosen membandingkan Figma dan Web App live, keduanya 100% konsisten.
 
 ---
 
@@ -498,12 +498,12 @@ Siapkan tepat **4 kelompok jendela** ini sebelum menekan *Start Recording*:
 | Shot | Timestamp | Durasi | Visual di Layar | Aksi Layar / Kursor | Overlay / Audio Cue |
 | :---: | :---: | :---: | :--- | :--- | :--- |
 | `12A` | `12:30 - 12:41` | `11 dtk` | Spread **Paper IEEE Halaman 1 & 2** (Abstrak, Pendahuluan, SRS `v1.1`, 7 peran RBAC+ABAC). | Jika manual, gulir halus halaman 1 ke 2. | Mulai merangkum seluruh perjalanan proyek. |
-| `12B` | `12:41 - 12:52` | `11 dtk` | Spread **Paper IEEE Halaman 3 & 4** (IEEE 42010, 3 Pilar Parnas, Gambar 1-4, Figma 45 layar & Web Portal). | Gulir halus halaman 3 ke 4. | Tempo tenang, tidak buru-buru. |
+| `12B` | `12:41 - 12:52` | `11 dtk` | Spread **Paper IEEE Halaman 3 & 4** (IEEE 42010, 3 Pilar Parnas, Gambar 1-4, Figma 48 layar & Web Portal). | Gulir halus halaman 3 ke 4. | Tempo tenang, tidak buru-buru. |
 | `12C` | `12:52 - 13:05` | `13 dtk` | Spread **Paper IEEE Halaman 5 & 6** (tersorot: kode `#usableQty`, `7/7 pass`, **Tabel VI-VIII** termasuk **Tabel VII JMeter `865,19 RPS`**, Kesimpulan & Daftar Pustaka). | Berhenti sejenak pada **Tabel VII** dan **Daftar Pustaka**. | Sampaikan **catatan transparansi PoC**. |
 | `12D` | `13:05 - 13:30` | `25 dtk` | **End Card** layar penuh berlatar paviliun Fons Vitae: 3 kotak capaian (`865,19 RPS`, `0% Over-Dispensing`, `Isolasi Penuh`), salam penutup, dan 4 kartu anggota Kelompok 4 beserta NIM. | Diam tenang hingga video berakhir di `13:30`. | BGM piano pelan *fade in* (`-28 dB`) mulai `13:05`, tahan 2-3 detik setelah salam selesai. |
 
 #### Naskah VO Siap Baca (Thalia · 132 kata · ~132 wpm)
-> `[12:30]` Seluruh tahapan penelitian mulai dari analisis **SRS versi 1.1**, pemisahan tujuh peran, `[12:41]` arsitektur **ISO/IEC/IEEE 42010**, tiga pilar **David Parnas**, prototipe **45 layar Figma**, hingga demo Web Portal `[12:52]` kami dokumentasikan dalam **Paper IEEE dua kolom sepanjang 6 halaman** ini, lengkap dengan **delapan tabel bernomor urut** termasuk **Tabel VII** hasil uji beban JMeter. Sebagai catatan transparan, angka `865,19 RPS` berasal dari PoC satu *node* dengan penyimpanan *in-memory*, sedangkan skala produksi `5.000 pengguna` dijawab oleh topologi klaster dan **Redis** pada *Deployment View*. `[jeda 1 dtk]`
+> `[12:30]` Seluruh tahapan penelitian mulai dari analisis **SRS versi 1.1**, pemisahan tujuh peran, `[12:41]` arsitektur **ISO/IEC/IEEE 42010**, tiga pilar **David Parnas**, prototipe **48 layar Figma**, hingga demo Web Portal `[12:52]` kami dokumentasikan dalam **Paper IEEE dua kolom sepanjang 6 halaman** ini, lengkap dengan **delapan tabel bernomor urut** termasuk **Tabel VII** hasil uji beban JMeter. Sebagai catatan transparan, angka `865,19 RPS` berasal dari PoC satu *node* dengan penyimpanan *in-memory*, sedangkan skala produksi `5.000 pengguna` dijawab oleh topologi klaster dan **Redis** pada *Deployment View*. `[jeda 1 dtk]`
 >
 > `[13:05]` Singkatnya, tiga masalah utama Opsi B telah terjawab: performa **865,19 RPS** dengan `p95` `83 milidetik`, **nol persen over-dispensing** pada uji 50 *thread*, dan **isolasi penuh** antara stok obat serta *billing*. Mewakili seluruh anggota **Kelompok 4**, saya **Thalia Alfi Wahab** mengucapkan terima kasih atas perhatian Bapak. Mohon maaf bila ada kekurangan. Wassalamualaikum warahmatullahi wabarakatuh.
 
@@ -584,12 +584,12 @@ Video presentasi dan walkthrough proyek akhir mata kuliah Analisis dan Desain Pe
 Dosen Pengampu: Bapak Teguh Tamrin, S.Kom., M.Kom.
 Studi Kasus: Opsi B, Skema 2 - Redesain Arsitektur SIMRS Multi-Platform & Modul E-Prescription Obat (Fons Vitae Foundation - In Vita, Spes.)
 Repositori GitHub: https://github.com/alwinidzam/Tugas-Akhir-Pak-Teguh
-Prototipe Baseline Figma (45 Layar): https://www.figma.com/design/7GIwcDh7zBJHCS7UEJWD77
+Prototipe Figma (48 Layar UI + DS V03): https://www.figma.com/design/BNoBUkchM5PPx2Num1Hj2G
 
 Anggota Kelompok 4:
 1. Thalia Alfi Wahab (251240001658) - SRS IEEE 29148 v1.1, Use Case, RTM, Paper IEEE & Voice-Over
 2. Muhammad Alwi Nidzam (251240001589) - Arsitektur ISO/IEC/IEEE 42010, 3 Pilar David Parnas & Deployment 5.000 Users
-3. Muhammad Azidun Naim (251240001639) - Prototipe 45 Layar Figma, Design System & QA UI 7 Peran
+3. Muhammad Azidun Naim (251240001639) - Prototipe 48 Layar Figma, Design System V03 & QA UI 7 Peran
 4. Ahmad Alina Jagad (251240001610) - Backend PoC Node.js Stdlib (7/7 PASS) & Stress Test Apache JMeter 5.6.3
 
 Daftar Chapter:
@@ -598,7 +598,7 @@ Daftar Chapter:
 01:40 SRS IEEE 29148 v1.1, 7 Peran RBAC+ABAC, Use Case & RTM
 03:30 Arsitektur ISO/IEC/IEEE 42010 & 3 Pilar David Parnas
 04:55 Kontrak Interfaces (Lollipop/Socket) & Deployment 5.000 Users
-06:05 Baseline UI/UX Figma 45 Layar & Design System
+06:05 Cetak Biru UI/UX Figma 48 Layar & Design System V03
 06:55 Live Demo Web App (1): Publik, Pasien, Resepsionis & Perawat
 08:15 Live Demo Web App (2): Dokter, Apoteker, Kasir, Direktur & Admin
 09:30 Bedah Kode PoC Backend Node.js Stdlib & Uji Integrasi (7/7 PASS)
