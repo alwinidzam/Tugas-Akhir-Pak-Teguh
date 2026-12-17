@@ -103,15 +103,22 @@ export class EPrescriptionFacade {
 
     const normalizedItems = this.#normalizeItems({ items, drugCode, qty, dosage });
 
-    // Gather patient allergies from Master Patient Index & active Encounter Nurse Triage.
+    // Gather patient allergies & demographics (age/weight for paediatric CDSS) from MPI & active Triage.
     let patientAllergies = [];
+    let patientProfile = null;
     if (this.encounterRepo) {
       const pat = this.encounterRepo.findPatient(patientId);
-      if (pat) patientAllergies = [...pat.allergies];
+      if (pat) {
+        patientAllergies = [...pat.allergies];
+        patientProfile = { birthDate: pat.birthDate || null, weightKg: pat.weightKg || null };
+      }
       if (encounterId) {
         const enc = this.encounterRepo.findById(encounterId);
         if (enc?.triage?.allergies) {
           patientAllergies = Array.from(new Set([...patientAllergies, ...enc.triage.allergies]));
+        }
+        if (enc?.triage?.weightKg) {
+          patientProfile = { ...(patientProfile || {}), weightKg: enc.triage.weightKg };
         }
       }
     }
@@ -124,6 +131,7 @@ export class EPrescriptionFacade {
       items: normalizedItems,
       patientAllergies,
       existingActiveDrugCodes,
+      patientProfile,
       overrideAllergy,
       overrideReason,
     });
@@ -131,11 +139,17 @@ export class EPrescriptionFacade {
     if (safetyReport.blocked) {
       const err = new Error(
         safetyReport.allergyConflicts[0]?.message ||
+          safetyReport.paediatricAlerts[0]?.message ||
           safetyReport.doseWarnings[0]?.message ||
           "Resep diblokir oleh Clinical Decision Support System (CDSS)",
       );
       err.statusCode = 422;
-      err.code = safetyReport.allergyConflicts.length > 0 ? "ALLERGY_CONTRAINDICATION" : "DOSE_LIMIT_EXCEEDED";
+      err.code =
+        safetyReport.allergyConflicts.length > 0
+          ? "ALLERGY_CONTRAINDICATION"
+          : safetyReport.paediatricAlerts.length > 0
+            ? "PAEDIATRIC_DOSE_WARNING"
+            : "DOSE_LIMIT_EXCEEDED";
       err.details = safetyReport;
       throw err;
     }

@@ -162,14 +162,31 @@ export function evaluateTriageVitals({
   };
 }
 
+const ADULT_ONLY_DRUG_RULES = Object.freeze({
+  "DRUG-AMOX-500": "Amoxicillin 500mg kapsul dewasa; gunakan suspensi pediatrik berdasarkan mg/kgBB.",
+  "DRUG-IBU-400": "Ibuprofen 400mg dosis dewasa; gunakan dosis anak 5-10 mg/kgBB.",
+  "DRUG-ATOR-20": "Atorvastatin 20mg tidak direkomendasikan rutin untuk pasien pediatrik tanpa indikasi lipid khusus.",
+  "DRUG-CLOP-75": "Clopidogrel 75mg antiplatelet dewasa memerlukan penyesuaian dokter spesialis anak.",
+  "DRUG-METF-500": "Metformin 500mg memerlukan konfirmasi indikasi endokrinologi anak.",
+});
+
+function computeAgeYears(birthDate) {
+  if (!birthDate) return null;
+  const dob = new Date(birthDate);
+  if (Number.isNaN(dob.getTime())) return null;
+  const diffMs = Date.now() - dob.getTime();
+  return Math.floor(diffMs / (365.25 * 24 * 60 * 60 * 1000));
+}
+
 /**
  * Evaluates a multi-item prescription against patient allergies, drug-drug interactions,
- * and safe dispense quantity ceilings.
+ * paediatric age/weight rules, and safe dispense quantity ceilings.
  */
 export function evaluatePrescriptionSafety({
   items,
   patientAllergies = [],
   existingActiveDrugCodes = [],
+  patientProfile = null,
   overrideAllergy = false,
   overrideReason = "",
 }) {
@@ -179,8 +196,13 @@ export function evaluatePrescriptionSafety({
 
   const allergyConflicts = [];
   const doseWarnings = [];
+  const paediatricAlerts = [];
   const totalQtyByDrug = new Map();
   const seenCountByDrug = new Map();
+
+  const ageYears = computeAgeYears(patientProfile?.birthDate);
+  const weightKg = Number(patientProfile?.weightKg || 0) || null;
+  const isPaediatric = (ageYears !== null && ageYears < 12) || (weightKg !== null && weightKg < 35);
 
   for (const item of items) {
     totalQtyByDrug.set(item.drugCode, (totalQtyByDrug.get(item.drugCode) || 0) + Number(item.qty || 0));
@@ -211,6 +233,16 @@ export function evaluatePrescriptionSafety({
       }
     }
 
+    if (isPaediatric && ADULT_ONLY_DRUG_RULES[drugCode]) {
+      paediatricAlerts.push({
+        drugCode,
+        ageYears,
+        weightKg,
+        severity: "CRITICAL",
+        message: `Peringatan dosis pediatrik (${ageYears ?? "?"} thn / ${weightKg ?? "?"} kg): ${ADULT_ONLY_DRUG_RULES[drugCode]}`,
+      });
+    }
+
     const maxQty = MAX_QTY_PER_RX[drugCode] ?? 100;
     if (combinedQty > maxQty) {
       doseWarnings.push({
@@ -236,22 +268,31 @@ export function evaluatePrescriptionSafety({
     }
   }
 
+  const hasOverride = overrideAllergy && Boolean(String(overrideReason).trim());
   const blocked =
     doseWarnings.length > 0 ||
-    (allergyConflicts.length > 0 && (!overrideAllergy || !String(overrideReason).trim()));
+    (allergyConflicts.length > 0 && !hasOverride) ||
+    (paediatricAlerts.length > 0 && !hasOverride);
+
+  const safe =
+    allergyConflicts.length === 0 &&
+    paediatricAlerts.length === 0 &&
+    interactions.length === 0 &&
+    doseWarnings.length === 0 &&
+    duplicateDrugs.length === 0;
+
+  const riskLevel = blocked ? "BLOCKED" : safe ? "SAFE" : "CAUTION";
 
   return {
-    safe:
-      allergyConflicts.length === 0 &&
-      interactions.length === 0 &&
-      doseWarnings.length === 0 &&
-      duplicateDrugs.length === 0,
+    safe,
     blocked,
+    riskLevel,
     allergyConflicts,
+    paediatricAlerts,
     interactions,
     doseWarnings,
     duplicateDrugs,
-    overrideApplied: allergyConflicts.length > 0 && overrideAllergy && Boolean(String(overrideReason).trim()),
-    overrideReason: overrideAllergy ? String(overrideReason).trim() : null,
+    overrideApplied: (allergyConflicts.length > 0 || paediatricAlerts.length > 0) && hasOverride,
+    overrideReason: hasOverride ? String(overrideReason).trim() : null,
   };
 }

@@ -1,194 +1,68 @@
 /* ==========================================================================
    FONS VITAE FOUNDATION · MULTI-PLATFORM LUXURY BENTO HOSPITAL PORTAL
-   Unified Server-Resolved Auth + Live SSE + 7 Role Workspaces + Guest 12-Poli
-   + Patient Medical Report History (MyChart / Apple Health Records Pattern)
+   Unified Server-Resolved Auth + Ephemeral SSE + 7 Role Workspaces + 12-Poli
+   + Linked Family Profiles + Dynamic QRIS + 32-Tooth Odontogram + IBS WHO
    ========================================================================== */
+import { roleLabel, tabLabel, translate } from "./modules/i18n.js";
+import {
+  brandedQrSvg as renderBrandedQrSvg,
+  downloadTicketIcs as downloadTicketIcsFile,
+  formatTicketVisitMeta as buildTicketVisitMeta,
+  guillocheOverlaySvg,
+  renderTactileTicketHtml as buildTactileTicketHtml,
+} from "./modules/qr-ticket.js";
+import { cycleToothCondition, renderOdontogramHtml } from "./modules/odontogram.js";
+import { buildAppleHealthChartSvg as buildLabTrendSvg, buildLuminousDonutSvg } from "./modules/clinical-charts.js";
 
 const API_BASE = window.location.protocol === "file:" ? "http://127.0.0.1:3000" : "";
 
-const ROLE_LABELS = {
-  direktur: "Direktur RS",
-  admin: "Admin SIMRS / IT",
-  resepsionis: "Resepsionis & Kasir",
-  perawat: "Perawat Poliklinik",
-  dokter: "Dokter Pemeriksa",
-  apoteker: "Apoteker Farmasi",
-  pasien: "Pasien Terdaftar",
-};
-
-const ROLE_LABELS_EN = {
-  direktur: "Hospital Director",
-  admin: "SIMRS / IT Admin",
-  resepsionis: "Reception & Cashier",
-  perawat: "Clinic Nurse",
-  dokter: "Attending Physician",
-  apoteker: "Clinical Pharmacist",
-  pasien: "Registered Patient",
-};
-
-const TAB_LABELS_EN = {
-  exec: ["Executive Dashboard", "Executive"],
-  ops: ["Inpatient & ER", "Inpatient"],
-  users: ["Accounts & RBAC", "Accounts"],
-  schedules: ["Clinic Schedules", "Schedules"],
-  audit: ["SHA-256 Audit Trail", "Audit"],
-  frontdesk: ["Front Desk & Queue", "Desk"],
-  cashier: ["Cashier & Billing", "Cashier"],
-  beds: ["Inpatient Bed Board", "Beds"],
-  triage: ["Nurse Triage Station", "Triage"],
-  acute: ["24/7 ER & Inpatient", "ER & Beds"],
-  consult: ["Queue & SOAP", "SOAP"],
-  erx: ["Multi-Drug E-Rx", "E-Rx"],
-  diagnostics: ["Lab & Radiology", "Lab/Rad"],
-  clarify: ["Clarification Inbox", "Clarify"],
-  rxqueue: ["Review & Dispense", "Dispense"],
-  inventory: ["Batch Inventory", "Inventory"],
-  home: ["Home", "Home"],
-  services: ["12 Live Clinics", "Clinics"],
-  history: ["Medical History", "History"],
-  booking: ["Booking & Billing", "Booking"],
-};
-
 function roleLabelFor(role) {
-  return (state.lang === "en" ? ROLE_LABELS_EN[role] : ROLE_LABELS[role]) || role;
+  return roleLabel(state.lang, role);
 }
 
 function tabLabelFor(tab, short = false) {
-  if (state.lang === "en" && TAB_LABELS_EN[tab.id]) {
-    return short ? TAB_LABELS_EN[tab.id][1] : TAB_LABELS_EN[tab.id][0];
-  }
-  return short ? tab.shortLabel || tab.label : tab.label;
+  return tabLabel(state.lang, tab, short);
 }
-
-const I18N = {
-  id: {
-    nav_clinics: "12 Poliklinik & Dokter",
-    nav_queue: "Layar Antrean",
-    nav_er: "IGD 24 Jam · 119",
-    er_short: "IGD 24 Jam · 119",
-    welcome: "Selamat Datang",
-    welcome_sub: "Masuk dengan Email Institusi, NIP Staf, atau No. Rekam Medis Anda.",
-    login_id_label: "Email / NIP / No. Rekam Medis",
-    login_pw_label: "Kata Sandi",
-    login_btn: "Masuk",
-    register_link: "Daftar Akun Pasien Baru",
-    public_services: "Layanan Publik Tanpa Login",
-    clinics_short: "12 Poliklinik",
-    er_modal_eyebrow: "Layanan Gawat Darurat 24/7",
-    er_modal_title: "IGD 24 Jam & Ambulans Fons Vitae",
-    er_hotline_label: "Panggilan Darurat & Evakuasi Medis",
-    er_call_now: "Hubungi 119",
-    er_resp: "Rerata Respon",
-    er_amb: "3 Ambulans ICU",
-    er_desk: "International Desk",
-    er_note: "Tim dokter jaga IGD, resusitasi jantung, dan penerjemah pasien internasional siaga 24 jam penuh di Sayap Timur Lantai 1.",
-    refresh: "Muat Ulang",
-    patient_sub: "Pantau jadwal dokter, profil keluarga, antrean aktif, dan riwayat kesehatan Anda di satu tempat.",
-    staff_id: "ID Staf",
-    security_btn: "Keamanan Akun",
-    queue_short: "Antrean",
-    logout_btn: "Keluar",
-    sec_eyebrow: "Perlindungan Sesi & Kredensial",
-    sec_title: "Ubah Kata Sandi & PIN",
-    sec_current_pw: "Kata Sandi Saat Ini",
-    sec_new_pw: "Kata Sandi Baru (minimal 8 karakter)",
-    sec_new_pin: "PIN Klinis 6 Digit Baru (opsional)",
-    cancel_btn: "Batal",
-    save_btn: "Simpan Perubahan",
-    wf_title: "Alur Layanan Rawat Jalan (5 Tahap)",
-    next_step: "Langkah Berikutnya",
-    synced_title: "Data Disinkronkan",
-    synced_msg: "Seluruh data layanan telah diperbarui.",
-  },
-  en: {
-    nav_clinics: "12 Specialist Clinics",
-    nav_queue: "Queue Display",
-    nav_er: "24/7 ER · 119",
-    er_short: "24/7 ER · 119",
-    welcome: "Welcome Back",
-    welcome_sub: "Sign in with your Institutional Email, Staff ID, or Medical Record Number.",
-    login_id_label: "Email / Staff ID / Medical Record No.",
-    login_pw_label: "Password",
-    login_btn: "Sign In",
-    register_link: "Register New Patient Account",
-    public_services: "Public Services Without Sign-In",
-    clinics_short: "12 Clinics",
-    er_modal_eyebrow: "24/7 Emergency & Trauma Care",
-    er_modal_title: "Fons Vitae 24-Hour ER & Ambulance",
-    er_hotline_label: "Emergency Dispatch & Medical Evacuation",
-    er_call_now: "Call 119",
-    er_resp: "Avg Response",
-    er_amb: "3 ICU Ambulances",
-    er_desk: "International Desk",
-    er_note: "Emergency physicians, cardiac resuscitation team, and multilingual international patient coordinators are on duty 24/7 at East Wing Floor 1.",
-    refresh: "Refresh",
-    patient_sub: "Manage live doctor schedules, family profiles, active queues, and personal medical records in one place.",
-    staff_id: "Staff ID",
-    security_btn: "Account Security",
-    queue_short: "Queue TV",
-    logout_btn: "Sign Out",
-    sec_eyebrow: "Session & Credential Protection",
-    sec_title: "Change Password & PIN",
-    sec_current_pw: "Current Password",
-    sec_new_pw: "New Password (at least 8 characters)",
-    sec_new_pin: "New 6-Digit Clinical PIN (optional)",
-    cancel_btn: "Cancel",
-    save_btn: "Save Changes",
-    wf_title: "Outpatient Clinical Workflow (5 Stages)",
-    next_step: "Next Step",
-    synced_title: "Data Synchronized",
-    synced_msg: "All hospital service records have been refreshed.",
-  },
-};
 
 function t(key) {
-  return (I18N[state.lang] && I18N[state.lang][key]) || I18N.id[key] || key;
+  return translate(state.lang, key);
 }
 
-const FAMILY_PROFILES = [
-  {
-    id: "SELF",
-    relation: "Utama",
-    relationEn: "Primary",
-    name: null, // Uses logged-in patient name
-    rm: null,
-    ageLabel: "36 thn",
-    allergy: "Penisilin",
-    bp: "122/78",
-    spo2: 98,
-    temp: 36.7,
-    nextCheckup: null, // Computed dynamically from today
-    nextClinic: "Kontrol Poli Penyakit Dalam",
-  },
-  {
-    id: "CHILD",
-    relation: "Anak",
-    relationEn: "Child",
-    name: "Rania Fauzan",
-    rm: "RM-2026-00918",
-    ageLabel: "6 thn",
-    allergy: "Tidak ada alergi tercatat",
-    bp: "98/64",
-    spo2: 99,
-    temp: 36.6,
-    nextCheckup: "18 Des 2026",
-    nextClinic: "Imunisasi & Tumbuh Kembang Anak",
-  },
-  {
-    id: "PARENT",
-    relation: "Orang Tua",
-    relationEn: "Parent",
-    name: "H. Suryanto",
-    rm: "RM-2026-00204",
-    ageLabel: "64 thn",
-    allergy: "Sulfa",
-    bp: "136/84",
-    spo2: 97,
-    temp: 36.5,
-    nextCheckup: "12 Des 2026",
-    nextClinic: "Kontrol Poli Jantung & Hipertensi",
-  },
-];
+function brandedQrSvg(codeText, opts = {}) {
+  return renderBrandedQrSvg(codeText, opts, esc);
+}
+
+function formatTicketVisitMeta(enc) {
+  return buildTicketVisitMeta(enc, {
+    lang: state.lang,
+    clinics: HOSPITAL_CLINICS,
+    schedules: state.cache.schedules,
+  });
+}
+
+function renderTactileTicketHtml(enc, fam) {
+  return buildTactileTicketHtml(enc, fam, {
+    lang: state.lang,
+    clinics: HOSPITAL_CLINICS,
+    schedules: state.cache.schedules,
+    esc,
+    getInitials,
+  });
+}
+
+function downloadTicketIcs(enc) {
+  downloadTicketIcsFile(enc, formatTicketVisitMeta(enc), { lang: state.lang, showToast });
+}
+
+function buildAppleHealthChartSvg(lab) {
+  return buildLabTrendSvg(lab, { labHorizon: state.labHorizon, esc });
+}
+
+const FAMILY_META_DEFAULTS = {
+  "RM-2026-00412": { relationEn: "Primary", ageLabel: "36 thn", bp: "122/78", spo2: 98, temp: 36.7, nextClinic: "Kontrol Poli Penyakit Dalam" },
+  "RM-2026-00416": { relationEn: "Child (8y)", ageLabel: "8 thn · 24 kg", bp: "98/64", spo2: 99, temp: 36.6, nextCheckup: "18 Des 2026", nextClinic: "Imunisasi & Tumbuh Kembang Anak" },
+  "RM-2026-00417": { relationEn: "Parent (66y)", ageLabel: "66 thn · 68 kg", bp: "136/84", spo2: 97, temp: 36.5, nextCheckup: "12 Des 2026", nextClinic: "Kontrol Poli Jantung & Hipertensi" },
+};
 
 // Complete 12-Poliklinik High-End Hospital Catalog (Synced 1-to-1 with backend clinics & schedules)
 const HOSPITAL_CLINICS = [
@@ -547,7 +421,10 @@ const state = {
   activeTab: null,
   sse: null,
   lang: loadJsonStorage("fv_lang", "id"),
-  activeFamilyId: "SELF",
+  activeFamilyId: null,
+  showOdontogram: false,
+  draftOdontogram: {},
+  qrisTimer: null,
   pinnedClinics: loadJsonStorage("fv_pinned_clinics", ["POLI-GIGI", "POLI-DALAM", "POLI-UMUM"]),
   takenMeds: loadJsonStorage("fv_taken_meds", ["MED-MORNING-0"]),
   directoryQuery: "",
@@ -666,23 +543,46 @@ function setLanguage(lang) {
   applyLanguageUi();
 }
 
-function getActiveFamilyProfile() {
-  const found = FAMILY_PROFILES.find((f) => f.id === state.activeFamilyId) || FAMILY_PROFILES[0];
-  let allergyLabel = found.allergy;
-  if (found.id === "SELF") {
-    const triaged = state.cache.encounters.find((e) => Array.isArray(e.triage?.allergies));
-    const list = triaged ? triaged.triage.allergies : state.user?.allergies;
-    if (Array.isArray(list)) {
-      allergyLabel = list.length > 0 ? list.join(", ") : state.lang === "en" ? "None recorded" : "Tidak ada tercatat";
-    }
+function getFamilyProfilesList() {
+  if (Array.isArray(state.user?.familyProfiles) && state.user.familyProfiles.length > 0) {
+    return state.user.familyProfiles;
   }
+  return [
+    {
+      patientId: state.user?.patientId || "RM-2026-00412",
+      fullName: state.user?.fullName || "Ahmad Fauzan",
+      relation: "Saya Sendiri",
+      payerType: "UMUM",
+      allergies: Array.isArray(state.user?.allergies) ? state.user.allergies : [],
+    },
+  ];
+}
+
+function getActiveFamilyProfile() {
+  const list = getFamilyProfilesList();
+  const found = list.find((f) => f.patientId === state.activeFamilyId) || list[0];
+  if (found && !state.activeFamilyId) state.activeFamilyId = found.patientId;
+  const meta = FAMILY_META_DEFAULTS[found.patientId] || {};
+  const isSelf = found.patientId === state.user?.patientId;
+  const triaged = state.cache.encounters.find((e) => e.patientId === found.patientId && Array.isArray(e.triage?.allergies));
+  const allergyArr = triaged ? triaged.triage.allergies : found.allergies || [];
+  const allergyLabel = allergyArr.length > 0
+    ? allergyArr.join(", ")
+    : state.lang === "en" ? "None recorded" : "Tidak ada tercatat";
   return {
     ...found,
+    id: found.patientId,
+    isSelf,
     allergy: allergyLabel,
-    nextCheckup: found.nextCheckup || formatShortFutureDate(5),
-    displayName: found.name || state.user?.fullName || "Ahmad Fauzan",
-    displayRm: found.rm || state.user?.patientId || "RM-2026-00412",
-    displayRelation: state.lang === "en" ? found.relationEn : found.relation,
+    ageLabel: meta.ageLabel || (found.weightKg ? `${found.weightKg} kg` : "Dewasa"),
+    bp: meta.bp || "120/78",
+    spo2: meta.spo2 || 98,
+    temp: meta.temp || 36.6,
+    nextCheckup: meta.nextCheckup || formatShortFutureDate(5),
+    nextClinic: meta.nextClinic || "Kontrol Poliklinik",
+    displayName: found.fullName || state.user?.fullName || "Pasien",
+    displayRm: found.patientId || state.user?.patientId || "RM-2026-00412",
+    displayRelation: state.lang === "en" ? (meta.relationEn || found.relation || "Member") : (found.relation || "Utama"),
   };
 }
 
@@ -730,6 +630,7 @@ function statusBadge(status) {
     CHECKED_IN: ["badge-pending", "Menunggu Triase"],
     TRIAGE_DONE: ["badge-dispensed", "Siap Dokter"],
     IN_CONSULTATION: ["badge-pending", "Diperiksa Dokter"],
+    READY_FOR_PAYMENT: ["badge-pending", "Siap Kasir"],
     PHARMACY_REVIEW: ["badge-pending", "Telaah Farmasi"],
     NEEDS_CLARIFICATION: ["badge-danger", "Perlu Klarifikasi"],
     DISPENSED: ["badge-dispensed", "Obat Diserahkan"],
@@ -847,11 +748,15 @@ function getMergedClinics() {
   });
 }
 
-function connectSse() {
+async function connectSse() {
   if (state.sse) state.sse.close();
   if (!state.token) return;
   try {
-    const es = new EventSource(`${API_BASE}/api/events/stream?token=${encodeURIComponent(state.token)}`);
+    // Obtain single-use 30s SSE ticket so long-lived Bearer JWT never appears in URLs or server logs.
+    const ticketRes = await api("/api/events/ticket", { method: "POST" });
+    const ticket = ticketRes?.data?.ticket;
+    if (!ticket) return;
+    const es = new EventSource(`${API_BASE}/api/events/stream?ticket=${encodeURIComponent(ticket)}`);
     const handleEvent = (ev) => {
       try {
         const data = JSON.parse(ev.data);
@@ -865,7 +770,9 @@ function connectSse() {
     [
       "ENCOUNTER_BOOKED",
       "ENCOUNTER_CHECKED_IN",
+      "ENCOUNTER_RESCHEDULED",
       "ENCOUNTER_CANCELLED",
+      "ENCOUNTER_BILLABLE",
       "TRIAGE_DONE",
       "CONSULTATION_SAVED",
       "PRESCRIPTION_CREATED",
@@ -911,10 +818,12 @@ async function refreshRoleData() {
     tasks.push(api("/api/prescriptions").then((r) => (state.cache.prescriptions = r.data)));
     tasks.push(api("/api/inventory").then((r) => (state.cache.inventory = r.data)));
   } else if (role === "pasien") {
+    const activePid = state.activeFamilyId || state.user.patientId;
+    const qs = activePid ? `?patientId=${encodeURIComponent(activePid)}` : "";
     tasks.push(api("/api/schedules").then((r) => (state.cache.schedules = r.data)));
-    tasks.push(api("/api/encounters").then((r) => (state.cache.encounters = r.data)));
-    tasks.push(api("/api/prescriptions").then((r) => (state.cache.prescriptions = r.data)));
-    tasks.push(api("/api/billing/invoices").then((r) => (state.cache.invoices = r.data)));
+    tasks.push(api(`/api/encounters${qs}`).then((r) => (state.cache.encounters = r.data)));
+    tasks.push(api(`/api/prescriptions${qs}`).then((r) => (state.cache.prescriptions = r.data)));
+    tasks.push(api(`/api/billing/invoices${qs}`).then((r) => (state.cache.invoices = r.data)));
   }
   await Promise.allSettled(tasks);
 }
@@ -991,7 +900,7 @@ function renderWorkspaceHeader() {
     <div>
       <p class="greeting-eyebrow">${esc(todayFormatted())} · ${esc(state.user.unitName)}</p>
       <h1 class="greeting-title">${greetingByHour()}, ${esc(state.user.fullName)}</h1>
-      <p class="greeting-sub">${subText}</p>
+      <p class="greeting-sub ${state.user.role === "pasien" ? "is-patient-sub" : ""}">${subText}</p>
     </div>
     <div class="header-right-actions">
       ${state.user.role === "pasien" ? `
@@ -1004,7 +913,7 @@ function renderWorkspaceHeader() {
         <button type="button" class="lang-btn ${state.lang === "id" ? "is-active" : ""}" data-lang="id">ID</button>
         <button type="button" class="lang-btn ${state.lang === "en" ? "is-active" : ""}" data-lang="en">EN</button>
       </div>
-      <button type="button" id="refreshWorkspaceBtn" class="btn-utility">
+      <button type="button" id="refreshWorkspaceBtn" class="btn-utility" aria-label="${esc(t("refresh"))}" title="${esc(t("refresh"))}">
         ${ICONS.refresh}
         <span>${esc(t("refresh"))}</span>
       </button>
@@ -1188,6 +1097,7 @@ function encounterStageHint(status) {
     CHECKED_IN: "Posisi saat ini: Menunggu Triase di Perawat Poli",
     TRIAGE_DONE: "Posisi saat ini: Menunggu pemeriksaan di Dokter Poli",
     IN_CONSULTATION: "Posisi saat ini: Sedang diperiksa Dokter Poli",
+    READY_FOR_PAYMENT: "Konsultasi selesai tanpa resep obat, lanjut selesaikan tagihan di Kasir",
     NEEDS_CLARIFICATION: "Posisi saat ini: Menunggu klarifikasi resep oleh Dokter",
     PHARMACY_REVIEW: "Posisi saat ini: Telaah & penyiapan obat di Farmasi",
     DISPENSED: "Obat sudah diserahkan, lanjut selesaikan tagihan di tab Kasir",
@@ -1247,7 +1157,7 @@ function renderClinicDirectoryInto(container, { isGuest = false } = {}) {
       <div class="directory-toolbar">
         <div class="search-pill-wrap">
           ${ICONS.search}
-          <input type="search" class="search-pill-input" id="clinicSearchInput" value="${esc(state.directoryQuery)}" placeholder="Cari poli atau dokter, misal: Gigi, Jantung, Anak..." />
+          <input type="search" class="search-pill-input" id="clinicSearchInput" enterkeyhint="search" value="${esc(state.directoryQuery)}" placeholder="Cari poli atau dokter, misal: Gigi, Jantung, Anak..." />
         </div>
         <div class="filter-pills">
           ${categories.map((cat) => `
@@ -1260,6 +1170,7 @@ function renderClinicDirectoryInto(container, { isGuest = false } = {}) {
         <div class="empty-state">
           <h3>Layanan Tidak Ditemukan</h3>
           <p>Coba kata kunci lain atau ubah filter kategori poliklinik di atas.</p>
+          <button type="button" class="btn-utility" id="resetClinicFilterBtn">Reset Pencarian &amp; Kategori</button>
         </div>
       ` : `
         <div class="clinic-catalog-grid">
@@ -1268,6 +1179,15 @@ function renderClinicDirectoryInto(container, { isGuest = false } = {}) {
       `}
     </div>
   `;
+
+  const resetBtn = container.querySelector("#resetClinicFilterBtn");
+  if (resetBtn) {
+    resetBtn.onclick = () => {
+      state.directoryQuery = "";
+      state.directoryCategory = "Semua";
+      renderClinicDirectoryInto(container, { isGuest });
+    };
+  }
 
   const searchInp = container.querySelector("#clinicSearchInput");
   if (searchInp) {
@@ -1534,29 +1454,116 @@ function bindBedStatusButtons(mount) {
   }
 }
 
-// =========================================================================
-// ROLE 1: DIREKTUR RS (EXECUTIVE LUXURY BENTO)
-// =========================================================================
-function buildLuminousDonutSvg(segments, total) {
-  const active = segments.filter((s) => s.pct > 0);
-  const gap = active.length > 1 ? 2.2 : 0;
-  let cursor = 0;
-  const arcs = active.map((seg) => {
-    const drawLen = Math.max(2, seg.pct - gap);
-    const offset = 25 - cursor;
-    cursor += seg.pct;
-    return `<circle cx="18" cy="18" r="15.2" fill="none" stroke="${seg.color}" stroke-width="3.9" stroke-linecap="butt" stroke-dasharray="${drawLen.toFixed(2)} ${(100 - drawLen).toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"></circle>`;
-  });
+const IBS_WHO_LABELS = {
+  signIn: {
+    title: "1. Sign-In (Sebelum Induksi)",
+    items: [
+      ["identityVerified", "Identitas & gelang pasien terverifikasi"],
+      ["siteMarked", "Penandaan lokasi operasi selesai"],
+      ["anesthesiaSafetyCheck", "Mesin & obat anestesi siap"],
+      ["allergyChecked", "Riwayat alergi dikonfirmasi"],
+    ],
+  },
+  timeOut: {
+    title: "2. Time-Out (Sebelum Insisi)",
+    items: [
+      ["teamIntroduced", "Perkenalan seluruh tim bedah"],
+      ["antibioticProphylaxis", "Antibiotik profilaksis diberikan"],
+      ["criticalStepsReviewed", "Langkah kritis & risiko perdarahan ditinjau"],
+      ["imagingDisplayed", "Hasil radiologi esensial terpasang"],
+    ],
+  },
+  signOut: {
+    title: "3. Sign-Out (Sebelum Keluar OK)",
+    items: [
+      ["instrumentCountCorrect", "Hitung instrumen & kassa lengkap"],
+      ["specimenLabeled", "Label spesimen patologi terverifikasi"],
+      ["recoveryPlanConfirmed", "Rencana pemulihan pascaoperasi disepakati"],
+    ],
+  },
+};
+
+function renderIbsBoardCard({ editable = false } = {}) {
+  const cases = state.cache.operations?.surgeryCases || [];
+  if (cases.length === 0) return "";
   return `
-    <svg width="136" height="136" viewBox="0 0 36 36" aria-label="Donut komposisi penjamin">
-      <circle cx="18" cy="18" r="15.2" fill="none" stroke="#F1ECEA" stroke-width="3.9"></circle>
-      ${arcs.join("")}
-      <text x="18" y="17.8" text-anchor="middle" font-size="6.2" font-weight="800" fill="#181516">${total}</text>
-      <text x="18" y="22.1" text-anchor="middle" font-size="2.35" font-weight="700" fill="#766D70">KUNJUNGAN</text>
-    </svg>
+    <div class="bento-card">
+      <div class="section-head">
+        <div class="section-title-row">
+          <h2 class="section-title">Instalasi Bedah Sentral (IBS) · WHO Surgical Safety Checklist</h2>
+          <span class="badge badge-neutral">${cases.length} Jadwal OK</span>
+        </div>
+        <p class="section-sub">Pemantauan keselamatan operasi 3 fase standar WHO (Sign-In, Time-Out, Sign-Out) dengan pencatatan audit waktu nyata.</p>
+      </div>
+      <div class="ledger-list">
+        ${cases.map((sc) => `
+          <div class="ledger-row" style="flex-direction:column;align-items:stretch;gap:8px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px">
+              <div>
+                <div class="ledger-title"><span class="code-chip">${esc(sc.caseId)}</span> ${esc(sc.room)} · ${esc(sc.procedure)}</div>
+                <div class="ledger-meta">Pasien: <strong>${esc(sc.patientName)}</strong> (${esc(sc.patientId)}) · Operator: ${esc(sc.surgeon)} · Anestesi: ${esc(sc.anesthesiologist)} · ${esc(sc.scheduledTime)}</div>
+              </div>
+              <span class="badge ${sc.status === "RECOVERY" || sc.status === "COMPLETED" ? "badge-dispensed" : sc.status === "IN_SURGERY" ? "badge-danger" : "badge-pending"}">${esc(sc.status)}</span>
+            </div>
+            <div class="ibs-phase-grid">
+              ${Object.entries(IBS_WHO_LABELS).map(([phaseKey, phaseMeta]) => {
+                const sec = sc.whoChecklist?.[phaseKey] || {};
+                const signed = Boolean(sec.signedAt);
+                return `
+                  <div class="ibs-phase-card ${signed ? "is-signed" : ""}">
+                    <div class="ibs-phase-head">
+                      <span>${esc(phaseMeta.title)}</span>
+                      <span class="badge ${signed ? "badge-dispensed" : "badge-neutral"}">${signed ? "Tersertifikasi" : "Proses"}</span>
+                    </div>
+                    ${phaseMeta.items.map(([k, lbl]) => `
+                      <label class="ibs-check-item">
+                        <input
+                          type="checkbox"
+                          class="ibs-who-chk"
+                          data-case="${esc(sc.caseId)}"
+                          data-phase="${phaseKey}"
+                          data-key="${k}"
+                          ${sec[k] ? "checked" : ""}
+                          ${editable ? "" : "disabled"}
+                        />
+                        <span>${esc(lbl)}</span>
+                      </label>
+                    `).join("")}
+                    ${signed ? `<span class="field-hint">Verifikasi: ${esc(sec.signedBy || "Tim IBS")}</span>` : ""}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
   `;
 }
 
+function bindIbsChecklists(mount) {
+  mount.querySelectorAll(".ibs-who-chk").forEach((chk) => {
+    chk.onchange = async () => {
+      const caseId = chk.dataset.case;
+      const phase = chk.dataset.phase;
+      const key = chk.dataset.key;
+      try {
+        await api(`/api/hospital/surgery/${caseId}/checklist`, {
+          method: "PATCH",
+          body: { phase, checks: { [key]: chk.checked } },
+        });
+        await refreshRoleData();
+        setBanner(true, `WHO Surgical Checklist (${caseId} · ${phase}) diperbarui.`);
+      } catch (err) {
+        setBanner(false, err.message);
+      }
+    };
+  });
+}
+
+// =========================================================================
+// ROLE 1: DIREKTUR RS (EXECUTIVE LUXURY BENTO)
+// =========================================================================
 function renderDirekturPanel(mount) {
   const r = state.cache.executive;
   if (!r) {
@@ -1570,6 +1577,7 @@ function renderDirekturPanel(mount) {
       <div class="form-stack" style="gap:20px">
         ${renderBedBoardCard({ editable: false })}
         ${renderIgdBoardCard()}
+        ${renderIbsBoardCard({ editable: false })}
       </div>
     `;
     return;
@@ -2155,8 +2163,12 @@ function renderResepsionisPanel(mount) {
                 <h2 class="section-title">Antrean Rawat Jalan &amp; Check-In</h2>
                 <span class="badge badge-dispensed">Privasi Klinis Terjaga</span>
               </div>
-              <p class="section-sub">Kelola registrasi loket dan check-in pasien tanpa membuka catatan medis dokter.</p>
+              <p class="section-sub">Kelola registrasi loket dan check-in pasien via kode QR tiket tanpa membuka catatan medis dokter.</p>
             </div>
+            <form id="quickQrCheckInForm" class="qr-checkin-bar">
+              <input id="quickQrCodeInput" type="text" placeholder="Scan QR / Ketik Kode Tiket (mis. A044-00412), Antrean, atau No. RM" aria-label="Kode tiket QR untuk check-in cepat" required />
+              <button type="submit" class="btn-primary-sm">Check-In QR</button>
+            </form>
             <div class="filter-pills" role="group" aria-label="Filter Status Antrean" style="margin-bottom:14px">
               ${filterButtons.map((fb) => `
                 <button type="button" class="filter-pill desk-filter-btn ${state.deskStatusFilter === fb.id ? "is-active" : ""}" data-filter="${fb.id}">
@@ -2183,7 +2195,7 @@ function renderResepsionisPanel(mount) {
                     </div>
                     <div class="ledger-actions">
                       ${e.status === "BOOKED" ? `<button type="button" class="btn-inline checkin-btn" data-id="${esc(e.encounterId)}">Check-In</button>` : ""}
-                      ${e.status === "DISPENSED" ? `<button type="button" class="btn-inline goto-cashier-btn">Buka Kasir</button>` : ""}
+                      ${(e.status === "DISPENSED" || e.status === "READY_FOR_PAYMENT") ? `<button type="button" class="btn-inline goto-cashier-btn">Buka Kasir</button>` : ""}
                       ${["BOOKED", "CHECKED_IN"].includes(e.status) ? (state.confirmKey === `CANCEL-${e.encounterId}`
                         ? `<button type="button" class="btn-danger-outline confirm-cancel-enc-btn" data-id="${esc(e.encounterId)}">Ya, Batalkan</button><button type="button" class="btn-utility clear-confirm-btn">Tidak</button>`
                         : `<button type="button" class="btn-danger-outline cancel-enc-btn" data-id="${esc(e.encounterId)}">Batal</button>`) : ""}
@@ -2294,6 +2306,26 @@ function renderResepsionisPanel(mount) {
       </div>
     `;
     bindWorkflowRibbon(mount);
+    const quickQrForm = document.getElementById("quickQrCheckInForm");
+    if (quickQrForm) {
+      quickQrForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const code = document.getElementById("quickQrCodeInput")?.value?.trim();
+        if (!code) return;
+        try {
+          const res = await api("/api/encounters/check-in-by-code", { method: "POST", body: { code } });
+          await refreshRoleData();
+          renderRoleTabs();
+          setBanner(
+            true,
+            `Check-In QR berhasil untuk ${res.data.patientName} (${res.data.queueNumber} · ${res.data.clinicName}).`,
+            "Pasien otomatis diteruskan ke antrean Triase Perawat Poli.",
+          );
+        } catch (err) {
+          setBanner(false, err.message);
+        }
+      };
+    }
     mount.querySelectorAll(".desk-filter-btn").forEach((b) => {
       b.onclick = () => { state.deskStatusFilter = b.dataset.filter; renderResepsionisPanel(mount); };
     });
@@ -2533,11 +2565,13 @@ function renderPerawatPanel(mount) {
       ${feedbackHtml()}
       <div class="form-stack" style="gap:20px">
         ${renderIgdBoardCard({ editable: true })}
+        ${renderIbsBoardCard({ editable: true })}
         ${renderBedBoardCard({ editable: true })}
       </div>
     `;
     bindWorkflowRibbon(mount);
     bindBedStatusButtons(mount);
+    bindIbsChecklists(mount);
     return;
   }
 
@@ -2700,7 +2734,7 @@ function renderDokterPanel(mount) {
     ["TRIAGE_DONE", "IN_CONSULTATION", "NEEDS_CLARIFICATION"].includes(e.status),
   );
   const sentToPharmacy = state.cache.encounters.filter((e) =>
-    ["PHARMACY_REVIEW", "DISPENSED", "PAID"].includes(e.status),
+    ["PHARMACY_REVIEW", "READY_FOR_PAYMENT", "DISPENSED", "PAID"].includes(e.status),
   );
   const selectableEncs = [...waitingConsult, ...sentToPharmacy];
   const activeEnc =
@@ -2846,7 +2880,23 @@ function renderDokterPanel(mount) {
                 <label for="cpSickDays">Surat Keterangan Sakit (Hari Istirahat · 0 jika tidak perlu)</label>
                 <input id="cpSickDays" type="number" min="0" max="14" value="${Number(activeEnc.clinicalRecord?.sickLeaveDays || 0)}" />
               </div>
-              <button type="submit" class="btn-primary">Simpan CPPT &amp; Lanjut Tulis E-Resep</button>
+              <div>
+                <button type="button" id="toggleOdontogramBtn" class="btn-utility" style="margin-bottom:8px">
+                  ${state.showOdontogram || activeEnc.clinicId === "POLI-GIGI" ? "Sembunyikan Odontogram 32 Gigi" : "Buka Odontogram Digital 32 Gigi (FDI)"}
+                </button>
+                ${(state.showOdontogram || activeEnc.clinicId === "POLI-GIGI")
+                  ? renderOdontogramHtml(
+                      Object.keys(state.draftOdontogram || {}).length > 0
+                        ? state.draftOdontogram
+                        : (activeEnc.clinicalRecord?.odontogram || {}),
+                      { editable: true },
+                    )
+                  : ""}
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <button type="submit" class="btn-primary" style="width:100%">Simpan CPPT &amp; Lanjut Tulis E-Resep</button>
+                <button type="button" id="soapCompleteNoRxBtn" class="btn-secondary" style="width:100%">Selesai Tanpa Obat (Langsung ke Kasir)</button>
+              </div>
             </form>
           ` : `<div class="empty-state"><h3>Belum Ada Pasien Selesai Triase</h3><p>Pasien akan muncul otomatis setelah Perawat menyelesaikan Asesmen Awal.</p></div>`}
         </div>
@@ -2873,41 +2923,84 @@ function renderDokterPanel(mount) {
       };
     }
     mount.querySelectorAll(".pick-doc-enc").forEach((b) => {
-      b.onclick = () => { state.selectedEncounterId = b.dataset.id; renderCurrentPanel(); };
+      b.onclick = () => {
+        state.selectedEncounterId = b.dataset.id;
+        state.draftOdontogram = {};
+        renderCurrentPanel();
+      };
     });
+    const toggleOdonto = document.getElementById("toggleOdontogramBtn");
+    if (toggleOdonto) {
+      toggleOdonto.onclick = () => {
+        state.showOdontogram = !state.showOdontogram;
+        renderCurrentPanel();
+      };
+    }
+    mount.querySelectorAll(".odonto-tooth").forEach((btn) => {
+      btn.onclick = () => {
+        if (!activeEnc) return;
+        const base = Object.keys(state.draftOdontogram || {}).length > 0
+          ? { ...state.draftOdontogram }
+          : { ...(activeEnc.clinicalRecord?.odontogram || {}) };
+        const nextCond = cycleToothCondition(base[btn.dataset.tooth] || "NORMAL");
+        if (nextCond === "NORMAL") delete base[btn.dataset.tooth];
+        else base[btn.dataset.tooth] = nextCond;
+        state.draftOdontogram = base;
+        renderCurrentPanel();
+      };
+    });
+    const submitSoap = async ({ completeWithoutRx = false } = {}) => {
+      try {
+        const rawLabs = document.getElementById("cpLab").value;
+        const labOrders = rawLabs ? rawLabs.split(",").map((s) => s.trim()).filter(Boolean) : [];
+        const isCrossUnit = activeEnc.clinicId !== state.user.unitId;
+        const breakGlassReason = document.getElementById("cpBreakGlassReason")?.value?.trim() || "";
+        const odontoMap = Object.keys(state.draftOdontogram || {}).length > 0
+          ? state.draftOdontogram
+          : (activeEnc.clinicalRecord?.odontogram || null);
+        await api(`/api/encounters/${activeEnc.encounterId}/consultation`, {
+          method: "POST",
+          body: {
+            subjective: document.getElementById("cpSubj").value,
+            objective: document.getElementById("cpObj").value,
+            diagnosisCode: document.getElementById("cpIcd").value,
+            diagnosisName: document.getElementById("cpDiag").value,
+            plan: document.getElementById("cpPlan").value,
+            labOrders,
+            odontogram: odontoMap,
+            followUpDate: document.getElementById("cpFollowUp").value || null,
+            sickLeaveDays: Number(document.getElementById("cpSickDays").value || 0),
+            completeWithoutRx,
+            ...(isCrossUnit ? { breakGlass: true, breakGlassReason } : {}),
+          },
+        });
+        state.draftOdontogram = {};
+        await refreshRoleData();
+        if (!completeWithoutRx) state.activeTab = "erx";
+        renderRoleTabs();
+        setBanner(
+          true,
+          completeWithoutRx
+            ? "CPPT/SOAP tersimpan dan kunjungan selesai tanpa resep. Tagihan konsultasi otomatis diterbitkan di Kasir."
+            : `CPPT/SOAP${labOrders.length ? ` dan Order Penunjang (${labOrders.join(", ")})` : ""} tersimpan.`,
+          completeWithoutRx
+            ? "Pasien atau Resepsionis Kasir kini dapat menyelesaikan pembayaran konsultasi."
+            : "Pilih obat untuk pasien di formulir E-Resep ini, isi 6 digit PIN Dokter, lalu klik Tanda Tangani & Kirim ke Farmasi.",
+        );
+      } catch (err) { setBanner(false, err.message); }
+    };
     const soapForm = document.getElementById("soapForm");
     if (soapForm && activeEnc) {
       soapForm.onsubmit = async (e) => {
         e.preventDefault();
-        try {
-          const rawLabs = document.getElementById("cpLab").value;
-          const labOrders = rawLabs ? rawLabs.split(",").map((s) => s.trim()).filter(Boolean) : [];
-          const isCrossUnit = activeEnc.clinicId !== state.user.unitId;
-          const breakGlassReason = document.getElementById("cpBreakGlassReason")?.value?.trim() || "";
-          await api(`/api/encounters/${activeEnc.encounterId}/consultation`, {
-            method: "POST",
-            body: {
-              subjective: document.getElementById("cpSubj").value,
-              objective: document.getElementById("cpObj").value,
-              diagnosisCode: document.getElementById("cpIcd").value,
-              diagnosisName: document.getElementById("cpDiag").value,
-              plan: document.getElementById("cpPlan").value,
-              labOrders,
-              followUpDate: document.getElementById("cpFollowUp").value || null,
-              sickLeaveDays: Number(document.getElementById("cpSickDays").value || 0),
-              ...(isCrossUnit ? { breakGlass: true, breakGlassReason } : {}),
-            },
-          });
-          await refreshRoleData();
-          state.activeTab = "erx";
-          renderRoleTabs();
-          setBanner(
-            true,
-            `CPPT/SOAP${labOrders.length ? ` dan Order Penunjang (${labOrders.join(", ")})` : ""} tersimpan.`,
-            "Pilih obat untuk pasien di formulir E-Resep ini, isi 6 digit PIN Dokter, lalu klik Tanda Tangani & Kirim ke Farmasi.",
-          );
-        } catch (err) { setBanner(false, err.message); }
+        await submitSoap({ completeWithoutRx: false });
       };
+      const noRxBtn = document.getElementById("soapCompleteNoRxBtn");
+      if (noRxBtn) {
+        noRxBtn.onclick = async () => {
+          await submitSoap({ completeWithoutRx: true });
+        };
+      }
     }
   } else if (state.activeTab === "erx") {
     const drugOpts = state.cache.inventory.map((d) => `<option value="${esc(d.drugCode)}">${esc(d.drugName)} (Stok: ${d.availableQty})</option>`).join("");
@@ -2960,11 +3053,11 @@ function renderDokterPanel(mount) {
               `).join("")}
             </div>
 
-            ${state.cdssBlockReport?.allergyConflicts?.length ? `
+            ${(state.cdssBlockReport?.allergyConflicts?.length || state.cdssBlockReport?.paediatricAlerts?.length) ? `
               <div class="cdss-override-box" id="cdssOverrideBox" role="alert">
-                <strong>Blokir CDSS Alergi (HTTP 422): ${esc(state.cdssBlockReport.allergyConflicts[0].message)}</strong>
-                <span class="field-hint">Disarankan mengganti obat ke alternatif aman. Jika indikasi klinis darurat memaksa, centang override dan tuliskan alasan medis (tercatat di Audit SHA-256).</span>
-                <label class="check-inline"><input type="checkbox" id="rxOverrideCheck" /> Saya mengonfirmasi override klinis alergi</label>
+                <strong>Blokir CDSS (HTTP 422): ${esc(state.cdssBlockReport.allergyConflicts?.[0]?.message || state.cdssBlockReport.paediatricAlerts?.[0]?.message)}</strong>
+                <span class="field-hint">Disarankan mengganti obat ke alternatif aman / dosis pediatrik. Jika indikasi klinis darurat memaksa, centang override dan tuliskan alasan medis (tercatat di Audit SHA-256).</span>
+                <label class="check-inline"><input type="checkbox" id="rxOverrideCheck" /> Saya mengonfirmasi override klinis CDSS</label>
                 <input id="rxOverrideReason" type="text" placeholder="Alasan klinis wajib (mis. manfaat melebihi risiko, observasi ketat)" />
               </div>
             ` : ""}
@@ -3046,7 +3139,10 @@ function renderDokterPanel(mount) {
           "Masuk dengan akun Apoteker (apoteker@fonsvitae.org) di menu Telaah & Dispense untuk menyerahkan obat via FEFO.",
         );
       } catch (err) {
-        state.cdssBlockReport = err.code === "ALLERGY_CONTRAINDICATION" ? err.details : null;
+        state.cdssBlockReport =
+          err.code === "ALLERGY_CONTRAINDICATION" || err.code === "PAEDIATRIC_DOSE_WARNING"
+            ? err.details
+            : null;
         setBanner(false, err.message);
       }
     };
@@ -3602,6 +3698,7 @@ function journeyStageIndex(status) {
     CHECKED_IN: 1,
     TRIAGE_DONE: 2,
     IN_CONSULTATION: 2,
+    READY_FOR_PAYMENT: 4,
     NEEDS_CLARIFICATION: 2,
     PHARMACY_REVIEW: 3,
     DISPENSED: 4,
@@ -3622,6 +3719,7 @@ function patientNextStepNote(enc, isEn) {
     CHECKED_IN: "Langkah saat ini: Check-In selesai. Menunggu panggilan Perawat untuk pemeriksaan tanda vital (Triase).",
     TRIAGE_DONE: "Langkah saat ini: Triase selesai. Silakan menunggu panggilan di depan ruang Dokter.",
     IN_CONSULTATION: "Langkah saat ini: Anda sedang dalam sesi pemeriksaan bersama Dokter spesialis.",
+    READY_FOR_PAYMENT: "Langkah saat ini: Pemeriksaan selesai tanpa resep obat. Silakan selesaikan pembayaran di tab Reservasi & Tagihan.",
     NEEDS_CLARIFICATION: "Langkah saat ini: Dokter dan Apoteker sedang mengonfirmasi keamanan resep obat Anda.",
     PHARMACY_REVIEW: "Langkah saat ini: Resep diterima Instalasi Farmasi. Menunggu penyiapan dan penyerahan obat.",
     DISPENSED: "Langkah saat ini: Obat sudah diserahkan. Silakan selesaikan pembayaran di tab Reservasi & Tagihan atau Kasir.",
@@ -3634,6 +3732,7 @@ function patientNextStepNote(enc, isEn) {
     CHECKED_IN: "Current step: Checked in. Waiting for Nurse vital-signs assessment (Triage).",
     TRIAGE_DONE: "Current step: Triage complete. Please wait to be called into the Doctor's room.",
     IN_CONSULTATION: "Current step: Currently in consultation with the specialist.",
+    READY_FOR_PAYMENT: "Current step: Consultation completed without prescription. Complete payment in Reservations & Billing.",
     NEEDS_CLARIFICATION: "Current step: Doctor and Pharmacist are verifying prescription safety.",
     PHARMACY_REVIEW: "Current step: Prescription received by Pharmacy. Preparing your medications.",
     DISPENSED: "Current step: Medications dispensed. Complete payment in Reservations & Billing or at Cashier.",
@@ -3646,19 +3745,21 @@ function patientNextStepNote(enc, isEn) {
 
 function renderFamilySwitcherHtml() {
   const isEn = state.lang === "en";
+  const profiles = getFamilyProfilesList();
+  const activeId = state.activeFamilyId || profiles[0]?.patientId;
   return `
     <div class="family-bar" aria-label="${isEn ? "Family Member Profiles" : "Profil Keluarga"}">
-      <div style="display:flex;align-items:center;gap:8px">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
         <strong style="font-size:0.82rem;color:var(--ink-primary)">${isEn ? "Active Profile" : "Profil Pasien Aktif"}</strong>
-        <span class="field-hint">${isEn ? "Switch member for booking & records" : "Ganti anggota keluarga untuk reservasi & rekam medis"}</span>
+        <span class="field-hint">${isEn ? "Switch linked member for live bookings, allergies & billing" : "Ganti anggota keluarga terdaftar untuk reservasi, alergi & tagihan live"}</span>
       </div>
       <div class="family-chips" role="tablist">
-        ${FAMILY_PROFILES.map((f) => {
-          const dispName = f.name || state.user?.fullName || "Ahmad Fauzan";
-          const rel = isEn ? f.relationEn : f.relation;
+        ${profiles.map((f) => {
+          const meta = FAMILY_META_DEFAULTS[f.patientId] || {};
+          const rel = isEn ? (meta.relationEn || f.relation || "Member") : (f.relation || "Utama");
           return `
-            <button type="button" class="family-chip ${state.activeFamilyId === f.id ? "is-active" : ""}" data-fam-id="${esc(f.id)}">
-              <span>${esc(dispName)}</span>
+            <button type="button" class="family-chip ${activeId === f.patientId ? "is-active" : ""}" data-fam-id="${esc(f.patientId)}">
+              <span>${esc(f.fullName)}</span>
               <small>(${esc(rel)})</small>
             </button>
           `;
@@ -3670,8 +3771,11 @@ function renderFamilySwitcherHtml() {
 
 function bindFamilySwitcher(mount) {
   mount.querySelectorAll("[data-fam-id]").forEach((btn) => {
-    btn.onclick = () => {
+    btn.onclick = async () => {
       state.activeFamilyId = btn.dataset.famId;
+      state.patientSelectedEncId = null;
+      await refreshRoleData();
+      renderRoleTabs();
       renderCurrentPanel();
     };
   });
@@ -3702,9 +3806,10 @@ function renderPasienPanel(mount) {
       ${renderFamilySwitcherHtml()}
       <div class="patient-hero-grid">
         <div class="bento-card-burgundy">
+          ${guillocheOverlaySvg("idcard")}
           <div class="patient-id-card">
             <div>
-              <p class="hero-eyebrow" style="color:rgba(255,255,255,0.78)">${isEn ? "Digital Patient Card" : "Kartu Pasien Digital"} · Fons Vitae Foundation</p>
+              <p class="hero-eyebrow" style="color:#FDE8EE">${isEn ? "Digital Patient Card" : "Kartu Pasien Digital"} · Fons Vitae Foundation</p>
               <h2 class="patient-id-name">${esc(fam.displayName)}</h2>
               <p class="section-sub">${isEn ? "Present this QR code at reception check-in or Pharmacy pickup." : "Tunjukkan kode QR ini saat check-in di loket atau pengambilan obat Farmasi."}</p>
               <div class="patient-id-meta">
@@ -3713,13 +3818,8 @@ function renderPasienPanel(mount) {
                 <span class="pill-on-dark">${isEn ? "Allergy" : "Alergi"}: ${esc(fam.allergy)}</span>
               </div>
             </div>
-            <div class="qr-grid-box" aria-label="QR Check-in Pasien">
-              <svg viewBox="0 0 28 28" width="100%" height="100%">
-                <rect x="1" y="1" width="8" height="8" fill="#6B0F22"/><rect x="3" y="3" width="4" height="4" fill="#fff"/><rect x="4" y="4" width="2" height="2" fill="#6B0F22"/>
-                <rect x="19" y="1" width="8" height="8" fill="#6B0F22"/><rect x="21" y="3" width="4" height="4" fill="#fff"/><rect x="22" y="4" width="2" height="2" fill="#6B0F22"/>
-                <rect x="1" y="19" width="8" height="8" fill="#6B0F22"/><rect x="3" y="21" width="4" height="4" fill="#fff"/><rect x="4" y="22" width="2" height="2" fill="#6B0F22"/>
-                <rect x="12" y="4" width="3" height="3" fill="#181516"/><rect x="12" y="12" width="5" height="5" fill="#6B0F22"/><rect x="19" y="19" width="4" height="4" fill="#181516"/><rect x="24" y="14" width="3" height="3" fill="#181516"/>
-              </svg>
+            <div class="qr-grid-box" aria-label="QR Check-in Pasien ${esc(fam.displayRm)}">
+              ${brandedQrSvg(fam.displayRm, { idPrefix: "idqr", ariaLabel: `QR Rekam Medis ${fam.displayRm}` })}
             </div>
           </div>
         </div>
@@ -3741,8 +3841,9 @@ function renderPasienPanel(mount) {
           </div>
           <p class="patient-next-note">${esc(patientNextStepNote(activeEnc, isEn))}</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+            ${activeEnc ? `<button type="button" id="openActiveTicketBtn" class="btn-inline" data-enc-id="${esc(activeEnc.encounterId)}">${ICONS.receipt}<span>${isEn ? "View Visit Ticket" : "Tiket Antrean"}</span></button>` : ""}
             <button type="button" id="goHistoryQuickBtn" class="btn-utility">${ICONS.fileHeart}<span>${isEn ? "View Medical History" : "Lihat Riwayat Medis"}</span></button>
-            <button type="button" id="goBookQuickBtn" class="btn-inline">${ICONS.calendar}<span>${isEn ? "Book Appointment" : "Reservasi Poli Baru"}</span></button>
+            <button type="button" id="goBookQuickBtn" class="btn-utility">${ICONS.calendar}<span>${isEn ? "Book Appointment" : "Reservasi Poli Baru"}</span></button>
           </div>
         </div>
       </div>
@@ -3752,8 +3853,11 @@ function renderPasienPanel(mount) {
           <div class="kpi-card-top"><div class="icon-well">${ICONS.pulse}</div><span class="badge badge-dispensed">${isEn ? "Stable" : "Stabil"}</span></div>
           <div>
             <span class="summary-label">${isEn ? "Latest Vitals" : "Tanda Vital Terakhir"}</span>
-            <span class="summary-val">${state.activeFamilyId === "SELF" && latestTriage ? `${latestTriage.systolicBp}/${latestTriage.diastolicBp}` : fam.bp}</span>
-            <span class="metric-note">mmHg · SpO2 ${state.activeFamilyId === "SELF" && latestTriage ? latestTriage.spo2Pct : fam.spo2}% · ${state.activeFamilyId === "SELF" && latestTriage ? latestTriage.temperatureC : fam.temp}°C</span>
+            <div class="kpi-val-row">
+              <span class="summary-val">${fam.isSelf && latestTriage ? `${latestTriage.systolicBp}/${latestTriage.diastolicBp}` : fam.bp}</span>
+              <svg class="kpi-spark" viewBox="0 0 48 18" aria-hidden="true"><path d="M2 12 L12 12 L16 5 L21 15 L26 9 L31 11 L46 11" fill="none" stroke="#6B0F22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46" cy="11" r="2.2" fill="#6B0F22"/></svg>
+            </div>
+            <span class="metric-note">mmHg · SpO2 ${fam.isSelf && latestTriage ? latestTriage.spo2Pct : fam.spo2}% · ${fam.isSelf && latestTriage ? latestTriage.temperatureC : fam.temp}°C</span>
             <span class="kpi-action-hint">${isEn ? "Open lab & vitals" : "Lihat riwayat medis"}</span>
           </div>
         </button>
@@ -3761,7 +3865,10 @@ function renderPasienPanel(mount) {
           <div class="kpi-card-top"><div class="icon-well is-gold">${ICONS.calendar}</div><span class="badge badge-pending">${isEn ? "Upcoming" : "Segera"}</span></div>
           <div>
             <span class="summary-label">${isEn ? "Next Checkup" : "Jadwal Cek Berikutnya"}</span>
-            <span class="summary-val" style="font-size:1.15rem">${esc(fam.nextCheckup)}</span>
+            <div class="kpi-val-row">
+              <span class="summary-val kpi-val-compact">${esc(fam.nextCheckup)}</span>
+              <svg class="kpi-spark" viewBox="0 0 48 18" aria-hidden="true"><line x1="6" y1="9" x2="42" y2="9" stroke="#DDD5D2" stroke-width="2" stroke-linecap="round"/><circle cx="6" cy="9" r="3" fill="#B89352"/><circle cx="18" cy="9" r="2.5" fill="#B89352"/><circle cx="30" cy="9" r="2.5" fill="#DDD5D2"/><circle cx="42" cy="9" r="3.5" fill="#6B0F22"/></svg>
+            </div>
             <span class="metric-note">${esc(fam.nextClinic)}</span>
             <span class="kpi-action-hint">${isEn ? "Manage appointment" : "Kelola reservasi"}</span>
           </div>
@@ -3770,7 +3877,10 @@ function renderPasienPanel(mount) {
           <div class="kpi-card-top"><div class="icon-well is-ok">${ICONS.pill}</div><span class="badge badge-neutral">${isEn ? "Active Rx" : "Resep Aktif"}</span></div>
           <div>
             <span class="summary-label">${isEn ? "Medications & E-Label" : "Obat & E-Etiket"}</span>
-            <span class="summary-val">${buildPatientMedChecklist().length} Item</span>
+            <div class="kpi-val-row">
+              <span class="summary-val">${buildPatientMedChecklist().length} Item</span>
+              <svg class="kpi-spark" viewBox="0 0 48 18" aria-hidden="true"><rect x="2" y="6" width="7" height="7" rx="2.5" fill="#14532D"/><rect x="11" y="6" width="7" height="7" rx="2.5" fill="#14532D"/><rect x="20" y="6" width="7" height="7" rx="2.5" fill="#14532D"/><rect x="29" y="6" width="7" height="7" rx="2.5" fill="#14532D"/><rect x="38" y="6" width="8" height="7" rx="2.5" fill="#D5ECE0"/></svg>
+            </div>
             <span class="metric-note">${isEn ? "Daily medication adherence tracked" : "Jadwal minum obat terpantau harian"}</span>
             <span class="kpi-action-hint">${isEn ? "Open medication checklist" : "Buka daftar obat"}</span>
           </div>
@@ -3779,7 +3889,10 @@ function renderPasienPanel(mount) {
           <div class="kpi-card-top"><div class="icon-well ${unpaidCount > 0 ? "is-warn" : "is-ok"}">${ICONS.receipt}</div><span class="badge ${unpaidCount > 0 ? "badge-pending" : "badge-dispensed"}">${unpaidCount > 0 ? (isEn ? "Due" : "Perlu Bayar") : (isEn ? "Paid" : "Lunas")}</span></div>
           <div>
             <span class="summary-label">${isEn ? "Active Invoices" : "Tagihan Aktif"}</span>
-            <span class="summary-val">${unpaidCount}</span>
+            <div class="kpi-val-row">
+              <span class="summary-val">${unpaidCount}</span>
+              <svg class="kpi-spark" viewBox="0 0 48 18" aria-hidden="true"><rect x="2" y="7" width="44" height="5" rx="2.5" fill="#E8E1DE"/><rect x="2" y="7" width="${unpaidCount > 0 ? 22 : 44}" height="5" rx="2.5" fill="${unpaidCount > 0 ? "#B45309" : "#14532D"}"/></svg>
+            </div>
             <span class="metric-note">QRIS · Virtual Account · Card</span>
             <span class="kpi-action-hint">${unpaidCount > 0 ? (isEn ? "Pay invoice now" : "Bayar tagihan sekarang") : (isEn ? "View receipts" : "Lihat rincian tagihan")}</span>
           </div>
@@ -3820,6 +3933,8 @@ function renderPasienPanel(mount) {
                   <div class="ledger-meta">Penjamin: ${esc(e.payerType)} · Keluhan: ${esc(e.chiefComplaint || "-")}</div>
                 </div>
                 <div class="ledger-actions">
+                  <button type="button" class="btn-utility pat-ticket-btn" data-id="${esc(e.encounterId)}">${ICONS.receipt}<span>${isEn ? "Ticket" : "Tiket"}</span></button>
+                  ${["BOOKED", "CHECKED_IN"].includes(e.status) ? `<button type="button" class="btn-utility pat-resched-btn" data-id="${esc(e.encounterId)}">${ICONS.calendar}<span>${isEn ? "Reschedule" : "Ubah Jadwal"}</span></button>` : ""}
                   ${orderedEncs.length > 1 && activeEnc?.encounterId !== e.encounterId ? `<button type="button" class="btn-utility pat-track-btn" data-id="${esc(e.encounterId)}">Pantau</button>` : ""}
                   ${["BOOKED", "CHECKED_IN"].includes(e.status) ? (state.confirmKey === `PCANCEL-${e.encounterId}`
                     ? `<button type="button" class="btn-danger-outline confirm-pat-cancel-btn" data-id="${esc(e.encounterId)}">Ya, Batalkan</button><button type="button" class="btn-utility clear-pat-confirm-btn">Tidak</button>`
@@ -3833,9 +3948,19 @@ function renderPasienPanel(mount) {
     `;
 
     bindFamilySwitcher(mount);
+    const openActiveBtn = document.getElementById("openActiveTicketBtn");
+    if (openActiveBtn) {
+      openActiveBtn.onclick = () => openTicketModal(openActiveBtn.dataset.encId, { isConfirmation: false, trigger: openActiveBtn });
+    }
     document.getElementById("goHistoryQuickBtn").onclick = () => { state.activeTab = "history"; renderRoleTabs(); renderCurrentPanel(); };
     document.getElementById("goBookQuickBtn").onclick = () => { state.activeTab = "booking"; renderRoleTabs(); renderCurrentPanel(); };
     document.getElementById("managePinsBtn").onclick = () => { state.activeTab = "services"; renderRoleTabs(); renderCurrentPanel(); };
+    mount.querySelectorAll(".pat-ticket-btn").forEach((b) => {
+      b.onclick = () => openTicketModal(b.dataset.id, { isConfirmation: false, trigger: b });
+    });
+    mount.querySelectorAll(".pat-resched-btn").forEach((b) => {
+      b.onclick = () => openRescheduleModal(b.dataset.id);
+    });
     mount.querySelectorAll("[data-kpi-tab]").forEach((card) => {
       card.onclick = () => {
         state.activeTab = card.dataset.kpiTab;
@@ -3908,78 +4033,10 @@ function pillShapeSvg(index) {
   // Two-tone amber/ivory capsule
   return `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
     <g transform="rotate(-35 12 12)">
-      <rect x="4" y="8" width="16" height="8" rx="4" fill="#FFFFFF" stroke="#B89352" stroke-width="1.6"/>
-      <path d="M12 8h4a4 4 0 0 1 0 8h-4V8Z" fill="#B89352"/>
+      <rect x="4" y="8" width="16" height="8" rx="4" fill="#FFFFFF" stroke="#7D5611" stroke-width="1.6"/>
+      <path d="M12 8h4a4 4 0 0 1 0 8h-4V8Z" fill="#7D5611"/>
     </g>
   </svg>`;
-}
-
-function buildAppleHealthChartSvg(lab) {
-  const W = 500;
-  const H = 172;
-  const padL = 16;
-  const padR = 54;
-  const padT = 18;
-  const padB = 30;
-  const plotW = W - padL - padR;
-  const plotH = H - padT - padB;
-
-  const yOf = (v) => padT + ((lab.max - v) / (lab.max - lab.min)) * plotH;
-  const normTop = yOf(lab.normHigh);
-  const normBot = yOf(lab.normLow);
-  const normH = Math.max(8, normBot - normTop);
-
-  const sliceCount = state.labHorizon === "6B" ? 3 : state.labHorizon === "1T" ? 5 : lab.points.length;
-  const visiblePoints = lab.points.slice(-sliceCount);
-  const pts = visiblePoints.map((p, idx) => ({
-    ...p,
-    x: padL + (idx / Math.max(1, visiblePoints.length - 1)) * plotW,
-    y: yOf(p.val),
-  }));
-
-  const pathD = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
-  const areaD = `${pathD} L${pts[pts.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)} L${pts[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
-
-  const ticks = [lab.max, lab.normHigh, lab.normLow, lab.min];
-
-  return `
-    <svg viewBox="0 0 ${W} ${H}" width="100%" height="172" style="display:block" aria-label="Grafik tren ${esc(lab.name)}">
-      <defs>
-        <linearGradient id="ahTrendFill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#6B0F22" stop-opacity="0.16"/>
-          <stop offset="100%" stop-color="#6B0F22" stop-opacity="0.01"/>
-        </linearGradient>
-      </defs>
-
-      <!-- Apple Health Soft Normal Target Band -->
-      <rect x="${padL}" y="${normTop.toFixed(1)}" width="${plotW}" height="${normH.toFixed(1)}" rx="6" fill="rgba(20, 83, 45, 0.08)"/>
-      <text x="${padL + 8}" y="${(normTop + 13).toFixed(1)}" font-size="10" font-weight="700" fill="#14532D" opacity="0.85">Rentang Normal</text>
-
-      <!-- Whisper-clean horizontal guides + Apple Health RIGHT-aligned Y-axis labels -->
-      ${ticks.map((t) => {
-        const y = yOf(t).toFixed(1);
-        return `
-          <line x1="${padL}" y1="${y}" x2="${padL + plotW}" y2="${y}" stroke="#EAE4E6" stroke-width="1" stroke-dasharray="3 3"/>
-          <text x="${padL + plotW + 8}" y="${(Number(y) + 3.5).toFixed(1)}" font-size="10.5" fill="#766D70" font-variant-numeric="tabular-nums">${t}</text>
-        `;
-      }).join("")}
-
-      <!-- Smooth Area + Trend Line -->
-      <path d="${areaD}" fill="url(#ahTrendFill)"/>
-      <path d="${pathD}" fill="none" stroke="#6B0F22" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-
-      <!-- Plotted Historical Dots + Latest Highlight -->
-      ${pts.map((p, idx) => {
-        const isLast = idx === pts.length - 1;
-        return `
-          ${isLast ? `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="9" fill="rgba(107, 15, 34, 0.14)"/>` : ""}
-          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isLast ? 5 : 4}" fill="${isLast ? "#6B0F22" : "#FFFFFF"}" stroke="#6B0F22" stroke-width="2.2"/>
-          <text x="${p.x.toFixed(1)}" y="${(p.y - 10).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="${isLast ? "800" : "600"}" fill="${isLast ? "#6B0F22" : "#5C5456"}">${p.val}</text>
-          <text x="${p.x.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10.5" font-weight="${isLast ? "700" : "500"}" fill="${isLast ? "#181516" : "#766D70"}">${esc(p.label)}</text>
-        `;
-      }).join("")}
-    </svg>
-  `;
 }
 
 function renderPatientMedicalHistory(mount) {
@@ -4393,25 +4450,35 @@ function renderPatientBookingAndBilling(mount) {
     try {
       const mode = document.getElementById("pbMode").value;
       const modePrefix = mode === "MCU" ? "[MCU Eksekutif] " : mode === "TELEMED" ? "[Telemedicine Video] " : "";
-      const famPrefix = fam.id !== "SELF" ? `[Profil: ${fam.displayName}] ` : "";
       const res = await api("/api/encounters", {
         method: "POST",
         body: {
+          patientId: fam.displayRm,
           scheduleId: document.getElementById("pbSched").value,
           payerType: document.getElementById("pbPayer").value,
-          chiefComplaint: `${modePrefix}${famPrefix}${document.getElementById("pbComp").value}`.trim(),
+          chiefComplaint: `${modePrefix}${document.getElementById("pbComp").value}`.trim(),
         },
       });
       state.preselectedClinicId = null;
       await refreshRoleData();
       state.activeTab = "home";
+      state.patientSelectedEncId = res.data.encounterId;
       renderRoleTabs();
       setBanner(true, `Reservasi berhasil. Nomor antrean Anda: ${res.data.queueNumber}. Silakan lakukan Check-In saat tiba di loket.`);
+      openTicketModal(res.data, { isConfirmation: true });
     } catch (err) { setBanner(false, err.message); }
   };
 
   mount.querySelectorAll(".pat-pay-btn").forEach((b) => {
-    b.onclick = () => { state.confirmKey = `PPAY-${b.dataset.id}`; renderPatientBookingAndBilling(mount); };
+    b.onclick = () => {
+      const method = document.getElementById("patPayMethod")?.value || "QRIS";
+      if (method === "QRIS" || method === "VA") {
+        openQrisModal(b.dataset.id, method);
+        return;
+      }
+      state.confirmKey = `PPAY-${b.dataset.id}`;
+      renderPatientBookingAndBilling(mount);
+    };
   });
   mount.querySelectorAll(".clear-pat-confirm-btn").forEach((b) => {
     b.onclick = () => { state.confirmKey = null; renderPatientBookingAndBilling(mount); };
@@ -4537,6 +4604,290 @@ function showAuthFeedback(ok, msg) {
   document.getElementById("authFeedbackMsg").textContent = msg;
 }
 
+let lastTicketTrigger = null;
+
+function openTicketModal(encOrId, opts = {}) {
+  const modal = document.getElementById("ticketModal");
+  const body = document.getElementById("ticketModalBody");
+  if (!modal || !body) return;
+  const enc = typeof encOrId === "string"
+    ? state.cache.encounters.find((e) => e.encounterId === encOrId)
+    : encOrId;
+  if (!enc) return;
+  lastTicketTrigger = opts.trigger || document.activeElement;
+  const fam = getActiveFamilyProfile();
+  const isEn = state.lang === "en";
+  const isCancelled = enc.status === "CANCELLED";
+  const canResched = enc.status === "BOOKED" || enc.status === "CHECKED_IN";
+  const titleText = isCancelled
+    ? (isEn ? "Visit Cancelled" : "Kunjungan Dibatalkan")
+    : opts.isConfirmation
+      ? (isEn ? "Appointment confirmed" : "Jadwal terkonfirmasi")
+      : (isEn ? "Digital Visit Ticket" : "Tiket Kunjungan Digital");
+  const subText = isCancelled
+    ? (isEn ? "This queue ticket is no longer active." : "Nomor antrean ini sudah dibatalkan dan kuota telah dikembalikan.")
+    : (isEn ? "Present this pass at reception check-in." : "Tunjukkan tiket ini saat daftar ulang di anjungan atau loket.");
+
+  body.innerHTML = `
+    <div class="tactile-modal-top">
+      <div class="tactile-confirm-badge">
+        <span class="tactile-check-disc" style="${isCancelled ? "background:#FEE2E2;color:#991B1B" : ""}" aria-hidden="true">
+          ${isCancelled
+            ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+            : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'}
+        </span>
+        <div>
+          <h2 id="ticketModalTitle" class="tactile-modal-title">${esc(titleText)}</h2>
+          <p class="tactile-modal-sub">${esc(subText)}</p>
+        </div>
+      </div>
+      <button type="button" id="closeTicketModalBtn" class="btn-icon-round" aria-label="${esc(isEn ? "Close ticket dialog" : "Tutup tiket kunjungan")}">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    ${renderTactileTicketHtml(enc, fam)}
+
+    <div class="tactile-pass-actions">
+      <button type="button" id="saveTicketIcsBtn" class="btn-primary">
+        ${ICONS.calendar}
+        <span>${isEn ? "Save to Calendar (.ics)" : "Simpan ke Kalender"}</span>
+      </button>
+      <div class="tactile-sub-actions">
+        ${canResched ? `<button type="button" id="reschedFromTicketBtn" class="btn-utility">${ICONS.calendar}<span>${isEn ? "Reschedule" : "Ubah Jadwal"}</span></button>` : ""}
+        <button type="button" id="printTicketPassBtn" class="btn-utility">
+          ${ICONS.printer}
+          <span>${isEn ? "Print Ticket" : "Cetak Tiket"}</span>
+        </button>
+        <button type="button" id="doneTicketModalBtn" class="tactile-done-btn">${isEn ? "Done" : "Selesai"}</button>
+      </div>
+    </div>
+  `;
+
+  modal.hidden = false;
+  document.getElementById("closeTicketModalBtn")?.addEventListener("click", closeTicketModal);
+  document.getElementById("doneTicketModalBtn")?.addEventListener("click", closeTicketModal);
+  document.getElementById("saveTicketIcsBtn")?.addEventListener("click", () => downloadTicketIcs(enc));
+  document.getElementById("reschedFromTicketBtn")?.addEventListener("click", () => {
+    closeTicketModal();
+    openRescheduleModal(enc.encounterId);
+  });
+  document.getElementById("printTicketPassBtn")?.addEventListener("click", () => {
+    const meta = formatTicketVisitMeta(enc);
+    printDocumentHtml(`Fons Vitae Foundation · Tiket Antrean ${enc.queueNumber}`, `
+      <p><strong>No. Antrean:</strong> ${esc(enc.queueNumber)} (${esc(meta.refCode)})</p>
+      <p><strong>Pasien:</strong> ${esc(enc.patientName || fam.displayName)} (${esc(enc.patientId || fam.displayRm)})</p>
+      <p><strong>Poliklinik &amp; Dokter:</strong> ${esc(enc.clinicName)} · ${esc(enc.doctorName)}</p>
+      <p><strong>Jadwal &amp; Lokasi:</strong> ${esc(meta.dateLabel)} · ${esc(meta.heroTime)} · ${esc(meta.room)}</p>
+      <p><strong>Penjamin:</strong> ${esc(enc.payerType || "UMUM")}</p>
+    `);
+  });
+  document.getElementById("closeTicketModalBtn")?.focus();
+}
+
+function closeTicketModal() {
+  const modal = document.getElementById("ticketModal");
+  if (!modal || modal.hidden) return;
+  modal.hidden = true;
+  if (lastTicketTrigger && typeof lastTicketTrigger.focus === "function") {
+    lastTicketTrigger.focus();
+  }
+  lastTicketTrigger = null;
+}
+
+function openRescheduleModal(encounterId) {
+  const modal = document.getElementById("rescheduleModal");
+  const body = document.getElementById("rescheduleModalBody");
+  const enc = state.cache.encounters.find((e) => e.encounterId === encounterId);
+  if (!modal || !body || !enc) return;
+  const isEn = state.lang === "en";
+  const options = state.cache.schedules
+    .filter((s) => s.active !== false && s.scheduleId !== enc.scheduleId && s.quotaRemaining > 0)
+    .map((s) => `<option value="${esc(s.scheduleId)}">${esc(s.clinicName)} · ${esc(s.doctorName)} (${esc(s.session)} · Sisa ${s.quotaRemaining})</option>`)
+    .join("");
+
+  body.innerHTML = `
+    <div class="modal-head">
+      <div>
+        <p class="hero-eyebrow" style="margin-bottom:4px">${isEn ? "Atomic Quota Transfer" : "Transfer Kuota Otomatis"}</p>
+        <h2 id="reschedModalTitle" class="section-title">${isEn ? "Reschedule Visit" : "Ubah Jadwal Kunjungan"} (${esc(enc.queueNumber)})</h2>
+      </div>
+      <button type="button" id="closeReschedModalBtn" class="btn-icon-round" aria-label="Tutup dialog ubah jadwal">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <p class="section-sub" style="margin-top:8px">Jadwal saat ini: <strong>${esc(enc.clinicName)}</strong> · ${esc(enc.doctorName)}</p>
+    <form id="rescheduleForm" class="form-stack" style="margin-top:12px">
+      <div class="field">
+        <label for="reschedNewSched">${isEn ? "Select New Clinic & Schedule" : "Pilih Poliklinik & Jadwal Tujuan"}</label>
+        <select id="reschedNewSched" required>${options}</select>
+      </div>
+      <div class="field">
+        <label for="reschedReason">${isEn ? "Reason (optional)" : "Alasan Perubahan (opsional)"}</label>
+        <input id="reschedReason" type="text" placeholder="Contoh: Menyesuaikan jadwal sore" />
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px">
+        <button type="button" id="cancelReschedBtn" class="btn-secondary">${esc(t("cancel_btn"))}</button>
+        <button type="submit" class="btn-primary">${isEn ? "Confirm Reschedule" : "Simpan Jadwal Baru"}</button>
+      </div>
+    </form>
+  `;
+  modal.hidden = false;
+  document.getElementById("closeReschedModalBtn").onclick = closeRescheduleModal;
+  document.getElementById("cancelReschedBtn").onclick = closeRescheduleModal;
+  document.getElementById("rescheduleForm").onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await api(`/api/encounters/${enc.encounterId}/reschedule`, {
+        method: "POST",
+        body: {
+          newScheduleId: document.getElementById("reschedNewSched").value,
+          reason: document.getElementById("reschedReason").value.trim() || "Perubahan jadwal pasien",
+        },
+      });
+      closeRescheduleModal();
+      await refreshRoleData();
+      state.patientSelectedEncId = res.data.encounterId;
+      renderRoleTabs();
+      setBanner(true, `Jadwal berhasil diubah ke ${res.data.clinicName}. Nomor antrean baru: ${res.data.queueNumber}.`);
+      openTicketModal(res.data, { isConfirmation: true });
+    } catch (err) {
+      closeRescheduleModal();
+      setBanner(false, err.message);
+    }
+  };
+  document.getElementById("reschedNewSched")?.focus();
+}
+
+function closeRescheduleModal() {
+  const modal = document.getElementById("rescheduleModal");
+  if (modal) modal.hidden = true;
+}
+
+async function openQrisModal(invoiceId, preferredMethod = "QRIS") {
+  const modal = document.getElementById("qrisModal");
+  const body = document.getElementById("qrisModalBody");
+  if (!modal || !body) return;
+  const inv = state.cache.invoices.find((i) => i.invoiceId === invoiceId);
+  if (!inv) return;
+
+  try {
+    const sessionRes = await api(`/api/billing/invoices/${invoiceId}/qris-session`, { method: "POST" });
+    const sess = sessionRes.data;
+    const isEn = state.lang === "en";
+    let remainSec = Number(sess.ttlSec || 900);
+    const fmtTimer = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+
+    body.innerHTML = `
+      <div class="modal-head">
+        <div>
+          <p class="hero-eyebrow" style="margin-bottom:4px">${esc(sess.merchantName)}</p>
+          <h2 id="qrisModalTitle" class="section-title">${isEn ? "Dynamic QRIS Payment" : "Pembayaran QRIS Dinamis"}</h2>
+        </div>
+        <button type="button" id="closeQrisModalBtn" class="btn-icon-round" aria-label="Tutup dialog pembayaran QRIS">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="qris-sheet-box">
+        <span class="qris-countdown" id="qrisCountdown">${isEn ? "Expires in" : "Berlaku"} ${fmtTimer(remainSec)}</span>
+        <div class="qris-qr-frame" aria-label="QRIS ${esc(sess.qrisCode)}">
+          ${brandedQrSvg(sess.qrisCode, { idPrefix: "qrispay", ariaLabel: `QRIS Pembayaran ${sess.invoiceId}` })}
+        </div>
+        <div style="text-align:center">
+          <strong class="num" style="font-size:1.35rem;color:#6B0F22">${fmtRp(sess.amountIdr)}</strong>
+          <div class="field-hint mono">${esc(sess.invoiceId)} · ${esc(inv.drugName || "Konsultasi & Farmasi")}</div>
+        </div>
+        <div class="qris-va-row">
+          <span><strong>VA Alternatif (Mandiri/BCA):</strong> <span class="mono">${esc(sess.vaNumber)}</span></span>
+          <button type="button" id="copyVaBtn" class="btn-utility" style="min-height:36px;padding:4px 10px">Salin</button>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button type="button" id="confirmQrisPayBtn" class="btn-primary">${isEn ? `Confirm ${preferredMethod} Payment` : `Konfirmasi Pembayaran ${preferredMethod}`}</button>
+        <button type="button" id="cancelQrisPayBtn" class="btn-secondary">${esc(t("cancel_btn"))}</button>
+      </div>
+    `;
+
+    modal.hidden = false;
+    if (state.qrisTimer) clearInterval(state.qrisTimer);
+    state.qrisTimer = setInterval(() => {
+      remainSec = Math.max(0, remainSec - 1);
+      const el = document.getElementById("qrisCountdown");
+      if (el) el.textContent = `${isEn ? "Expires in" : "Berlaku"} ${fmtTimer(remainSec)}`;
+      if (remainSec <= 0) clearInterval(state.qrisTimer);
+    }, 1000);
+
+    document.getElementById("closeQrisModalBtn").onclick = closeQrisModal;
+    document.getElementById("cancelQrisPayBtn").onclick = closeQrisModal;
+    document.getElementById("copyVaBtn").onclick = () => {
+      navigator.clipboard?.writeText(sess.vaNumber).catch(() => {});
+      showToast("Virtual Account Disalin", sess.vaNumber);
+    };
+    document.getElementById("confirmQrisPayBtn").onclick = async () => {
+      try {
+        const res = await api(`/api/billing/invoices/${invoiceId}/pay`, {
+          method: "POST",
+          body: { paymentMethod: preferredMethod, tenderedAmountIdr: sess.amountIdr },
+        });
+        if (state.qrisTimer) { clearInterval(state.qrisTimer); state.qrisTimer = null; }
+        await refreshRoleData();
+        renderRoleTabs();
+        renderCurrentPanel();
+        const paid = res.data;
+        body.innerHTML = `
+          <div class="modal-head">
+            <div>
+              <p class="hero-eyebrow" style="color:#14532D;margin-bottom:4px">Pembayaran Lunas</p>
+              <h2 id="qrisModalTitle" class="section-title">Kuitansi Digital Resmi</h2>
+            </div>
+            <button type="button" id="closeQrisDoneBtn" class="btn-icon-round" aria-label="Tutup kuitansi">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <div class="qris-sheet-box">
+            <div class="qris-qr-frame" style="width:154px;height:154px">
+              ${brandedQrSvg(paid.receiptNumber || paid.invoiceId, { idPrefix: "receiptqr", ariaLabel: `QR Kuitansi ${paid.receiptNumber}` })}
+            </div>
+            <strong class="num" style="font-size:1.25rem;color:#14532D">${fmtRp(paid.patientPayableIdr)} · LUNAS</strong>
+            <div class="field-hint mono">No. Kuitansi: ${esc(paid.receiptNumber)} · ${esc(paid.paymentMethod)}</div>
+          </div>
+          <div style="display:flex;gap:10px;justify-content:flex-end">
+            <button type="button" id="printQrisReceiptBtn" class="btn-utility">${ICONS.printer}<span>Cetak</span></button>
+            <button type="button" id="doneQrisReceiptBtn" class="btn-primary">Selesai</button>
+          </div>
+        `;
+        document.getElementById("closeQrisDoneBtn").onclick = closeQrisModal;
+        document.getElementById("doneQrisReceiptBtn").onclick = closeQrisModal;
+        document.getElementById("printQrisReceiptBtn").onclick = () => {
+          printDocumentHtml(`Fons Vitae Foundation · Kuitansi ${paid.receiptNumber}`, `
+            <p><strong>No. Kuitansi:</strong> ${esc(paid.receiptNumber)}</p>
+            <p><strong>Tagihan:</strong> ${esc(paid.invoiceId)} · <strong>Pasien:</strong> ${esc(paid.patientId)}</p>
+            <p><strong>Total Lunas:</strong> ${fmtRp(paid.patientPayableIdr)} (${esc(paid.paymentMethod)})</p>
+          `);
+        };
+        setBanner(true, `Pembayaran berhasil via ${paid.paymentMethod}. Kuitansi digital: ${paid.receiptNumber}.`);
+      } catch (err) {
+        closeQrisModal();
+        setBanner(false, err.message);
+      }
+    };
+    document.getElementById("confirmQrisPayBtn")?.focus();
+  } catch (err) {
+    setBanner(false, err.message);
+  }
+}
+
+function closeQrisModal() {
+  const modal = document.getElementById("qrisModal");
+  if (state.qrisTimer) {
+    clearInterval(state.qrisTimer);
+    state.qrisTimer = null;
+  }
+  if (modal) modal.hidden = true;
+}
+
 function openSecurityModal() {
   if (!state.user) return;
   const modal = document.getElementById("securityModal");
@@ -4565,11 +4916,17 @@ function doLogout() {
     }).catch(() => {});
   }
   closeSecurityModal();
+  closeTicketModal();
+  closeRescheduleModal();
+  closeQrisModal();
   if (state.sse) state.sse.close();
   if (state.queueTimer) clearInterval(state.queueTimer);
   try { sessionStorage.removeItem("fv_token"); } catch {}
   state.token = null;
   state.user = null;
+  state.activeFamilyId = null;
+  state.showOdontogram = false;
+  state.draftOdontogram = {};
   state.queueTimer = null;
   state.lastFeedback = null;
   state.confirmKey = null;
@@ -4600,6 +4957,7 @@ function init() {
       const data = await api("/api/auth/login", { method: "POST", body: { identifier, password } });
       state.token = data.accessToken;
       state.user = data.user;
+      state.activeFamilyId = data.user.patientId || null;
       try { sessionStorage.setItem("fv_token", data.accessToken); } catch {}
       state.lastFeedback = null;
       document.getElementById("authFeedback").hidden = true;
@@ -4658,8 +5016,15 @@ function init() {
   document.getElementById("emergencyModal")?.addEventListener("click", (e) => {
     if (e.target.id === "emergencyModal") closeEmergencyModal();
   });
+
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeEmergencyModal();
+    if (e.key === "Escape") {
+      closeEmergencyModal();
+      closeSecurityModal();
+      closeTicketModal();
+      closeRescheduleModal();
+      closeQrisModal();
+    }
   });
 
   // Single delegated toggle for all password and clinical PIN inputs
@@ -4686,6 +5051,7 @@ function init() {
       api("/api/auth/me")
         .then(async (res) => {
           state.user = res.data;
+          state.activeFamilyId = res.data.patientId || null;
           await refreshRoleData();
           connectSse();
           enterAuthenticatedView();
@@ -4706,8 +5072,14 @@ function init() {
   document.getElementById("securityModal").addEventListener("click", (e) => {
     if (e.target.id === "securityModal") closeSecurityModal();
   });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeSecurityModal();
+  document.getElementById("ticketModal")?.addEventListener("click", (e) => {
+    if (e.target.id === "ticketModal") closeTicketModal();
+  });
+  document.getElementById("rescheduleModal")?.addEventListener("click", (e) => {
+    if (e.target.id === "rescheduleModal") closeRescheduleModal();
+  });
+  document.getElementById("qrisModal")?.addEventListener("click", (e) => {
+    if (e.target.id === "qrisModal") closeQrisModal();
   });
   document.getElementById("changePasswordForm").onsubmit = async (e) => {
     e.preventDefault();

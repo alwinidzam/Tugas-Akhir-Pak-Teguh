@@ -220,12 +220,17 @@ export class PrescriptionRepository {
     return rec ? structuredClone(rec) : null;
   }
 
-  list({ patientId, doctorId, status, includeRaceSeed = false } = {}) {
+  list({ patientId, patientIds, doctorId, status, includeRaceSeed = false } = {}) {
     let rows = Array.from(this.#prescriptions.values());
     if (!includeRaceSeed) {
       rows = rows.filter((r) => !r.prescriptionId.startsWith("RX-RACE-"));
     }
-    if (patientId) rows = rows.filter((r) => r.patientId === patientId);
+    if (Array.isArray(patientIds) && patientIds.length > 0) {
+      const set = new Set(patientIds);
+      rows = rows.filter((r) => set.has(r.patientId));
+    } else if (patientId) {
+      rows = rows.filter((r) => r.patientId === patientId);
+    }
     if (doctorId) rows = rows.filter((r) => r.doctorId === doctorId);
     if (status) rows = rows.filter((r) => r.status === status);
     return rows.map((r) => structuredClone(r));

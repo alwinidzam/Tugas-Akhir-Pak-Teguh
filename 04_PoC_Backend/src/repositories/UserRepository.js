@@ -107,6 +107,7 @@ export class UserRepository {
         email: "pasien@fonsvitae.org",
         nip: "RM-2026-00412",
         patientId: "RM-2026-00412",
+        linkedPatientIds: ["RM-2026-00412", "RM-2026-00416", "RM-2026-00417"],
         fullName: "Ahmad Fauzan",
         role: ROLES.PASIEN,
         unitId: "PATIENT-PORTAL",
@@ -118,6 +119,7 @@ export class UserRepository {
         email: "maya.putri@fonsvitae.org",
         nip: "RM-2026-00413",
         patientId: "RM-2026-00413",
+        linkedPatientIds: ["RM-2026-00413"],
         fullName: "Maya Putri Lestari",
         role: ROLES.PASIEN,
         unitId: "PATIENT-PORTAL",
@@ -146,11 +148,17 @@ export class UserRepository {
   }
 
   #sanitize(user) {
+    const linked = Array.isArray(user.linkedPatientIds)
+      ? [...user.linkedPatientIds]
+      : user.patientId
+        ? [user.patientId]
+        : [];
     return {
       userId: user.userId,
       email: user.email,
       nip: user.nip,
       patientId: user.patientId ?? null,
+      linkedPatientIds: linked,
       fullName: user.fullName,
       role: user.role,
       unitId: user.unitId,
@@ -211,11 +219,13 @@ export class UserRepository {
 
     const prefix = role.slice(0, 3).toUpperCase();
     const userId = `${prefix}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
+    const resolvedPatientId = role === ROLES.PASIEN ? (patientId || `RM-2026-${crypto.randomInt(10000, 99999)}`) : null;
     const record = {
       userId,
       email: normEmail,
       nip: nip?.trim() || userId,
-      patientId: role === ROLES.PASIEN ? (patientId || `RM-2026-${crypto.randomInt(10000, 99999)}`) : null,
+      patientId: resolvedPatientId,
+      linkedPatientIds: resolvedPatientId ? [resolvedPatientId] : [],
       fullName: fullName.trim(),
       role,
       unitId: unitId || (role === ROLES.PASIEN ? "PATIENT-PORTAL" : "GENERAL"),

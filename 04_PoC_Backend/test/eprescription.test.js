@@ -693,4 +693,302 @@ describe("SIMRS Fons Vitae Foundation — 7-Role RBAC, Clinical Safety, FEFO & A
       fs.rmSync(snapFile, { force: true });
     }
   });
+
+  it("Atomic Reschedule Quota Transfer & Duplicate Active Booking Guard (409)", async () => {
+    const { accessToken: patToken } = await login(app.baseUrl, "pasien@fonsvitae.org");
+
+    const schedBefore = (await fetch(`${app.baseUrl}/api/schedules`, { headers: { Authorization: `Bearer ${patToken}` } }).then((r) => r.json())).data;
+    const poliAnakBefore = schedBefore.find((s) => s.scheduleId === "SCH-ANAK-01").quotaUsed;
+    const poliGigiBefore = schedBefore.find((s) => s.scheduleId === "SCH-GIGI-01").quotaUsed;
+
+    // 1. Book Rania Fauzan at Poli Anak
+    const b1 = await fetch(`${app.baseUrl}/api/encounters`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${patToken}` },
+      body: JSON.stringify({ patientId: "RM-2026-00416", scheduleId: "SCH-ANAK-01", chiefComplaint: "Kontrol tumbuh kembang" }),
+    });
+    assert.equal(b1.status, 201);
+    const { data: enc } = await b1.json();
+    assert.ok(enc.ticketCode && enc.ticketCode.includes("-00416"));
+
+    // 2. Duplicate active booking on the same schedule MUST return 409 DUPLICATE_ACTIVE_BOOKING
+    const dup = await fetch(`${app.baseUrl}/api/encounters`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${patToken}` },
+      body: JSON.stringify({ patientId: "RM-2026-00416", scheduleId: "SCH-ANAK-01", chiefComplaint: "Double click" }),
+    });
+    assert.equal(dup.status, 409);
+    const dupJson = await dup.json();
+    assert.equal(dupJson.error, "DUPLICATE_ACTIVE_BOOKING");
+
+    // 3. Atomic reschedule from SCH-ANAK-01 -> SCH-GIGI-01 restores old quota and increments new quota
+    const resched = await fetch(`${app.baseUrl}/api/encounters/${enc.encounterId}/reschedule`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${patToken}` },
+      body: JSON.stringify({ newScheduleId: "SCH-GIGI-01", reason: "Pindah jadwal sore" }),
+    });
+    assert.equal(resched.status, 200);
+    const { data: moved } = await resched.json();
+    assert.equal(moved.clinicId, "POLI-GIGI");
+    assert.ok(moved.queueNumber.startsWith("G-"));
+    assert.ok(moved.history.some((h) => h.state === "RESCHEDULED"));
+
+    const schedAfter = (await fetch(`${app.baseUrl}/api/schedules`, { headers: { Authorization: `Bearer ${patToken}` } }).then((r) => r.json())).data;
+    assert.equal(schedAfter.find((s) => s.scheduleId === "SCH-ANAK-01").quotaUsed, poliAnakBefore);
+    assert.equal(schedAfter.find((s) => s.scheduleId === "SCH-GIGI-01").quotaUsed, poliGigiBefore + 1);
+  });
+
+  it("Receptionist QR Ticket Lookup & One-Click Check-In by Code", async () => {
+    const { accessToken: patToken } = await login(app.baseUrl, "pasien@fonsvitae.org");
+    const { accessToken: resToken } = await login(app.baseUrl, "resepsionis@fonsvitae.org");
+
+    const booked = (await fetch(`${app.baseUrl}/api/encounters`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${patToken}` },
+      body: JSON.stringify({ patientId: "RM-2026-00412", scheduleId: "SCH-UMUM-01", chiefComplaint: "Medical check-up" }),
+    }).then((r) => r.json())).data;
+
+    // Lookup by QR ticketCode
+    const lookupRes = await fetch(`${app.baseUrl}/api/encounters/lookup?code=${encodeURIComponent(booked.ticketCode)}`, {
+      headers: { Authorization: `Bearer ${resToken}` },
+    });
+    assert.equal(lookupRes.status, 200);
+    const lookupJson = await lookupRes.json();
+    assert.equal(lookupJson.data.encounterId, booked.encounterId);
+    assert.equal(lookupJson.data.clinicalRecord, null);
+
+    // One-click Check-In by ticketCode
+    const ciRes = await fetch(`${app.baseUrl}/api/encounters/check-in-by-code`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${resToken}` },
+      body: JSON.stringify({ code: booked.ticketCode }),
+    });
+    assert.equal(ciRes.status, 200);
+    const ciJson = await ciRes.json();
+    assert.equal(ciJson.data.status, "CHECKED_IN");
+  });
+
+  it("Consultation-Only Billing Without Rx (READY_FOR_PAYMENT -> Observer Invoice -> Dynamic QRIS -> PAID)", async () => {
+    const { accessToken: resToken } = await login(app.baseUrl, "resepsionis@fonsvitae.org");
+    const { accessToken: nurseToken } = await login(app.baseUrl, "perawat@fonsvitae.org");
+    const { accessToken: docToken } = await login(app.baseUrl, "dokter@fonsvitae.org");
+    const { accessToken: patToken } = await login(app.baseUrl, "pasien@fonsvitae.org");
+
+    const enc = (await fetch(`${app.baseUrl}/api/encounters`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${resToken}` },
+      body: JSON.stringify({ patientId: "RM-2026-00412", scheduleId: "SCH-DALAM-01", autoCheckIn: true }),
+    }).then((r) => r.json())).data;
+
+    await fetch(`${app.baseUrl}/api/encounters/${enc.encounterId}/triage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${nurseToken}` },
+      body: JSON.stringify({ systolicBp: 120, diastolicBp: 80, heartRate: 76, respiratoryRate: 16, temperatureC: 36.6, spo2Pct: 99, weightKg: 68, heightCm: 171 }),
+    });
+
+    // Doctor completes consultation WITHOUT prescription (completeWithoutRx: true)
+    const consultRes = await fetch(`${app.baseUrl}/api/encounters/${enc.encounterId}/consultation`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${docToken}` },
+      body: JSON.stringify({
+        subjective: "Kontrol hasil lab, tidak butuh obat baru",
+        diagnosisCode: "Z00.0",
+        diagnosisName: "Pemeriksaan Medis Umum",
+        labOrders: ["Profil Lipid"],
+        completeWithoutRx: true,
+      }),
+    });
+    assert.equal(consultRes.status, 200);
+    const consultJson = await consultRes.json();
+    assert.equal(consultJson.data.status, "READY_FOR_PAYMENT");
+
+    // Invoice automatically created via ENCOUNTER_BILLABLE_EVENT (75k consult + 65k lab = 140k)
+    const invList = (await fetch(`${app.baseUrl}/api/billing/invoices?patientId=RM-2026-00412`, {
+      headers: { Authorization: `Bearer ${patToken}` },
+    }).then((r) => r.json())).data;
+    const inv = invList.find((i) => i.encounterId === enc.encounterId);
+    assert.ok(inv, "Consultation-only invoice must be generated automatically");
+    assert.equal(inv.prescriptionId, null);
+    assert.equal(inv.totalAmountIdr, 140000);
+
+    // Generate Dynamic QRIS payment session (15-minute TTL)
+    const qrisRes = await fetch(`${app.baseUrl}/api/billing/invoices/${inv.invoiceId}/qris-session`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${patToken}` },
+    });
+    assert.equal(qrisRes.status, 200);
+    const qrisJson = await qrisRes.json();
+    assert.ok(qrisJson.data.qrisCode.startsWith("QRIS-FV-"));
+    assert.equal(qrisJson.data.ttlSec, 900);
+
+    // Pay via QRIS -> encounter transitions READY_FOR_PAYMENT -> PAID
+    const payRes = await fetch(`${app.baseUrl}/api/billing/invoices/${inv.invoiceId}/pay`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${patToken}` },
+      body: JSON.stringify({ paymentMethod: "QRIS", tenderedAmountIdr: inv.patientPayableIdr }),
+    });
+    assert.equal(payRes.status, 200);
+    const encAfter = (await fetch(`${app.baseUrl}/api/encounters?patientId=RM-2026-00412`, {
+      headers: { Authorization: `Bearer ${patToken}` },
+    }).then((r) => r.json())).data.find((e) => e.encounterId === enc.encounterId);
+    assert.equal(encAfter.status, "PAID");
+  });
+
+  it("Linked Family Profile Switching & Strict Cross-Account Anti-IDOR (403)", async () => {
+    const loginData = await login(app.baseUrl, "pasien@fonsvitae.org");
+    const patToken = loginData.accessToken;
+    assert.ok(Array.isArray(loginData.user.familyProfiles));
+    assert.equal(loginData.user.familyProfiles.length, 3);
+
+    // Allowed: book for linked dependent RM-2026-00417 (H. Suryanto, BPJS)
+    const depBook = await fetch(`${app.baseUrl}/api/encounters`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${patToken}` },
+      body: JSON.stringify({ patientId: "RM-2026-00417", scheduleId: "SCH-JANTUNG-01", chiefComplaint: "Kontrol tekanan darah" }),
+    });
+    assert.equal(depBook.status, 201);
+
+    // Allowed: read linked dependent's encounters
+    const depList = await fetch(`${app.baseUrl}/api/encounters?patientId=RM-2026-00417`, {
+      headers: { Authorization: `Bearer ${patToken}` },
+    });
+    assert.equal(depList.status, 200);
+    assert.equal((await depList.json()).data.length, 1);
+
+    // FORBIDDEN (403): reading or booking for unrelated patient RM-2026-00413 (Maya Putri)
+    const idorRead = await fetch(`${app.baseUrl}/api/encounters?patientId=RM-2026-00413`, {
+      headers: { Authorization: `Bearer ${patToken}` },
+    });
+    assert.equal(idorRead.status, 403);
+
+    const idorBook = await fetch(`${app.baseUrl}/api/encounters`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${patToken}` },
+      body: JSON.stringify({ patientId: "RM-2026-00413", scheduleId: "SCH-UMUM-01" }),
+    });
+    assert.equal(idorBook.status, 403);
+  });
+
+  it("Single-Use Ephemeral SSE Ticket (/api/events/ticket) Prevents JWT URL Leakage", async () => {
+    const { accessToken: docToken } = await login(app.baseUrl, "dokter@fonsvitae.org");
+
+    const tRes = await fetch(`${app.baseUrl}/api/events/ticket`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${docToken}` },
+    });
+    assert.equal(tRes.status, 200);
+    const { data: issued } = await tRes.json();
+    assert.ok(issued.ticket && issued.expiresInSec === 30);
+
+    // First use succeeds and streams CONNECTED event
+    const ac = new AbortController();
+    const s1 = await fetch(`${app.baseUrl}/api/events/stream?ticket=${encodeURIComponent(issued.ticket)}`, { signal: ac.signal });
+    assert.equal(s1.status, 200);
+    ac.abort();
+
+    // Reusing the same single-use ticket MUST be rejected (401)
+    const s2 = await fetch(`${app.baseUrl}/api/events/stream?ticket=${encodeURIComponent(issued.ticket)}`);
+    assert.equal(s2.status, 401);
+  });
+
+  it("Strict Operational Clinical PIN Enforcement & 5-Attempt PIN Brute-Force Lockout (429)", async () => {
+    const strictApp = await startTestServer({ allowTestReset: false, enforceClinicalPin: true });
+    try {
+      const { accessToken: docToken } = await login(strictApp.baseUrl, "dokter@fonsvitae.org");
+
+      // Missing clinicalPin MUST be rejected 401 in operational mode
+      const noPin = await fetch(`${strictApp.baseUrl}/api/prescriptions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${docToken}` },
+        body: JSON.stringify({ patientId: "RM-2026-00413", items: [{ drugCode: "DRUG-PARA-500", qty: 5, dosage: "3x1" }] }),
+      });
+      assert.equal(noPin.status, 401);
+
+      // 4 more invalid PIN attempts (total 5 failures) -> 6th attempt locked 429 TOO_MANY_PIN_ATTEMPTS
+      for (let i = 0; i < 4; i++) {
+        const bad = await fetch(`${strictApp.baseUrl}/api/prescriptions`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${docToken}` },
+          body: JSON.stringify({ patientId: "RM-2026-00413", clinicalPin: "000000", items: [{ drugCode: "DRUG-PARA-500", qty: 5, dosage: "3x1" }] }),
+        });
+        assert.equal(bad.status, 401);
+      }
+
+      const locked = await fetch(`${strictApp.baseUrl}/api/prescriptions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${docToken}` },
+        body: JSON.stringify({ patientId: "RM-2026-00413", clinicalPin: "123456", items: [{ drugCode: "DRUG-PARA-500", qty: 5, dosage: "3x1" }] }),
+      });
+      assert.equal(locked.status, 429);
+      const lockedJson = await locked.json();
+      assert.equal(lockedJson.error, "TOO_MANY_PIN_ATTEMPTS");
+    } finally {
+      await strictApp.close();
+    }
+  });
+
+  it("Paediatric CDSS Dose Block, 32-Tooth FDI Odontogram & IBS WHO Surgical Safety Checklist", async () => {
+    const { accessToken: docToken } = await login(app.baseUrl, "dokter@fonsvitae.org");
+    const { accessToken: nurseToken } = await login(app.baseUrl, "perawat@fonsvitae.org");
+    const { accessToken: resToken } = await login(app.baseUrl, "resepsionis@fonsvitae.org");
+
+    // 1. Paediatric CDSS blocks adult Amoxicillin 500mg for 8yo / 24kg child RM-2026-00416
+    const pedBlocked = await fetch(`${app.baseUrl}/api/prescriptions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${docToken}` },
+      body: JSON.stringify({
+        patientId: "RM-2026-00416",
+        items: [{ drugCode: "DRUG-AMOX-500", qty: 10, dosage: "3x1" }],
+      }),
+    });
+    assert.equal(pedBlocked.status, 422);
+    const pedJson = await pedBlocked.json();
+    assert.equal(pedJson.error, "PAEDIATRIC_DOSE_WARNING");
+    assert.equal(pedJson.details.riskLevel, "BLOCKED");
+
+    // 2. Doctor saves 32-Tooth FDI Odontogram in CPPT/SOAP consultation
+    const dentalEnc = (await fetch(`${app.baseUrl}/api/encounters`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${resToken}` },
+      body: JSON.stringify({ patientId: "RM-2026-00412", scheduleId: "SCH-DALAM-01", autoCheckIn: true }),
+    }).then((r) => r.json())).data;
+    await fetch(`${app.baseUrl}/api/encounters/${dentalEnc.encounterId}/triage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${nurseToken}` },
+      body: JSON.stringify({ systolicBp: 120, diastolicBp: 78, heartRate: 76, respiratoryRate: 16, temperatureC: 36.6, spo2Pct: 99, weightKg: 68, heightCm: 171 }),
+    });
+    const odontoRes = await fetch(`${app.baseUrl}/api/encounters/${dentalEnc.encounterId}/consultation`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${docToken}` },
+      body: JSON.stringify({
+        subjective: "Nyeri geraham kanan bawah",
+        diagnosisCode: "K02.1",
+        diagnosisName: "Karies Dentin Gigi 46",
+        odontogram: { "46": "CARIES", "16": "FILLED", "28": "MISSING" },
+      }),
+    });
+    assert.equal(odontoRes.status, 200);
+    const odontoJson = await odontoRes.json();
+    assert.equal(odontoJson.data.clinicalRecord.odontogram["46"], "CARIES");
+    assert.equal(odontoJson.data.clinicalRecord.odontogram["16"], "FILLED");
+
+    // 3. IBS WHO Surgical Safety Checklist sign-off auto-advances surgery status
+    const ibsList = (await fetch(`${app.baseUrl}/api/hospital/surgery`, {
+      headers: { Authorization: `Bearer ${nurseToken}` },
+    }).then((r) => r.json())).data;
+    assert.equal(ibsList.length, 3);
+
+    const signOutRes = await fetch(`${app.baseUrl}/api/hospital/surgery/IBS-2026-01/checklist`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${nurseToken}` },
+      body: JSON.stringify({
+        phase: "signOut",
+        checks: { instrumentCountCorrect: true, specimenLabeled: true, recoveryPlanConfirmed: true },
+      }),
+    });
+    assert.equal(signOutRes.status, 200);
+    const signOutJson = await signOutRes.json();
+    assert.equal(signOutJson.data.status, "RECOVERY");
+    assert.ok(signOutJson.data.whoChecklist.signOut.signedAt);
+  });
 });

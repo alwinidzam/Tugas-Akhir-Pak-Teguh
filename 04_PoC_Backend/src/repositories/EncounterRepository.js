@@ -6,6 +6,7 @@ export const ENCOUNTER_STATES = Object.freeze({
   CHECKED_IN: "CHECKED_IN",
   TRIAGE_DONE: "TRIAGE_DONE",
   IN_CONSULTATION: "IN_CONSULTATION",
+  READY_FOR_PAYMENT: "READY_FOR_PAYMENT",
   PHARMACY_REVIEW: "PHARMACY_REVIEW",
   NEEDS_CLARIFICATION: "NEEDS_CLARIFICATION",
   DISPENSED: "DISPENSED",
@@ -19,7 +20,13 @@ const ALLOWED_TRANSITIONS = Object.freeze({
   [ENCOUNTER_STATES.BOOKED]: [ENCOUNTER_STATES.CHECKED_IN, ENCOUNTER_STATES.CANCELLED, ENCOUNTER_STATES.NO_SHOW],
   [ENCOUNTER_STATES.CHECKED_IN]: [ENCOUNTER_STATES.TRIAGE_DONE, ENCOUNTER_STATES.CANCELLED, ENCOUNTER_STATES.NO_SHOW],
   [ENCOUNTER_STATES.TRIAGE_DONE]: [ENCOUNTER_STATES.IN_CONSULTATION, ENCOUNTER_STATES.CANCELLED],
-  [ENCOUNTER_STATES.IN_CONSULTATION]: [ENCOUNTER_STATES.PHARMACY_REVIEW, ENCOUNTER_STATES.PAID, ENCOUNTER_STATES.COMPLETED],
+  [ENCOUNTER_STATES.IN_CONSULTATION]: [
+    ENCOUNTER_STATES.PHARMACY_REVIEW,
+    ENCOUNTER_STATES.READY_FOR_PAYMENT,
+    ENCOUNTER_STATES.PAID,
+    ENCOUNTER_STATES.COMPLETED,
+  ],
+  [ENCOUNTER_STATES.READY_FOR_PAYMENT]: [ENCOUNTER_STATES.PAID, ENCOUNTER_STATES.COMPLETED, ENCOUNTER_STATES.CANCELLED],
   [ENCOUNTER_STATES.PHARMACY_REVIEW]: [ENCOUNTER_STATES.NEEDS_CLARIFICATION, ENCOUNTER_STATES.DISPENSED],
   [ENCOUNTER_STATES.NEEDS_CLARIFICATION]: [ENCOUNTER_STATES.PHARMACY_REVIEW, ENCOUNTER_STATES.CANCELLED],
   [ENCOUNTER_STATES.DISPENSED]: [ENCOUNTER_STATES.PAID, ENCOUNTER_STATES.COMPLETED, ENCOUNTER_STATES.CANCELLED],
@@ -62,6 +69,12 @@ const CLINIC_QUEUE_PREFIX = Object.freeze({
   "POLI-ORTO": "R",
 });
 
+function makeTicketCode(queueNumber, patientId) {
+  const q = String(queueNumber || "Q000").replace(/[^A-Z0-9]/gi, "").toUpperCase();
+  const suffix = String(patientId || "00000").replace(/[^A-Z0-9]/gi, "").slice(-5).toUpperCase();
+  return `${q}-${suffix}`;
+}
+
 export class EncounterRepository {
   #patients = new Map();
   #clinics = new Map();
@@ -70,6 +83,7 @@ export class EncounterRepository {
   #inpatientBeds = [];
   #igdCases = [];
   #diagnosticOrders = [];
+  #surgeryCases = [];
   #queueSeq = 43;
 
   constructor() {
@@ -336,11 +350,64 @@ export class EncounterRepository {
       { orderId: "LIS-2026-904", modality: "Laboratorium (LIS)", patientId: "RM-2026-00414", patientName: "Elena Vance", testName: "Troponin-I & EKG 12-Lead", summary: "Troponin-I < 0.01 ng/mL (Negatif), irama sinus normal 74 bpm", flag: "NORMAL", status: "VERIFIED", verifiedBy: "dr. Bima Pramudya, Sp.JP(K)", updatedAt: "2026-12-04T03:05:00.000Z" },
     ];
 
+    this.#surgeryCases = [
+      {
+        caseId: "IBS-2026-01",
+        room: "OK 1 · Bedah Sentral",
+        patientId: "RM-2026-00415",
+        patientName: "H. Bambang Sutrisno",
+        procedure: "Laparoskopi Kolesistektomi Elektif",
+        surgeon: "dr. Agung Santoso, Sp.B",
+        anesthesiologist: "dr. Raka Pradipta, Sp.An",
+        scheduledTime: "09:30 WIB",
+        status: "IN_SURGERY",
+        whoChecklist: {
+          signIn: { identityVerified: true, siteMarked: true, anesthesiaSafetyCheck: true, allergyChecked: true, signedBy: "Ns. Dewi Kartika, S.Kep.", signedAt: "2026-12-04T02:15:00.000Z" },
+          timeOut: { teamIntroduced: true, antibioticProphylaxis: true, criticalStepsReviewed: true, imagingDisplayed: true, signedBy: "dr. Agung Santoso, Sp.B", signedAt: "2026-12-04T02:32:00.000Z" },
+          signOut: { instrumentCountCorrect: false, specimenLabeled: false, recoveryPlanConfirmed: false, signedBy: null, signedAt: null },
+        },
+      },
+      {
+        caseId: "IBS-2026-02",
+        room: "OK 2 · Ortopedi",
+        patientId: "RM-2026-00417",
+        patientName: "H. Suryanto",
+        procedure: "Artroskopi Meniskus Lutut Kanan",
+        surgeon: "dr. Kevin Pratama, Sp.OT",
+        anesthesiologist: "dr. Raka Pradipta, Sp.An",
+        scheduledTime: "11:00 WIB",
+        status: "PRE_OP",
+        whoChecklist: {
+          signIn: { identityVerified: true, siteMarked: true, anesthesiaSafetyCheck: false, allergyChecked: true, signedBy: null, signedAt: null },
+          timeOut: { teamIntroduced: false, antibioticProphylaxis: false, criticalStepsReviewed: false, imagingDisplayed: false, signedBy: null, signedAt: null },
+          signOut: { instrumentCountCorrect: false, specimenLabeled: false, recoveryPlanConfirmed: false, signedBy: null, signedAt: null },
+        },
+      },
+      {
+        caseId: "IBS-2026-03",
+        room: "OK 3 · Bedah Minor",
+        patientId: "RM-2026-00414",
+        patientName: "Elena Vance",
+        procedure: "Eksisi Lipoma Subkutan Regio Punggung",
+        surgeon: "dr. Agung Santoso, Sp.B",
+        anesthesiologist: "dr. Raka Pradipta, Sp.An",
+        scheduledTime: "13:30 WIB",
+        status: "SCHEDULED",
+        whoChecklist: {
+          signIn: { identityVerified: false, siteMarked: false, anesthesiaSafetyCheck: false, allergyChecked: false, signedBy: null, signedAt: null },
+          timeOut: { teamIntroduced: false, antibioticProphylaxis: false, criticalStepsReviewed: false, imagingDisplayed: false, signedBy: null, signedAt: null },
+          signOut: { instrumentCountCorrect: false, specimenLabeled: false, recoveryPlanConfirmed: false, signedBy: null, signedAt: null },
+        },
+      },
+    ];
+
     this.#patients.set("RM-2026-00412", {
       patientId: "RM-2026-00412",
       nik: "3320011205900001",
       fullName: "Ahmad Fauzan",
+      relation: "Saya Sendiri",
       birthDate: "1990-05-12",
+      weightKg: 68,
       gender: "L",
       phone: "081234567890",
       payerType: "UMUM",
@@ -352,13 +419,43 @@ export class EncounterRepository {
       patientId: "RM-2026-00413",
       nik: "3320015408950002",
       fullName: "Maya Putri Lestari",
+      relation: "Saya Sendiri",
       birthDate: "1995-08-14",
+      weightKg: 54,
       gender: "P",
       phone: "081398765432",
       payerType: "BPJS",
       bpjsNumber: "0001234567890",
       allergies: [],
       createdAt: "2026-02-02T09:15:00.000Z",
+    });
+    this.#patients.set("RM-2026-00416", {
+      patientId: "RM-2026-00416",
+      nik: "3320015405180006",
+      fullName: "Rania Fauzan",
+      relation: "Anak (8 Thn)",
+      birthDate: "2018-05-14",
+      weightKg: 24,
+      gender: "P",
+      phone: "081234567890",
+      payerType: "UMUM",
+      bpjsNumber: null,
+      allergies: [],
+      createdAt: "2026-02-10T09:00:00.000Z",
+    });
+    this.#patients.set("RM-2026-00417", {
+      patientId: "RM-2026-00417",
+      nik: "3320011002600007",
+      fullName: "H. Suryanto",
+      relation: "Orang Tua (66 Thn)",
+      birthDate: "1960-02-10",
+      weightKg: 68,
+      gender: "L",
+      phone: "081234567891",
+      payerType: "BPJS",
+      bpjsNumber: "0001992847510",
+      allergies: ["Ibuprofen", "NSAID"],
+      createdAt: "2026-02-12T10:00:00.000Z",
     });
 
     // Seed two realistic active encounters so every role immediately sees live hospital data.
@@ -376,6 +473,7 @@ export class EncounterRepository {
     this.#encounters.set("ENC-2026-001", {
       encounterId: "ENC-2026-001",
       queueNumber: "A-041",
+      ticketCode: makeTicketCode("A-041", "RM-2026-00412"),
       patientId: "RM-2026-00412",
       patientName: "Ahmad Fauzan",
       clinicId: "POLI-DALAM",
@@ -424,6 +522,7 @@ export class EncounterRepository {
     this.#encounters.set("ENC-2026-002", {
       encounterId: "ENC-2026-002",
       queueNumber: "A-042",
+      ticketCode: makeTicketCode("A-042", "RM-2026-00413"),
       patientId: "RM-2026-00413",
       patientName: "Maya Putri Lestari",
       clinicId: "POLI-DALAM",
@@ -764,7 +863,10 @@ export class EncounterRepository {
     ];
 
     for (const enc of extraEncounters) {
-      this.#encounters.set(enc.encounterId, enc);
+      this.#encounters.set(enc.encounterId, {
+        ...enc,
+        ticketCode: enc.ticketCode || makeTicketCode(enc.queueNumber, enc.patientId),
+      });
     }
   }
 
@@ -783,7 +885,54 @@ export class EncounterRepository {
       },
       igdCases: this.#igdCases.map((c) => ({ ...c })),
       diagnostics: this.#diagnosticOrders.map((d) => ({ ...d })),
+      surgeryCases: this.#surgeryCases.map((s) => structuredClone(s)),
     };
+  }
+
+  listSurgeryCases() {
+    return this.#surgeryCases.map((s) => structuredClone(s));
+  }
+
+  updateSurgicalChecklist(caseId, { phase, checks = {}, status = null } = {}, actor = "Perawat IBS") {
+    const target = this.#surgeryCases.find((s) => s.caseId === caseId);
+    if (!target) {
+      const err = new Error(`Kasus IBS ${caseId} tidak ditemukan`);
+      err.statusCode = 404;
+      err.code = "SURGERY_NOT_FOUND";
+      throw err;
+    }
+    const validPhases = ["signIn", "timeOut", "signOut"];
+    if (phase && !validPhases.includes(phase)) {
+      const err = new Error("Fase checklist WHO harus signIn, timeOut, atau signOut");
+      err.statusCode = 400;
+      err.code = "VALIDATION_ERROR";
+      throw err;
+    }
+    if (phase) {
+      const section = target.whoChecklist[phase];
+      for (const [k, v] of Object.entries(checks)) {
+        if (k in section && k !== "signedBy" && k !== "signedAt") {
+          section[k] = Boolean(v);
+        }
+      }
+      const boolKeys = Object.keys(section).filter((k) => k !== "signedBy" && k !== "signedAt");
+      const allChecked = boolKeys.every((k) => section[k] === true);
+      if (allChecked) {
+        section.signedBy = actor;
+        section.signedAt = new Date().toISOString();
+      } else {
+        section.signedBy = null;
+        section.signedAt = null;
+      }
+      // Auto-advance surgery case status when WHO phases complete.
+      if (target.whoChecklist.signOut.signedAt) target.status = "RECOVERY";
+      else if (target.whoChecklist.timeOut.signedAt) target.status = "IN_SURGERY";
+      else if (target.whoChecklist.signIn.signedAt) target.status = "PRE_OP";
+    }
+    if (status && ["SCHEDULED", "PRE_OP", "IN_SURGERY", "RECOVERY", "COMPLETED"].includes(String(status).toUpperCase())) {
+      target.status = String(status).toUpperCase();
+    }
+    return structuredClone(target);
   }
 
   updateBedStatus(bedId, status, { patientName, payerType, attending } = {}) {
@@ -922,6 +1071,22 @@ export class EncounterRepository {
       throw err;
     }
 
+    // Prevent accidental double-booking on the exact same schedule while an active BOOKED/CHECKED_IN visit exists.
+    const dupActive = Array.from(this.#encounters.values()).find(
+      (e) =>
+        e.patientId === patient.patientId &&
+        e.scheduleId === schedule.scheduleId &&
+        (e.status === ENCOUNTER_STATES.BOOKED || e.status === ENCOUNTER_STATES.CHECKED_IN),
+    );
+    if (dupActive) {
+      const err = new Error(
+        `Pasien ${patient.fullName} sudah memiliki antrean aktif (${dupActive.queueNumber}) di jadwal ${schedule.clinicName}. Gunakan fitur Ubah Jadwal jika ingin mengganti sesi.`,
+      );
+      err.statusCode = 409;
+      err.code = "DUPLICATE_ACTIVE_BOOKING";
+      throw err;
+    }
+
     const normPayer = payerType ? String(payerType).toUpperCase() : patient.payerType;
     if (normPayer === "BPJS" && autoCheckIn && !sepNumber) {
       const err = new Error("Nomor SEP BPJS wajib diisi saat check-in peserta BPJS");
@@ -948,6 +1113,7 @@ export class EncounterRepository {
     const record = {
       encounterId,
       queueNumber,
+      ticketCode: makeTicketCode(queueNumber, patient.patientId),
       patientId: patient.patientId,
       patientName: patient.fullName,
       clinicId: schedule.clinicId,
@@ -984,6 +1150,93 @@ export class EncounterRepository {
       err.code = "INVALID_STATE_TRANSITION";
       throw err;
     }
+  }
+
+  rescheduleEncounter(encounterId, { newScheduleId, reason = "Perubahan jadwal pasien", actorId }) {
+    const enc = this.#encounters.get(encounterId);
+    if (!enc) {
+      const err = new Error(`Kunjungan ${encounterId} tidak ditemukan`);
+      err.statusCode = 404;
+      err.code = "ENCOUNTER_NOT_FOUND";
+      throw err;
+    }
+    if (enc.status !== ENCOUNTER_STATES.BOOKED && enc.status !== ENCOUNTER_STATES.CHECKED_IN) {
+      const err = new Error(`Kunjungan berstatus ${enc.status} tidak dapat dijadwal ulang`);
+      err.statusCode = 422;
+      err.code = "RESCHEDULE_NOT_ALLOWED";
+      throw err;
+    }
+    if (!newScheduleId || newScheduleId === enc.scheduleId) {
+      const err = new Error("Pilih jadwal dokter atau poliklinik tujuan yang berbeda");
+      err.statusCode = 400;
+      err.code = "VALIDATION_ERROR";
+      throw err;
+    }
+    const targetSchedule = this.#schedules.get(newScheduleId);
+    if (!targetSchedule || !targetSchedule.active) {
+      const err = new Error(`Jadwal tujuan ${newScheduleId} tidak ditemukan atau tidak aktif`);
+      err.statusCode = 404;
+      err.code = "SCHEDULE_NOT_FOUND";
+      throw err;
+    }
+    if (targetSchedule.quotaUsed >= targetSchedule.quotaMax) {
+      const err = new Error(`Kuota ${targetSchedule.doctorName} (${targetSchedule.session}) sudah penuh`);
+      err.statusCode = 409;
+      err.code = "QUOTA_EXCEEDED";
+      throw err;
+    }
+
+    // Atomic quota transfer
+    const oldSchedule = this.#schedules.get(enc.scheduleId);
+    if (oldSchedule && oldSchedule.quotaUsed > 0) oldSchedule.quotaUsed -= 1;
+    targetSchedule.quotaUsed += 1;
+
+    const newClinic = this.#clinics.get(targetSchedule.clinicId);
+    this.#queueSeq += 1;
+    const queuePrefix = CLINIC_QUEUE_PREFIX[targetSchedule.clinicId] || "A";
+    const oldQueue = enc.queueNumber;
+    const oldClinicName = enc.clinicName;
+
+    enc.scheduleId = targetSchedule.scheduleId;
+    enc.clinicId = targetSchedule.clinicId;
+    enc.clinicName = targetSchedule.clinicName;
+    enc.doctorId = targetSchedule.doctorId;
+    enc.doctorName = targetSchedule.doctorName;
+    enc.consultationFeeIdr = newClinic?.consultationFeeIdr ?? enc.consultationFeeIdr;
+    enc.queueNumber = `${queuePrefix}-${String(this.#queueSeq).padStart(3, "0")}`;
+    enc.ticketCode = makeTicketCode(enc.queueNumber, enc.patientId);
+    const now = new Date().toISOString();
+    enc.rescheduledAt = now;
+    enc.history.push({
+      state: "RESCHEDULED",
+      at: now,
+      by: actorId,
+      note: `${oldClinicName} (${oldQueue}) -> ${enc.clinicName} (${enc.queueNumber}): ${String(reason || "").trim()}`,
+    });
+    return this.#cloneEncounter(enc);
+  }
+
+  lookupEncounterByCode(rawCode) {
+    const q = String(rawCode || "").trim().toUpperCase();
+    if (!q) return null;
+    const normalizedQ = q.replace(/^FV-/, "");
+    const all = Array.from(this.#encounters.values());
+    const exact = all.find((e) => {
+      const tc = (e.ticketCode || makeTicketCode(e.queueNumber, e.patientId)).toUpperCase();
+      return (
+        tc === normalizedQ ||
+        tc === q ||
+        e.encounterId.toUpperCase() === q ||
+        e.queueNumber.toUpperCase() === q ||
+        e.queueNumber.replace(/[^A-Z0-9]/gi, "").toUpperCase() === normalizedQ
+      );
+    });
+    if (exact) return this.#cloneEncounter(exact);
+    // Fallback: latest active encounter for matching patientId (No. RM)
+    const byPatient = all
+      .filter((e) => e.patientId.toUpperCase() === q && e.status !== ENCOUNTER_STATES.CANCELLED && e.status !== ENCOUNTER_STATES.NO_SHOW)
+      .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))[0];
+    return byPatient ? this.#cloneEncounter(byPatient) : null;
   }
 
   checkInEncounter(encounterId, { sepNumber, actorId }) {
@@ -1104,6 +1357,14 @@ export class EncounterRepository {
 
     const labOrders = Array.isArray(payload.labOrders) ? payload.labOrders.filter(Boolean) : [];
     const labFeeIdr = labOrders.length * 65000;
+    const odontogram =
+      payload.odontogram && typeof payload.odontogram === "object" && !Array.isArray(payload.odontogram)
+        ? Object.fromEntries(
+            Object.entries(payload.odontogram)
+              .filter(([tooth, cond]) => /^[1-4][1-8]$/.test(tooth) && typeof cond === "string" && cond.trim())
+              .map(([tooth, cond]) => [tooth, cond.trim().toUpperCase()]),
+          )
+        : enc.clinicalRecord?.odontogram || null;
     const now = new Date().toISOString();
     enc.clinicalRecord = {
       doctorId,
@@ -1116,12 +1377,23 @@ export class EncounterRepository {
       diagnosisName: String(payload.diagnosisName).trim(),
       labOrders,
       labFeeIdr,
+      odontogram,
       followUpDate: payload.followUpDate || null,
       sickLeaveDays: Number(payload.sickLeaveDays || 0),
+      completeWithoutRx: Boolean(payload.completeWithoutRx),
       recordedAt: now,
     };
     enc.consultedAt = now;
     enc.history.push({ state: ENCOUNTER_STATES.IN_CONSULTATION, at: now, by: doctorId });
+    if (payload.completeWithoutRx) {
+      enc.status = ENCOUNTER_STATES.READY_FOR_PAYMENT;
+      enc.history.push({
+        state: ENCOUNTER_STATES.READY_FOR_PAYMENT,
+        at: now,
+        by: doctorId,
+        note: "Selesai konsultasi tanpa resep obat (siap pembayaran kasir)",
+      });
+    }
     return this.#cloneEncounter(enc);
   }
 
@@ -1147,10 +1419,15 @@ export class EncounterRepository {
     return enc ? this.#cloneEncounter(enc) : null;
   }
 
-  listEncounters({ clinicId, patientId, statuses, includeClinical = true } = {}) {
+  listEncounters({ clinicId, patientId, patientIds, statuses, includeClinical = true } = {}) {
     let rows = Array.from(this.#encounters.values());
     if (clinicId) rows = rows.filter((e) => e.clinicId === clinicId);
-    if (patientId) rows = rows.filter((e) => e.patientId === patientId);
+    if (Array.isArray(patientIds) && patientIds.length > 0) {
+      const set = new Set(patientIds);
+      rows = rows.filter((e) => set.has(e.patientId));
+    } else if (patientId) {
+      rows = rows.filter((e) => e.patientId === patientId);
+    }
     if (Array.isArray(statuses) && statuses.length > 0) {
       rows = rows.filter((e) => statuses.includes(e.status));
     }
@@ -1202,6 +1479,7 @@ export class EncounterRepository {
       inpatientBeds: this.#inpatientBeds.map((v) => structuredClone(v)),
       igdCases: this.#igdCases.map((v) => structuredClone(v)),
       diagnosticOrders: this.#diagnosticOrders.map((v) => structuredClone(v)),
+      surgeryCases: this.#surgeryCases.map((v) => structuredClone(v)),
     };
   }
 
@@ -1214,6 +1492,7 @@ export class EncounterRepository {
     if (Array.isArray(snap.inpatientBeds)) this.#inpatientBeds = snap.inpatientBeds.map((v) => structuredClone(v));
     if (Array.isArray(snap.igdCases)) this.#igdCases = snap.igdCases.map((v) => structuredClone(v));
     if (Array.isArray(snap.diagnosticOrders)) this.#diagnosticOrders = snap.diagnosticOrders.map((v) => structuredClone(v));
+    if (Array.isArray(snap.surgeryCases)) this.#surgeryCases = snap.surgeryCases.map((v) => structuredClone(v));
     if (Number.isFinite(Number(snap.queueSeq))) this.#queueSeq = Number(snap.queueSeq);
   }
 }

@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 
 export const PRESCRIPTION_DISPENSED_EVENT = "PRESCRIPTION_DISPENSED";
 export const PRESCRIPTION_RETURNED_EVENT = "PRESCRIPTION_RETURNED";
+export const ENCOUNTER_BILLABLE_EVENT = "ENCOUNTER_BILLABLE";
 
 /**
  * BillingObserver (Observer Pattern + Parnas Low Coupling).
@@ -20,6 +21,60 @@ export class BillingObserver {
     this.eventBus.on(PRESCRIPTION_RETURNED_EVENT, (payload) => {
       this.handlePrescriptionReturned(payload);
     });
+    this.eventBus.on(ENCOUNTER_BILLABLE_EVENT, (payload) => {
+      this.handleEncounterBillable(payload);
+    });
+  }
+
+  handleEncounterBillable(payload) {
+    // Avoid duplicate invoice for the same consultation-only encounter.
+    const existing = this.#invoices.find(
+      (inv) => inv.encounterId && inv.encounterId === payload.encounterId && inv.prescriptionId === null && inv.status !== "VOID_RETURNED",
+    );
+    if (existing) return structuredClone(existing);
+    return this.handlePrescriptionDispensed({
+      prescriptionId: null,
+      encounterId: payload.encounterId,
+      patientId: payload.patientId,
+      drugCode: null,
+      drugName: payload.serviceLabel || `Konsultasi ${payload.clinicName || "Poliklinik"}`,
+      qty: 0,
+      items: [],
+      totalAmountIdr: 0,
+      consultationFeeIdr: Number(payload.consultationFeeIdr || 0),
+      labFeeIdr: Number(payload.labFeeIdr || 0),
+      payerType: payload.payerType || "UMUM",
+      sepNumber: payload.sepNumber || null,
+    });
+  }
+
+  createQrisSession(invoiceId) {
+    const inv = this.#byId.get(invoiceId);
+    if (!inv) {
+      const err = new Error(`Tagihan ${invoiceId} tidak ditemukan`);
+      err.statusCode = 404;
+      err.code = "INVOICE_NOT_FOUND";
+      throw err;
+    }
+    if (inv.status === "PAID" || inv.status === "COVERED_BPJS") {
+      const err = new Error(`Tagihan ${invoiceId} sudah lunas`);
+      err.statusCode = 409;
+      err.code = "ALREADY_PAID";
+      throw err;
+    }
+    const ttlSec = 900;
+    const expiresAt = new Date(Date.now() + ttlSec * 1000).toISOString();
+    const checksum = crypto.createHash("sha256").update(`${inv.invoiceId}:${inv.patientPayableIdr}`).digest("hex").slice(0, 6).toUpperCase();
+    const numericSuffix = String(parseInt(checksum, 16) % 100000000).padStart(8, "0");
+    return {
+      invoiceId: inv.invoiceId,
+      amountIdr: inv.patientPayableIdr,
+      merchantName: "RS FONS VITAE FOUNDATION",
+      qrisCode: `QRIS-FV-${inv.invoiceId}-${inv.patientPayableIdr}-${checksum}`,
+      vaNumber: `88080${numericSuffix}`,
+      expiresAt,
+      ttlSec,
+    };
   }
 
   handlePrescriptionDispensed(payload) {
@@ -136,10 +191,14 @@ export class BillingObserver {
     return inv ? structuredClone(inv) : null;
   }
 
-  listInvoices({ patientId } = {}) {
-    const rows = patientId
-      ? this.#invoices.filter((inv) => inv.patientId === patientId)
-      : this.#invoices;
+  listInvoices({ patientId, patientIds } = {}) {
+    let rows = this.#invoices;
+    if (Array.isArray(patientIds) && patientIds.length > 0) {
+      const set = new Set(patientIds);
+      rows = rows.filter((inv) => set.has(inv.patientId));
+    } else if (patientId) {
+      rows = rows.filter((inv) => inv.patientId === patientId);
+    }
     return rows.map((inv) => structuredClone(inv));
   }
 

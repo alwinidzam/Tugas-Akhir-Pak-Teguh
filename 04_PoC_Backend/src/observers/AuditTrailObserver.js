@@ -106,7 +106,11 @@ export class AuditTrailObserver {
     });
     for (const client of this.#sseClients) {
       const roleMatch = targetRoles.length === 0 || targetRoles.includes(client.role);
-      const patientMatch = !targetPatientId || client.role !== "pasien" || client.patientId === targetPatientId;
+      const patientMatch =
+        !targetPatientId ||
+        client.role !== "pasien" ||
+        client.patientId === targetPatientId ||
+        (Array.isArray(client.linkedPatientIds) && client.linkedPatientIds.includes(targetPatientId));
       if (roleMatch && patientMatch) {
         try {
           client.res.write(`event: ${eventType}\ndata: ${payload}\n\n`);

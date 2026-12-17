@@ -177,26 +177,36 @@ export function verifyToken(token, secret, { isRevoked } = {}) {
 /**
  * Extracts and validates Bearer JWT and enforces strict role allowlist.
  */
-export function authenticateRequest(req, secret, allowedRoles = [], { isRevoked } = {}) {
+export function authenticateRequest(req, secret, allowedRoles = [], { isRevoked, consumeSseTicket } = {}) {
   const authHeader = req.headers.authorization;
   let token = "";
+  let claims = null;
   if (authHeader && authHeader.startsWith("Bearer ")) {
     token = authHeader.slice(7).trim();
   } else if (req.url) {
-    // Allow query token ONLY for EventSource (SSE) where browsers cannot set Authorization headers.
+    // Allow ephemeral single-use ticket (preferred) or legacy token ONLY for EventSource (SSE).
     const url = new URL(req.url, "http://127.0.0.1");
     if (url.pathname === "/api/events/stream") {
-      token = (url.searchParams.get("token") || "").trim();
+      const ticket = (url.searchParams.get("ticket") || "").trim();
+      if (ticket && typeof consumeSseTicket === "function") {
+        claims = consumeSseTicket(ticket);
+        if (!claims) {
+          return { ok: false, status: 401, error: "UNAUTHORIZED", message: "Tiket SSE tidak valid atau sudah terpakai" };
+        }
+      } else {
+        token = (url.searchParams.get("token") || "").trim();
+      }
     }
   }
 
-  if (!token) {
-    return { ok: false, status: 401, error: "UNAUTHORIZED", message: "Token autentikasi Bearer tidak ditemukan" };
-  }
-
-  const claims = verifyToken(token, secret, { isRevoked });
   if (!claims) {
-    return { ok: false, status: 401, error: "UNAUTHORIZED", message: "Token JWT tidak valid atau kedaluwarsa" };
+    if (!token) {
+      return { ok: false, status: 401, error: "UNAUTHORIZED", message: "Token autentikasi Bearer tidak ditemukan" };
+    }
+    claims = verifyToken(token, secret, { isRevoked });
+    if (!claims) {
+      return { ok: false, status: 401, error: "UNAUTHORIZED", message: "Token JWT tidak valid atau kedaluwarsa" };
+    }
   }
 
   if (allowedRoles.length > 0 && !allowedRoles.includes(claims.role)) {
@@ -210,6 +220,54 @@ export function authenticateRequest(req, secret, allowedRoles = [], { isRevoked 
   }
 
   return { ok: true, user: claims };
+}
+
+/**
+ * Checks whether a patient account owns or is authorized for targetPatientId (self + linked family).
+ */
+export function isOwnedPatient(user, targetPatientId) {
+  if (!user || !targetPatientId) return false;
+  if (user.patientId === targetPatientId) return true;
+  return Array.isArray(user.linkedPatientIds) && user.linkedPatientIds.includes(targetPatientId);
+}
+
+/**
+ * Short-lived single-use SSE ticket store so EventSource never leaks long-lived Bearer JWTs in URLs.
+ */
+export class SseTicketStore {
+  #tickets = new Map();
+  constructor({ ttlMs = 30_000, maxEntries = 5000 } = {}) {
+    this.ttlMs = ttlMs;
+    this.maxEntries = maxEntries;
+  }
+
+  issue(claims) {
+    const now = Date.now();
+    if (this.#tickets.size >= this.maxEntries) {
+      for (const [k, v] of this.#tickets) {
+        if (now > v.expiresAt) this.#tickets.delete(k);
+      }
+      if (this.#tickets.size >= this.maxEntries) {
+        this.#tickets.delete(this.#tickets.keys().next().value);
+      }
+    }
+    const ticket = crypto.randomBytes(24).toString("base64url");
+    this.#tickets.set(ticket, { claims, expiresAt: now + this.ttlMs });
+    return { ticket, expiresInSec: Math.round(this.ttlMs / 1000) };
+  }
+
+  consume(ticket) {
+    if (typeof ticket !== "string" || !ticket) return null;
+    const rec = this.#tickets.get(ticket);
+    if (!rec) return null;
+    this.#tickets.delete(ticket);
+    if (Date.now() > rec.expiresAt) return null;
+    return rec.claims;
+  }
+
+  clear() {
+    this.#tickets.clear();
+  }
 }
 
 /**
@@ -257,6 +315,10 @@ export class LoginRateLimiter {
 
   reset(key) {
     this.#attempts.delete(key);
+  }
+
+  resetAll() {
+    this.#attempts.clear();
   }
 }
 

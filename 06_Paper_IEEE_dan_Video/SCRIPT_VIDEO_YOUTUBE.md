@@ -38,8 +38,8 @@
 | :--- | :---: | :--- |
 | **Thalia Alfi Wahab** *(Narator VO)* | `251240001658` | Analisis Kebutuhan (`SRS IEEE 29148 v1.1`), Use Case, RTM, Paper IEEE & Pengisi Suara |
 | **Muhammad Alwi Nidzam** | `251240001589` | Arsitektur `ISO/IEC/IEEE 42010`, 3 Pilar David Parnas & Topologi `5.000 Users` |
-| **Muhammad Azidun Naim** | `251240001639` | Prototipe 48 Layar Figma, Design System V03 & Pengujian UI Web App 7 Peran |
-| **Ahmad Alina Jagad** | `251240001610` | Backend PoC Node.js Stdlib, Uji Integrasi (`7/7 PASS`) & Stress Test JMeter `5.6.3` |
+| **Muhammad Azidun Naim** | `251240001639` | Prototipe 88 Layar Figma (3 Halaman), Design System V03 & Pengujian UI Web App 7 Peran |
+| **Ahmad Alina Jagad** | `251240001610` | Backend PoC Node.js Stdlib, Uji Integrasi (`14/14 PASS`) & Stress Test JMeter `5.6.3` |
 
 ---
 
@@ -59,7 +59,7 @@ Siapkan tepat **4 kelompok jendela** ini sebelum menekan *Start Recording*:
 
 1. **Browser Chrome (Zoom `100%`, 6 Tab Berurutan):**
    - Tab 1 (Paper IEEE PDF, zoom `115%`): [Paper_IEEE_Fons_Vitae_Foundation.pdf](Paper_IEEE_Fons_Vitae_Foundation.pdf)
-   - Tab 2 (Figma 48 Layar UI + DS V03): https://www.figma.com/design/BNoBUkchM5PPx2Num1Hj2G
+   - Tab 2 (Figma 88 Layar UI + DS V03): https://www.figma.com/design/BNoBUkchM5PPx2Num1Hj2G
    - Tab 3 (Web App Live Lokal): http://127.0.0.1:3000 *(jalankan `npm run dev` dulu, lihat Bagian 6.1)*
    - Tab 4 (JMeter Smoke Report, opsional): [results_smoke/report/index.html](../05_Stress_Test/results_smoke/report/index.html)
    - Tab 5 (JMeter Stress Report): [results_stress/report/index.html](../05_Stress_Test/results_stress/report/index.html)
@@ -119,11 +119,11 @@ Siapkan tepat **4 kelompok jendela** ini sebelum menekan *Start Recording*:
 | **03** | 1 · Pembuka & SRS | `01:40 - 03:30` | `01:50` | [scene_03_srs_usecase_rtm_01m50s.webm](video_footage_single_vo/scene_03_srs_usecase_rtm_01m50s.webm) | `SRS v1.1`, 7 peran RBAC+ABAC, Use Case, `UC-04`, NFR, RTM | **SRS 20%** |
 | **04** | 2 · Arsitektur | `03:30 - 04:55` | `01:25` | [scene_04_arsitektur_parnas_01m25s.webm](video_footage_single_vo/scene_04_arsitektur_parnas_01m25s.webm) | Stakeholders IEEE 42010 & Component Diagram 3 Pilar Parnas | **Ars 25%** |
 | **05** | 2 · Arsitektur | `04:55 - 06:05` | `01:10` | [scene_05_interfaces_deployment_01m10s.webm](video_footage_single_vo/scene_05_interfaces_deployment_01m10s.webm) | Tabel Lollipop/Socket & Deployment View `5.000 Users` | **Ars 25%** |
-| **06** | 3 · Figma & Demo | `06:05 - 06:55` | `00:50` | [scene_06_figma_baseline_00m50s.webm](video_footage_single_vo/scene_06_figma_baseline_00m50s.webm) | Figma 48 layar UI: Page 1 DS V03, Page 2 Mobile (21), Page 3 Web (26 + Tablet) | **UI 20%** |
+| **06** | 3 · Figma & Demo | `06:05 - 06:55` | `00:50` | [scene_06_figma_baseline_00m50s.webm](video_footage_single_vo/scene_06_figma_baseline_00m50s.webm) | Figma 88 layar UI (3 halaman): Page 1 DS V03, Page 2 Mobile (40), Page 3 Desktop (48 + Tablet) | **UI 20%** |
 | **07** | 3 · Figma & Demo | `06:55 - 08:15` | `01:20` | [scene_07_live_demo_part1_01m20s.webm](video_footage_single_vo/scene_07_live_demo_part1_01m20s.webm) | **Live Web App (1):** Login, TV, 12 Poli, Pasien, Resepsionis, Perawat | **UI 20%** |
 | **08** | 3 · Figma & Demo | `08:15 - 09:30` | `01:15` | [scene_08_live_demo_part2_01m15s.webm](video_footage_single_vo/scene_08_live_demo_part2_01m15s.webm) | **Live Web App (2):** Dokter, Apoteker, Kasir, Direktur, Admin | **UI 20%** |
-| **09** | 4 · Kode & JMeter | `09:30 - 11:05` | `01:35` | [scene_09_kode_backend_npm_test_01m35s.webm](video_footage_single_vo/scene_09_kode_backend_npm_test_01m35s.webm) | 3 file inti backend Node.js stdlib + output `npm test` `7/7 PASS` | **PoC 20%** |
-| **10** | 4 · Kode & JMeter | `11:05 - 12:00` | `00:55` | [scene_10_stress_test_jmeter_00m55s.webm](video_footage_single_vo/scene_10_stress_test_jmeter_00m55s.webm) | `run_jmeter_tests.ps1`, Smoke `174,41 RPS`, Stress `865,19 RPS` | **Test 15%** |
+| **09** | 4 · Kode & JMeter | `09:30 - 11:05` | `01:35` | [scene_09_kode_backend_npm_test_01m35s.webm](video_footage_single_vo/scene_09_kode_backend_npm_test_01m35s.webm) | Backend Node.js stdlib modular (`src/routes/`) + output `npm test` `14/14 PASS` | **PoC 20%** |
+| **10** | 4 · Kode & JMeter | `11:05 - 12:00` | `00:55` | [scene_10_stress_test_jmeter_00m55s.webm](video_footage_single_vo/scene_10_stress_test_jmeter_00m55s.webm) | `run_jmeter_tests.ps1`, Smoke `950,87 RPS`, Stress `897,29 RPS` | **Test 15%** |
 | **11** | 4 · Kode & JMeter | `12:00 - 12:30` | `00:30` | [scene_11_dashboard_jmeter_00m30s.webm](video_footage_single_vo/scene_11_dashboard_jmeter_00m30s.webm) | **Live Dashboard HTML** Stress & Concurrency (`10 OK / 40 409`) | **Test 15%** |
 | **12** | 5 · Closing | `12:30 - 13:30` | `01:00` | [scene_12_paper_ieee_closing_01m00s.webm](video_footage_single_vo/scene_12_paper_ieee_closing_01m00s.webm) | Paper IEEE 6 halaman (`TABEL I-VIII`) & End Card kredit tim | **Paper 20%** |
 
@@ -294,31 +294,31 @@ Siapkan tepat **4 kelompok jendela** ini sebelum menekan *Start Recording*:
 
 ---
 
-### Scene 06 · Cetak Biru UI/UX Figma 48 Layar UI & Design System V03
+### Scene 06 · Cetak Biru UI/UX Figma 88 Layar UI & Design System V03
 - **Babak:** 3 · Figma & Live Demo (**Bobot UI/UX & PoC 20%**)
 - **Timestamp / Durasi:** `06:05 - 06:55` (`50 detik`)
 - **Video Bisu Siap Dubbing:** [scene_06_figma_baseline_00m50s.webm](video_footage_single_vo/scene_06_figma_baseline_00m50s.webm)
 - **File / Tautan yang Dibuka (jika rekam manual):**
   - Kanvas Figma live: https://www.figma.com/design/BNoBUkchM5PPx2Num1Hj2G
-  - Panduan daftar 48 layar UI: [PANDUAN_FIGMA_MULTIPLATFORM.md](../03_UI_UX/PANDUAN_FIGMA_MULTIPLATFORM.md)
+  - Panduan daftar 88 layar UI: [PANDUAN_FIGMA_MULTIPLATFORM.md](../03_UI_UX/PANDUAN_FIGMA_MULTIPLATFORM.md)
   - Tangkapan layar HD lokal: [DS_design_system.png](../03_UI_UX/screenshots/DS_design_system.png) & folder `03_UI_UX/screenshots/v3_figma_final/`
 
 #### Storyboard Shot-by-Shot
 | Shot | Timestamp | Durasi | Visual di Layar | Aksi Layar / Kursor | Overlay / Audio Cue |
 | :---: | :---: | :---: | :--- | :--- | :--- |
-| `6A` | `06:05 - 06:20` | `15 dtk` | **Page 1 · Design System V03** ([DS_design_system.png](../03_UI_UX/screenshots/DS_design_system.png)) + 35 variabel (`Fons Vitae Tokens`), 18 ikon SVG, Variant Set `Button` & `StatusBadge`. | Sorot kartu palet warna dan komponen RS. | Sebutkan gaya visual *Calm Luxury Clinical Editorial*. |
-| `6B` | `06:20 - 06:37` | `17 dtk` | **Page 2 · Mobile High-End (`390x844`, 21 Layar):** 4 bingkai ponsel (`M1` Login, `M9` Apple Health, `M18` 12 Poliklinik, `M8` CDSS + TTE PIN). | Sapu pandangan dari kiri (`M1`) ke kanan (`M8`). | Sorot tampilan bersih tanpa pilih peran & alur klinis Mobile. |
-| `6C` | `06:37 - 06:55` | `18 dtk` | **Page 3 · Web Portal (`1440x900`, 26 Web + 1 Tablet `820px`):** grid (`W1` Inset Pavilion, `W9` Donut 3-Luminansi, `W15` CDSS 422 Override, `W23` Portal Pasien, `W26` Keamanan Akun). | Tunjukkan sinkronisasi fitur v3, lalu transisi ke Web App live. | Jelaskan Figma 48 layar UI & Design System V03 sudah sinkron 100% dengan Web App live. |
+| `6A` | `06:05 - 06:20` | `15 dtk` | **Page 1 · Design System V03** ([DS_design_system.png](../03_UI_UX/screenshots/DS_design_system.png)) + 35 variabel (`Fons Vitae Tokens`), 74 komponen & variant set `Button`, `StatusBadge`, `Brand/EmblemOriginal`, `Artifact/CustomBrandedQR`. | Sorot kartu palet warna dan komponen RS. | Sebutkan gaya visual *Calm Luxury Clinical Editorial*. |
+| `6B` | `06:20 - 06:37` | `17 dtk` | **Page 2 · Mobile Mode (`390x844`, 40 Layar & State):** bingkai ponsel (`M1` Login, `M12` Tiket QR borderless, `M9` Apple Health, `M18` 12 Poliklinik, `M8` CDSS + TTE PIN). | Sapu pandangan dari kiri (`M1`) ke kanan (`M8`). | Sorot tampilan bersih tanpa pilih peran & alur klinis Mobile. |
+| `6C` | `06:37 - 06:55` | `18 dtk` | **Page 3 · Desktop Mode (`1440x900`, 48 Layar + Tablet `820px`):** grid (`W1` Inset Pavilion, `W1-Register`, `W9` Donut 3-Luminansi, `W15-Clarify`, `W21` IBS WHO, `W23-Booking` QRIS, `W26` Keamanan Akun). | Tunjukkan sinkronisasi fitur v4, lalu transisi ke Web App live. | Jelaskan Figma 88 layar UI (3 halaman) & Design System V03 sudah sinkron 100% dengan Web App live. |
 
 #### Naskah VO Siap Baca (Thalia · 141 kata · ~169 wpm)
-> `[06:05]` Masuk ke tahap ketiga, kami menyusun cetak biru UI/UX multi-platform di **Figma** sebanyak **48 layar antarmuka** beserta satu papan **Design System V03** di Page 1 yang memuat 35 token variabel, 18 ikon vektor, dan komponen RS asli. Gaya visualnya mengusung palet **Warm Alabaster**, putih bersih, aksen **Burgundy**, **Champagne Gold**, dan **Mineral Sage**. `[jeda 0,5 dtk]`
+> `[06:05]` Masuk ke tahap ketiga, kami menyusun cetak biru UI/UX multi-platform di **Figma** sebanyak **88 layar antarmuka** dalam tiga halaman rapi, dimulai dari papan **Design System V03** di Page 1 yang memuat 35 token variabel, 74 komponen, serta logo dan QR kustom tanpa border. Gaya visualnya mengusung palet **Warm Alabaster**, putih bersih, aksen **Burgundy**, **Champagne Gold**, dan **Mineral Sage**. `[jeda 0,5 dtk]`
 >
-> `[06:20]` Di **Page 2 Mobile** berukuran `390 x 844`, terdapat **21 layar**, mulai dari `M1` *Unified Single Login* tanpa pemilih peran, direktori **12 poliklinik**, `M9` riwayat medis bergaya *Apple Health*, hingga panel keamanan akun dan resep dokter. `[jeda 0,5 dtk]`
+> `[06:20]` Di **Page 2 Mobile** berukuran `390 x 844`, terdapat **40 layar**, mulai dari `M1` *Unified Single Login* tanpa pemilih peran, tiket digital QR tanpa bingkai, direktori **12 poliklinik**, `M9` riwayat medis bergaya *Apple Health*, hingga resep dokter. `[jeda 0,5 dtk]`
 >
-> `[06:37]` Di **Page 3 Web**, terdapat **26 layar desktop** `1440 x 900` plus **1 layar adaptif Tablet `820 px`**, mencakup `W1` *Inset Pavilion Login*, *dashboard* **Direktur** dengan donut tiga luminansi kontras tinggi, `W15` blokir CDSS 422, PIN Apoteker 6 digit, hingga portal pasien. Seluruh 48 layar Figma ini sudah sinkron penuh dengan Web App yang kita uji langsung sekarang.
+> `[06:37]` Di **Page 3 Desktop**, terdapat **48 layar desktop** `1440 x 900` plus layar adaptif **Tablet `820 px`**, mencakup `W1` *Inset Pavilion Login*, `W1-Register`, *dashboard* **Direktur**, `W15-Clarify`, Checklist IBS WHO, hingga reservasi `W23-Booking` QRIS. Seluruh 88 layar Figma ini sudah sinkron penuh dengan Web App yang kita uji langsung sekarang.
 
 #### Bekal Pemahaman Thalia
-- **Apa keunggulan Figma versi terbaru ini?** Seluruh temuan audit Web App v3 (strip alur 5 tahap, PIN Apoteker 6 digit, modal Keamanan Akun & cabut sesi JWT, peringatan CDSS 422 + alasan *override*, order Lab/Radiologi `+ Order Penunjang`, layar Tablet 820px, dan donut 3-luminansi kontras tinggi `W9`) sudah dibangun langsung ke dalam **48 layar UI Figma** + **Design System V03** beserta **25 alur prototype**. Jadi saat dosen membandingkan Figma dan Web App live, keduanya 100% konsisten.
+- **Apa keunggulan Figma versi terbaru (v4) ini?** Seluruh temuan audit Web App v4 (strip alur 5 tahap, PIN Apoteker 6 digit, modal Keamanan Akun, klarifikasi resep `v1->v2`, Odontogram 32 gigi FDI, Checklist IBS WHO, tagihan QRIS 15 menit, serta aset emblem & QR tanpa border) sudah dibangun langsung ke dalam **88 layar UI Figma (3 halaman)** + **Design System V03**. Jadi saat dosen membandingkan Figma dan Web App live, keduanya 100% konsisten.
 
 ---
 
@@ -388,7 +388,7 @@ Siapkan tepat **4 kelompok jendela** ini sebelum menekan *Start Recording*:
 
 ---
 
-### Scene 09 · Bedah Kode PoC Backend & Hasil `npm test` (`7/7 PASS`)
+### Scene 09 · Bedah Kode PoC Backend & Hasil `npm test` (`14/14 PASS`)
 - **Babak:** 4 · Kode & JMeter (**Bobot UI/UX & PoC 20%**)
 - **Timestamp / Durasi:** `09:30 - 11:05` (`1 menit 35 detik`)
 - **Video Bisu Siap Dubbing:** [scene_09_kode_backend_npm_test_01m35s.webm](video_footage_single_vo/scene_09_kode_backend_npm_test_01m35s.webm)
@@ -406,7 +406,7 @@ Siapkan tepat **4 kelompok jendela** ini sebelum menekan *Start Recording*:
 | `9B` | `09:42 - 10:10` | `28 dtk` | Kode asli [InventoryRepository.js](../04_PoC_Backend/src/repositories/InventoryRepository.js) dengan sorotan emas pada `class AsyncMutex`, `#stockStore`, `this.#usableQty(record, nowMs)`, `OutOfStockError`, `expiryDate.localeCompare`, dan `isExpired`. | Ikuti baris `24-34` lalu turun ke `250-282`. | Ini bukti kode **Information Hiding + Anti Over-Dispensing + FEFO**. |
 | `9C` | `10:10 - 10:32` | `22 dtk` | Kode asli [EPrescriptionFacade.js](../04_PoC_Backend/src/facades/EPrescriptionFacade.js) dengan sorotan pada `getIdempotentResult`, `reserveAndDeduct`, `etiketId`, `eventBus.emit(PRESCRIPTION_DISPENSED_EVENT)`, dan `returnPrescription` (`CANCELLED`). | Tunjuk alur atas (`dispense`) lalu bawah (`return`). | Ini bukti **Facade Pattern + Kompensasi Retur**. |
 | `9D` | `10:32 - 10:45` | `13 dtk` | Kode asli [BillingObserver.js](../04_PoC_Backend/src/observers/BillingObserver.js) baris `1-36`, sorotan pada baris `1` (`import crypto` saja!) dan `this.eventBus.on(...)`. | Arahkan kursor ke baris paling atas file. | Bukti keras **0 import `InventoryRepository`**. |
-| `9E` | `10:45 - 11:05` | `20 dtk` | Output terminal asli `npm test`: seluruh 7 centang hijau `✔`, `tests 7`, `pass 7`, `fail 0`. | Jika manual, ketik `npm test` dan tunggu hasil hijau muncul. | Baca ringkasan ke-7 skenario dengan tenang. |
+| `9E` | `10:45 - 11:05` | `20 dtk` | Output terminal asli `npm test`: seluruh 14 centang hijau `✔`, `tests 14`, `pass 14`, `fail 0`. | Jika manual, ketik `npm test` dan tunggu hasil hijau muncul. | Baca ringkasan ke-14 suite pengujian dengan tenang. |
 
 #### Naskah VO Siap Baca (Thalia · 235 kata · ~148 wpm)
 > `[09:30]` Sekarang kita buktikan rancangan tadi langsung di sisi **kode backend**. Seluruh *Proof-of-Concept* dibangun murni dengan **Node.js 24 standard library**, tanpa satu pun paket npm pihak ketiga, sehingga ringan dan bebas risiko celah dependensi luar. `[jeda 0,5 dtk]`
@@ -417,7 +417,7 @@ Siapkan tepat **4 kelompok jendela** ini sebelum menekan *Start Recording*:
 >
 > `[10:32]` Ketiga, pada **`BillingObserver.js`**. Perhatikan baris paling atas file: hanya ada `import crypto`, **tidak ada impor `InventoryRepository` sama sekali**. Tagihan dibuat murni dari pendengar event bus. `[jeda 1 dtk]`
 >
-> `[10:45]` Ketika kita jalankan **`npm test`**, seluruh **tujuh skenario uji integrasi otomatis lulus 100 persen**: RBAC tujuh peran, alur rumah sakit *end-to-end*, ABAC Break-Glass dan rantai SHA-256, klarifikasi serta retur kompensasi, *idempotency* dan balapan 50 *thread*, tes regresi 12 poli plus admisi bed dan IGD, hingga pengerasan lock per-resep, retur seed lunas, CDSS duplikat dan DDI lintas resep aktif, logout JWT, header CSP, serta persistensi snapshot JSON.
+> `[10:45]` Ketika kita jalankan **`npm test`**, seluruh **14 suite uji integrasi otomatis lulus 100 persen**: mulai dari RBAC tujuh peran, alur rumah sakit *end-to-end*, ABAC Break-Glass dan rantai SHA-256, klarifikasi serta retur kompensasi, *idempotency* dan balapan 50 *thread*, hingga pemisahan `src/routes/`, tiket SSE 30 detik, lockout PIN 5x, profil keluarga, QRIS, Odontogram FDI, Checklist IBS WHO, dan CDSS dosis pediatrik.
 
 #### Bekal Pemahaman Thalia
 - **Tanda pagar `#` di JavaScript (`#stockStore`, `#usableQty`):** Fitur resmi JavaScript modern agar variabel benar-benar **terkunci privat** di dalam kelas. Kode di file lain bahkan akan ditolak jika memaksa membacanya.
@@ -440,19 +440,19 @@ Siapkan tepat **4 kelompok jendela** ini sebelum menekan *Start Recording*:
 | Shot | Timestamp | Durasi | Visual di Layar | Aksi Layar / Kursor | Overlay / Audio Cue |
 | :---: | :---: | :---: | :--- | :--- | :--- |
 | `10A` | `11:05 - 11:21` | `16 dtk` | Cuplikan terminal [run_jmeter_tests.ps1](../05_Stress_Test/run_jmeter_tests.ps1): perintah CLI non-GUI `-n -t -l -j -e -o` + login dinamis `POST /api/auth/login` untuk suntik token JWT saat runtime. | Sorot flag `-n -t` (mode CLI non-GUI) dan `Invoke-RestMethod` login. | Jelaskan **nol token hardcoded**. |
-| `10B` | `11:21 - 11:39` | `18 dtk` | 4 kartu hasil **Fase 1 Smoke Test (`3 VU / 5s`)**: `781` sampel, `174,41 RPS`, `p95 8,00 ms`, `0,00%` error + diagram alur 5 tahap rantai transaksi **Fase 2 Stress Test**. | Tunjuk kartu smoke lalu ikuti panah `Dokter -> JSON Extractor -> Apoteker -> FEFO -> Billing`. | Tekankan ini transaksi nyata, bukan ping kosong. |
-| `10C` | `11:39 - 12:00` | `21 dtk` | Kiri: grafik HD [jmeter_results_chart.png](../02_Arsitektur/diagrams/jmeter_results_chart.png). Kanan: 3 KPI **Fase 2 Stress Test (`50 VU / 20s`)**: `17.206` permintaan, **`865,19 RPS`**, **`p95 83,00 ms`** (`p99: 111 ms`, `0,00%` error). | Sorot perbandingan `865,19 RPS` terhadap batas wajib `300 RPS`. | Beri penekanan kuat di angka **2,88 kali lipat**. |
+| `10B` | `11:21 - 11:39` | `18 dtk` | 4 kartu hasil **Fase 1 Smoke Test (`3 VU / 5s`)**: `4.645` sampel, `950,87 RPS`, `p95 4,00 ms`, `0,00%` error + diagram alur 5 tahap rantai transaksi **Fase 2 Stress Test**. | Tunjuk kartu smoke lalu ikuti panah `Dokter -> JSON Extractor -> Apoteker -> FEFO -> Billing`. | Tekankan ini transaksi nyata, bukan ping kosong. |
+| `10C` | `11:39 - 12:00` | `21 dtk` | Kiri: grafik HD [jmeter_results_chart.png](../02_Arsitektur/diagrams/jmeter_results_chart.png). Kanan: 3 KPI **Fase 2 Stress Test (`50 VU / 20s`)**: `17.822` permintaan, **`897,29 RPS`**, **`p95 74,00 ms`** (`p99: 83 ms`, `0,00%` error). | Sorot perbandingan `897,29 RPS` terhadap batas wajib `300 RPS`. | Beri penekanan kuat di angka **hampir 3 kali lipat (`2,99x`)**. |
 
 #### Naskah VO Siap Baca (Thalia · 144 kata · ~157 wpm)
 > `[11:05]` Untuk membuktikan performa endpoint kritis secara empiris, kami menjalankan **Apache JMeter 5.6.3** dalam mode **CLI non-GUI** melalui skrip `run_jmeter_tests.ps1`. Skrip ini menyalakan server uji sendiri di port `3000` dan menyuntikkan dua token **JWT dinamis** untuk Dokter dan Apoteker saat runtime, jadi **tidak ada token *hardcoded*** di dalam file JMX. `[jeda 0,5 dtk]`
 >
-> `[11:21]` **Fase pertama** adalah *smoke test* 3 pengguna selama 5 detik untuk memastikan sistem sehat, menghasilkan `781` sampel pada `174,41 RPS`, latensi `p95` `8 milidetik`, dan **nol persen error**. Di bawahnya terlihat rantai uji **fase kedua**: setiap *thread* benar-benar membuat resep sebagai Dokter, mengekstrak `prescriptionId` dari JSON, lalu menebusnya sebagai Apoteker dengan `Idempotency-Key` unik. `[jeda 0,5 dtk]`
+> `[11:21]` **Fase pertama** adalah *smoke test* 3 pengguna selama 5 detik untuk memastikan sistem sehat, menghasilkan `4.645` sampel pada `950,87 RPS`, latensi `p95` `4 milidetik`, dan **nol persen error**. Di bawahnya terlihat rantai uji **fase kedua**: setiap *thread* benar-benar membuat resep sebagai Dokter, mengekstrak `prescriptionId` dari JSON, lalu menebusnya sebagai Apoteker dengan `Idempotency-Key` unik. `[jeda 0,5 dtk]`
 >
-> `[11:39]` Dengan **50 thread serentak tanpa jeda selama 20 detik**, sistem menyelesaikan **17.206 permintaan** dengan throughput **865,19 RPS**, hampir **tiga kali lipat** di atas target minimal `300 RPS`. Latensi **p95 hanya 83 milidetik**, jauh di bawah batas `1.500 milidetik`, dengan **nol persen error**.
+> `[11:39]` Dengan **50 thread serentak tanpa jeda selama 20 detik**, sistem menyelesaikan **17.822 permintaan** dengan throughput **897,29 RPS**, hampir **tiga kali lipat** di atas target minimal `300 RPS`. Latensi **p95 hanya 74 milidetik**, jauh di bawah batas `1.500 milidetik`, dengan **nol persen error**.
 
 #### Bekal Pemahaman Thalia
 - **Kenapa mode CLI non-GUI?** Dokumentasi resmi Apache JMeter melarang stress test dijalankan lewat tampilan GUI karena GUI menghabiskan banyak RAM dan membuat hasil pengukuran tidak akurat.
-- **Apa arti `p95 = 83 ms`?** Dari 100 permintaan yang masuk ke server, **95 permintaan** selesai dalam waktu kurang dari atau sama dengan **83 milidetik** (kurang dari sepersepuluh detik!).
+- **Apa arti `p95 = 74 ms`?** Dari 100 permintaan yang masuk ke server, **95 permintaan** selesai dalam waktu kurang dari atau sama dengan **74 milidetik** (kurang dari sepersepuluh detik!).
 - **Apa arti `RPS`?** *Requests Per Second* = jumlah transaksi yang sanggup dituntaskan server dalam 1 detik.
 
 ---
@@ -470,12 +470,12 @@ Siapkan tepat **4 kelompok jendela** ini sebelum menekan *Start Recording*:
 #### Storyboard Shot-by-Shot
 | Shot | Timestamp | Durasi | Visual di Layar | Aksi Layar / Kursor | Overlay / Audio Cue |
 | :---: | :---: | :---: | :--- | :--- | :--- |
-| `11A` | `12:00 - 12:12` | `12 dtk` | **Live browser:** `results_stress/report/index.html` (`APDEX 1.000`, pie hijau `100% PASS`, tabel `Statistics`: `17206`, `FAIL 0`, `0.00%`, `83.00`, `111.00`, `865.19`). | Scroll halus dari kartu atas ke tabel `Statistics`. | Cocokkan angka tabel dengan ucapan Scene 10. |
+| `11A` | `12:00 - 12:12` | `12 dtk` | **Live browser:** `results_stress/report/index.html` (`APDEX 1.000`, pie hijau `100% PASS`, tabel `Statistics`: `17822`, `FAIL 0`, `0.00%`, `74.00`, `83.00`, `897.29`). | Scroll halus dari kartu atas ke tabel `Statistics`. | Cocokkan angka tabel dengan ucapan Scene 10. |
 | `11B` | `12:12 - 12:24` | `12 dtk` | **Live browser:** `results_concurrency/report/index.html` (hasil 50 thread dilepas serentak dengan `SynchronizingTimer` + jeda I/O `5 ms`). | Scroll halus memperlihatkan rasio `10` sukses vs `40` ditolak `409`. | Ingatkan audiens bahwa `40` error `409` di sini **justru tanda sukses**! |
 | `11C` | `12:24 - 12:30` | `6 dtk` | Kartu ringkasan `overDispensingOccurred: false`: **`10` HTTP 200 OK**, **`40` HTTP 409 Conflict**, **Stok Akhir `0`**, **`10` Invoice Terbit**. | Diam tenang 6 detik agar angka kunci menempel. | Tutup Babak 4 dengan tegas. |
 
 #### Naskah VO Siap Baca (Thalia · 81 kata · ~162 wpm)
-> `[12:00]` Ini adalah bukti langsung **HTML Dashboard resmi Apache JMeter**. Pada laporan *stress test*, terlihat skor **APDEX 1,000**, lingkaran hijau **100 persen lulus**, total `17.206` sampel, dan `865,19` transaksi per detik. `[jeda 0,5 dtk]`
+> `[12:00]` Ini adalah bukti langsung **HTML Dashboard resmi Apache JMeter**. Pada laporan *stress test*, terlihat skor **APDEX 1,000**, lingkaran hijau **100 persen lulus**, total `17.822` sampel, dan `897,29` transaksi per detik. `[jeda 0,5 dtk]`
 >
 > `[12:12]` Selanjutnya pada **uji concurrency**, 50 *thread* Apoteker ditahan oleh **`SynchronizingTimer`** dan dilepas di milidetik yang sama persis untuk berebut **10 unit stok** dengan simulasi jeda I/O `5 milidetik`. `[jeda 0,5 dtk]`
 >
@@ -498,17 +498,17 @@ Siapkan tepat **4 kelompok jendela** ini sebelum menekan *Start Recording*:
 | Shot | Timestamp | Durasi | Visual di Layar | Aksi Layar / Kursor | Overlay / Audio Cue |
 | :---: | :---: | :---: | :--- | :--- | :--- |
 | `12A` | `12:30 - 12:41` | `11 dtk` | Spread **Paper IEEE Halaman 1 & 2** (Abstrak, Pendahuluan, SRS `v1.1`, 7 peran RBAC+ABAC). | Jika manual, gulir halus halaman 1 ke 2. | Mulai merangkum seluruh perjalanan proyek. |
-| `12B` | `12:41 - 12:52` | `11 dtk` | Spread **Paper IEEE Halaman 3 & 4** (IEEE 42010, 3 Pilar Parnas, Gambar 1-4, Figma 48 layar & Web Portal). | Gulir halus halaman 3 ke 4. | Tempo tenang, tidak buru-buru. |
-| `12C` | `12:52 - 13:05` | `13 dtk` | Spread **Paper IEEE Halaman 5 & 6** (tersorot: kode `#usableQty`, `7/7 pass`, **Tabel VI-VIII** termasuk **Tabel VII JMeter `865,19 RPS`**, Kesimpulan & Daftar Pustaka). | Berhenti sejenak pada **Tabel VII** dan **Daftar Pustaka**. | Sampaikan **catatan transparansi PoC**. |
-| `12D` | `13:05 - 13:30` | `25 dtk` | **End Card** layar penuh berlatar paviliun Fons Vitae: 3 kotak capaian (`865,19 RPS`, `0% Over-Dispensing`, `Isolasi Penuh`), salam penutup, dan 4 kartu anggota Kelompok 4 beserta NIM. | Diam tenang hingga video berakhir di `13:30`. | BGM piano pelan *fade in* (`-28 dB`) mulai `13:05`, tahan 2-3 detik setelah salam selesai. |
+| `12B` | `12:41 - 12:52` | `11 dtk` | Spread **Paper IEEE Halaman 3 & 4** (IEEE 42010, 3 Pilar Parnas, Gambar 1-4, Figma 88 layar & Web Portal). | Gulir halus halaman 3 ke 4. | Tempo tenang, tidak buru-buru. |
+| `12C` | `12:52 - 13:05` | `13 dtk` | Spread **Paper IEEE Halaman 5 & 6** (tersorot: kode `#usableQty`, `14/14 pass`, **Tabel VI-VIII** termasuk **Tabel VII JMeter `897,29 RPS`**, Kesimpulan & Daftar Pustaka). | Berhenti sejenak pada **Tabel VII** dan **Daftar Pustaka**. | Sampaikan **catatan transparansi PoC**. |
+| `12D` | `13:05 - 13:30` | `25 dtk` | **End Card** layar penuh berlatar paviliun Fons Vitae: 3 kotak capaian (`897,29 RPS`, `0% Over-Dispensing`, `Isolasi Penuh`), salam penutup, dan 4 kartu anggota Kelompok 4 beserta NIM. | Diam tenang hingga video berakhir di `13:30`. | BGM piano pelan *fade in* (`-28 dB`) mulai `13:05`, tahan 2-3 detik setelah salam selesai. |
 
 #### Naskah VO Siap Baca (Thalia · 132 kata · ~132 wpm)
-> `[12:30]` Seluruh tahapan penelitian mulai dari analisis **SRS versi 1.1**, pemisahan tujuh peran, `[12:41]` arsitektur **ISO/IEC/IEEE 42010**, tiga pilar **David Parnas**, prototipe **48 layar Figma**, hingga demo Web Portal `[12:52]` kami dokumentasikan dalam **Paper IEEE dua kolom sepanjang 6 halaman** ini, lengkap dengan **delapan tabel bernomor urut** termasuk **Tabel VII** hasil uji beban JMeter. Sebagai catatan transparan, angka `865,19 RPS` berasal dari PoC satu *node* dengan penyimpanan *in-memory*, sedangkan skala produksi `5.000 pengguna` dijawab oleh topologi klaster dan **Redis** pada *Deployment View*. `[jeda 1 dtk]`
+> `[12:30]` Seluruh tahapan penelitian mulai dari analisis **SRS versi 1.1**, pemisahan tujuh peran, `[12:41]` arsitektur **ISO/IEC/IEEE 42010**, tiga pilar **David Parnas**, prototipe **88 layar Figma**, hingga demo Web Portal `[12:52]` kami dokumentasikan dalam **Paper IEEE dua kolom sepanjang 6 halaman** ini, lengkap dengan **delapan tabel bernomor urut** termasuk **Tabel VII** hasil uji beban JMeter. Sebagai catatan transparan, angka `897,29 RPS` berasal dari PoC satu *node* dengan penyimpanan *in-memory*, sedangkan skala produksi `5.000 pengguna` dijawab oleh topologi klaster dan **Redis** pada *Deployment View*. `[jeda 1 dtk]`
 >
-> `[13:05]` Singkatnya, tiga masalah utama Opsi B telah terjawab: performa **865,19 RPS** dengan `p95` `83 milidetik`, **nol persen over-dispensing** pada uji 50 *thread*, dan **isolasi penuh** antara stok obat serta *billing*. Mewakili seluruh anggota **Kelompok 4**, saya **Thalia Alfi Wahab** mengucapkan terima kasih atas perhatian Bapak. Mohon maaf bila ada kekurangan. Wassalamualaikum warahmatullahi wabarakatuh.
+> `[13:05]` Singkatnya, tiga masalah utama Opsi B telah terjawab: performa **897,29 RPS** dengan `p95` `74 milidetik`, **nol persen over-dispensing** pada uji 50 *thread*, dan **isolasi penuh** antara stok obat serta *billing*. Mewakili seluruh anggota **Kelompok 4**, saya **Thalia Alfi Wahab** mengucapkan terima kasih atas perhatian Bapak. Mohon maaf bila ada kekurangan. Wassalamualaikum warahmatullahi wabarakatuh.
 
 #### Bekal Pemahaman Thalia
-- **Kenapa menyebut catatan transparan *in-memory* & satu *node*?** Secara ilmiah (standar paper IEEE), penulis yang baik selalu jujur menyebut batasan pengujian. Di laptop kita menguji 1 *node* Node.js *in-memory* (`865,19 RPS`), lalu untuk rumah sakit nyata berskala `5.000 pengguna` solusinya adalah klaster beberapa server + Redis (Redlock) + database relasional terisolasi sesuai *Deployment Diagram*, **tanpa perlu mengubah kontrak `IInventoryLock`**.
+- **Kenapa menyebut catatan transparan *in-memory* & satu *node*?** Secara ilmiah (standar paper IEEE), penulis yang baik selalu jujur menyebut batasan pengujian. Di laptop kita menguji 1 *node* Node.js *in-memory* (`897,29 RPS`), lalu untuk rumah sakit nyata berskala `5.000 pengguna` solusinya adalah klaster beberapa server + Redis (Redlock) + database relasional terisolasi sesuai *Deployment Diagram*, **tanpa perlu mengubah kontrak `IInventoryLock`**.
 
 ---
 
@@ -520,7 +520,7 @@ Siapkan tepat **4 kelompok jendela** ini sebelum menekan *Start Recording*:
 cd "c:\TUGAS AKHIR PAK GUH\04_PoC_Backend"
 npm run dev
 
-# 2. Jalankan uji integrasi di VS Code (Scene 09) -> 7/7 PASS
+# 2. Jalankan uji integrasi di VS Code (Scene 09) -> 14/14 PASS
 npm test
 
 # 3. Matikan server demo dulu (Ctrl+C), lalu jalankan Stress Test JMeter (Scene 10 & 11)
@@ -584,13 +584,13 @@ Video presentasi dan walkthrough proyek akhir mata kuliah Analisis dan Desain Pe
 Dosen Pengampu: Bapak Teguh Tamrin, S.Kom., M.Kom.
 Studi Kasus: Opsi B, Skema 2 - Redesain Arsitektur SIMRS Multi-Platform & Modul E-Prescription Obat (Fons Vitae Foundation - In Vita, Spes.)
 Repositori GitHub: https://github.com/alwinidzam/Tugas-Akhir-Pak-Teguh
-Prototipe Figma (48 Layar UI + DS V03): https://www.figma.com/design/BNoBUkchM5PPx2Num1Hj2G
+Prototipe Figma (88 Layar UI + DS V03): https://www.figma.com/design/BNoBUkchM5PPx2Num1Hj2G
 
 Anggota Kelompok 4:
 1. Thalia Alfi Wahab (251240001658) - SRS IEEE 29148 v1.1, Use Case, RTM, Paper IEEE & Voice-Over
 2. Muhammad Alwi Nidzam (251240001589) - Arsitektur ISO/IEC/IEEE 42010, 3 Pilar David Parnas & Deployment 5.000 Users
-3. Muhammad Azidun Naim (251240001639) - Prototipe 48 Layar Figma, Design System V03 & QA UI 7 Peran
-4. Ahmad Alina Jagad (251240001610) - Backend PoC Node.js Stdlib (7/7 PASS) & Stress Test Apache JMeter 5.6.3
+3. Muhammad Azidun Naim (251240001639) - Prototipe 88 Layar Figma, Design System V03 & QA UI 7 Peran
+4. Ahmad Alina Jagad (251240001610) - Backend PoC Node.js Stdlib (14/14 PASS) & Stress Test Apache JMeter 5.6.3
 
 Daftar Chapter:
 00:00 Pembukaan, Perkenalan Kelompok 4 & Struktur Proyek
@@ -598,11 +598,11 @@ Daftar Chapter:
 01:40 SRS IEEE 29148 v1.1, 7 Peran RBAC+ABAC, Use Case & RTM
 03:30 Arsitektur ISO/IEC/IEEE 42010 & 3 Pilar David Parnas
 04:55 Kontrak Interfaces (Lollipop/Socket) & Deployment 5.000 Users
-06:05 Cetak Biru UI/UX Figma 48 Layar & Design System V03
+06:05 Cetak Biru UI/UX Figma 88 Layar & Design System V03
 06:55 Live Demo Web App (1): Publik, Pasien, Resepsionis & Perawat
 08:15 Live Demo Web App (2): Dokter, Apoteker, Kasir, Direktur & Admin
-09:30 Bedah Kode PoC Backend Node.js Stdlib & Uji Integrasi (7/7 PASS)
-11:05 Stress Test Apache JMeter 5.6.3 (865,19 RPS, p95 83 ms)
+09:30 Bedah Kode PoC Backend Node.js Stdlib & Uji Integrasi (14/14 PASS)
+11:05 Stress Test Apache JMeter 5.6.3 (897,29 RPS, p95 74 ms)
 12:00 Bukti HTML Dashboard JMeter & Uji Concurrency 50 Thread (10 OK / 40 409)
 12:30 Ringkasan Paper IEEE 6 Halaman & Penutup
 ```

@@ -13,7 +13,8 @@
   --fv-burgundy-wash: #FAF2F4;     /* Soft rose-tinted active well */
   --fv-burgundy-soft: #F3E4E8;
   --fv-burgundy-ring: rgba(107, 15, 34, 0.2);
-  --fv-gold: #B89352;              /* Quiet heritage accent */
+  --fv-gold: #D4A553;              /* Quiet decorative heritage accent */
+  --fv-gold-dark: #7D5611;         /* 5.67:1 on #FFFFFF (WCAG AA text/badge) */
   --fv-gold-wash: #FBF6EC;
 
   /* --- Layered Tonal Surfaces (Pinterest Luxury Editorial Standard) --- */
@@ -25,7 +26,7 @@
   /* --- Typography & Ink Hierarchy --- */
   --ink-primary: #181516;          /* 18.14:1 on #FFFFFF */
   --ink-secondary: #5C5456;        /* 7.21:1 on #FFFFFF */
-  --ink-muted: #766D70;            /* 4.95:1 on #FFFFFF */
+  --ink-muted: #665E61;            /* 5.75:1 on #FFFFFF / 5.14:1 on #F5F2F1 (WCAG AA) */
   --ink-on-accent: #FFFFFF;
 
   /* --- Hairlines, Borders & Whisper-Soft Elevation --- */
@@ -103,7 +104,7 @@ body {
   background: var(--surface-canvas);
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 button:not(:disabled),
@@ -134,6 +135,10 @@ select:disabled {
   left: -9999px;
   top: var(--space-2);
   z-index: 120;
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
   padding: var(--space-2) var(--space-4);
   background: var(--fv-burgundy);
   color: var(--ink-on-accent);
@@ -285,7 +290,7 @@ body.is-auth .public-topbar {
 /* ---------- VIEW A: LUXURY INSET ARCHITECTURAL SPLIT LOGIN ---------- */
 .auth-shell {
   max-width: 1220px;
-  min-height: 100vh;
+  min-height: 100dvh;
   margin: 0 auto;
   padding: 28px var(--space-6);
   display: flex;
@@ -550,7 +555,7 @@ body.is-auth .public-topbar {
 .app-shell {
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr);
-  min-height: 100vh;
+  min-height: 100dvh;
   max-width: 1480px;
   margin: 0 auto;
   padding: 16px;
@@ -561,7 +566,7 @@ body.is-auth .public-topbar {
 .app-sidebar {
   position: sticky;
   top: 16px;
-  height: calc(100vh - 32px);
+  height: calc(100dvh - 32px);
   display: flex;
   flex-direction: column;
   padding: 24px 18px 18px;
@@ -863,12 +868,19 @@ body.is-auth .public-topbar {
 }
 
 .bento-card-burgundy {
-  background: linear-gradient(135deg, #7A1228 0%, #6B0F22 60%, #4E0A18 100%);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(155deg, #5E0E2A 0%, #6B0F22 58%, #8B193F 100%);
   color: #FFFFFF;
   border-radius: var(--radius-lg);
   padding: 26px;
-  box-shadow: var(--shadow-accent);
+  box-shadow: inset 0 1px 0 rgba(255, 245, 248, 0.22), 0 20px 44px rgba(94, 14, 42, 0.22), 0 4px 12px rgba(35, 31, 35, 0.08);
   min-width: 0;
+}
+
+.bento-card-burgundy .patient-id-card {
+  position: relative;
+  z-index: 1;
 }
 
 .bento-card-burgundy .section-sub,
@@ -962,6 +974,25 @@ body.is-auth .public-topbar {
   color: var(--fv-burgundy);
 }
 
+.kpi-val-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.kpi-val-compact {
+  font-size: 1.15rem;
+}
+
+.kpi-spark {
+  width: 48px;
+  height: 18px;
+  flex-shrink: 0;
+  opacity: 0.92;
+}
+
 .metric-note {
   display: block;
   font-size: var(--text-xs);
@@ -1040,13 +1071,13 @@ body.is-auth .public-topbar {
 }
 
 .qr-grid-box {
-  width: 84px;
-  height: 84px;
+  width: 108px;
+  height: 108px;
   padding: 8px;
-  background: #FFFFFF;
-  border-radius: 16px;
+  background: #FFFDFC;
+  border-radius: 14px;
   flex-shrink: 0;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+  box-shadow: inset 0 1px 2px rgba(41, 37, 42, 0.08), 0 8px 20px rgba(0, 0, 0, 0.16);
 }
 
 /* 5-Stage Journey Tracker */
@@ -1970,6 +2001,7 @@ body.is-auth .public-topbar {
   .btn-icon-round {
     width: 44px;
     height: 44px;
+    flex-shrink: 0;
     border-radius: 13px;
     border: 1px solid var(--hairline-strong);
     background: var(--surface-subtle);
@@ -2059,8 +2091,16 @@ body.is-auth .public-topbar {
    RESPONSIVE STATE 3: MOBILE PHONE (<= 680px · APPLE HIG GLASS TAB BAR)
    ========================================================================== */
 @media (max-width: 680px) {
+  body:not(.is-auth) {
+    background:
+      radial-gradient(ellipse 92% 32% at 14% -4%, rgba(107, 15, 34, 0.085) 0%, transparent 66%),
+      radial-gradient(ellipse 74% 26% at 88% 2%, rgba(184, 147, 82, 0.085) 0%, transparent 64%),
+      #F5F1EC;
+    background-repeat: no-repeat;
+  }
+
   body.has-mobile-tabs {
-    padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
   }
 
   body.is-auth {
@@ -2074,14 +2114,14 @@ body.is-auth .public-topbar {
   .auth-shell {
     margin: 0;
     padding: 0;
-    min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     align-items: center;
   }
 
   .auth-grid {
     width: 100%;
-    min-height: 100vh;
+    min-height: 100dvh;
     border: 0;
     border-radius: 0;
     box-shadow: none;
@@ -2089,22 +2129,23 @@ body.is-auth .public-topbar {
   }
 
   .auth-form-pane {
-    padding: 28px 22px 24px;
-    min-height: 100vh;
+    padding: 20px 18px 24px;
+    justify-content: flex-start;
+    min-height: 100dvh;
   }
 
   .auth-brand-header {
-    margin-bottom: 20px;
+    margin-bottom: 16px;
   }
 
-  /* Generous standalone primary logo on mobile login */
+  /* Balanced architectural crest on mobile login */
   .auth-logo {
-    height: 184px;
-    margin: 0 auto 8px;
+    height: 118px;
+    margin: 2px auto 8px;
   }
 
   .auth-welcome-title {
-    font-size: 1.42rem;
+    font-size: 1.38rem;
   }
 
   .auth-foot {
@@ -2112,27 +2153,203 @@ body.is-auth .public-topbar {
   }
 
   .standalone-shell {
-    margin: 14px auto 32px;
+    margin: 12px auto 28px;
     padding: 0 12px;
   }
 
-  .standalone-head,
-  .workspace-header,
-  .bento-card,
-  .bento-card-burgundy {
-    padding: 18px 16px;
-    border-radius: 18px;
+  .app-shell {
+    padding: 8px 14px 18px;
+    gap: 10px;
   }
 
-  .app-shell {
-    padding: 10px 12px 24px;
+  .app-main {
+    gap: 10px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .bento-canvas {
+    gap: 12px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Compact slim editorial mobile bar & unboxed canvas greeting */
+  .mobile-app-bar {
+    padding: 7px 10px;
+    border-radius: 20px;
+    background: rgba(255, 253, 252, 0.88);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(41, 37, 42, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 6px 18px rgba(42, 16, 23, 0.055);
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .mobile-brand-mini {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .mobile-brand-mini img {
+    height: 32px;
+    flex-shrink: 0;
+  }
+
+  .mobile-brand-mini strong {
+    font-size: clamp(0.82rem, 0.84rem, 1.05rem);
+  }
+
+  .mobile-brand-mini span {
+    font-size: clamp(0.68rem, 0.69rem, 0.88rem);
+  }
+
+  .btn-icon-round {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    flex-shrink: 0;
+    border-radius: 9999px;
+  }
+
+  .workspace-header {
+    padding: 2px 2px 2px;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    gap: 8px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .workspace-header > div:first-child {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .greeting-eyebrow {
+    font-size: 0.72rem;
+    margin-bottom: 1px;
+  }
+
+  .greeting-title {
+    font-size: 1.24rem;
+    letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
+  }
+
+  .greeting-sub {
+    margin-top: 2px;
+    font-size: 0.76rem;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .greeting-sub.is-patient-sub {
+    display: none;
+  }
+
+  .header-right-actions {
+    width: 100%;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  #refreshWorkspaceBtn {
+    width: 44px;
+    min-width: 44px;
+    padding: 0;
+    border-radius: 9999px;
+  }
+
+  #refreshWorkspaceBtn span {
+    display: none;
+  }
+
+  .standalone-head,
+  .bento-card,
+  .bento-card-burgundy {
+    padding: 16px 15px;
+    border-radius: 24px;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .bento-card {
+    background: #FFFDFC;
+    border: 1px solid rgba(41, 37, 42, 0.075);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 8px 24px rgba(42, 16, 23, 0.055), 0 1px 3px rgba(42, 16, 23, 0.03);
+  }
+
+  .service-tile,
+  .inline-action-panel,
+  .ah-chart-wrap {
+    border-radius: 16px;
   }
 
   .tablet-nav-strip {
     display: none;
   }
 
-  .kpi-grid-4,
+  /* 2x2 micro-chart KPI grid on phones >= 360px */
+  .kpi-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .kpi-card {
+    padding: 14px 13px;
+    border-radius: 20px;
+    gap: 8px;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    background: #FFFDFC;
+    border: 1px solid rgba(41, 37, 42, 0.075);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 6px 18px rgba(42, 16, 23, 0.05);
+  }
+
+  .kpi-card > div {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .kpi-val-row {
+    flex-wrap: wrap;
+  }
+
+  .kpi-card .icon-well {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .kpi-card .summary-val {
+    font-size: 1.24rem;
+  }
+
+  .kpi-card .kpi-val-compact {
+    font-size: 0.98rem;
+  }
+
+  .kpi-spark {
+    width: 40px;
+    height: 16px;
+  }
+
   .pinned-grid,
   .clinic-catalog-grid,
   .form-row-2,
@@ -2150,9 +2367,91 @@ body.is-auth .public-topbar {
     font-size: 0.65rem;
   }
 
+  /* Side-by-side compact digital ID card down to 360px so Active Visit sits above the fold */
   .patient-id-card {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .patient-id-card > div:first-child {
+    min-width: 0;
+    flex: 1 1 180px;
+    overflow-wrap: anywhere;
+  }
+
+  .patient-id-name {
+    font-size: 1.1rem;
+    line-height: 1.2;
+  }
+
+  .patient-id-meta {
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .pill-on-dark {
+    padding: 4px 10px;
+    font-size: clamp(10.5px, 0.7rem, 13px);
+  }
+
+  .qr-grid-box {
+    width: 88px;
+    height: 88px;
+    padding: 6px;
+    border-radius: 14px;
+  }
+
+  /* Horizontal scroll filter pills in directory without blowing page scrollWidth */
+  .directory-toolbar {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
+    gap: 10px;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .search-pill-wrap {
+    min-width: 0;
+    max-width: none;
+    width: 100%;
+  }
+
+  .filter-pills {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    overflow: visible;
+    gap: 6px;
+    padding-bottom: 0;
+  }
+
+  .filter-pill {
+    flex: 0 1 auto;
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+    min-height: 44px;
+    padding: 6px 12px;
+  }
+
+  /* Prevent iOS Safari input focus auto-zoom & ensure >=44px controls everywhere */
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px;
+    min-height: 46px;
+    max-width: 100%;
+  }
+
+  .pin-toggle-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
   }
 
   .ledger-row {
@@ -2167,8 +2466,16 @@ body.is-auth .public-topbar {
 
   .btn-utility,
   .btn-inline,
-  .btn-danger-outline {
+  .btn-danger-outline,
+  .btn-link,
+  .btn-pill-soft,
+  .btn-primary-sm,
+  .btn-secondary,
+  .auth-public-row .btn-ghost-sm {
     min-height: 44px;
+    min-width: 44px;
+    white-space: normal;
+    text-align: center;
   }
 
   .bar-row {
@@ -2214,23 +2521,23 @@ body.is-auth .public-topbar {
     text-align: left;
   }
 
-  /* Apple HIG Frosted-Glass Bottom Tab Bar */
+  /* Concentric Floating Frosted-Glass Capsule Dock */
   .mobile-tabbar {
     position: fixed;
-    left: 10px;
-    right: 10px;
-    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     z-index: 45;
     display: grid;
     grid-template-columns: repeat(var(--tab-count, 3), minmax(0, 1fr));
     gap: 4px;
     padding: 6px;
-    border-radius: 20px;
-    background: rgba(255, 255, 255, 0.94);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(24, 21, 22, 0.1);
-    box-shadow: 0 12px 32px rgba(42, 16, 23, 0.14);
+    border-radius: 9999px;
+    background: rgba(255, 253, 252, 0.91);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid rgba(41, 37, 42, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 14px 36px rgba(42, 16, 23, 0.16), 0 2px 6px rgba(42, 16, 23, 0.06);
   }
 
   .mobile-tab {
@@ -2238,34 +2545,43 @@ body.is-auth .public-topbar {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
-    min-height: 52px;
-    padding: 4px 2px;
+    gap: 2px;
+    min-width: 0;
+    min-height: 48px;
+    padding: 4px 4px;
     border: 0;
-    border-radius: 14px;
+    border-radius: 9999px;
     background: transparent;
     color: var(--ink-secondary);
     font-family: inherit;
-    font-size: 0.68rem;
+    font-size: clamp(10.5px, 0.67rem, 12.5px);
     font-weight: 700;
-    transition: all var(--dur-fast) var(--ease-out);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease, color 140ms ease;
   }
 
   .mobile-tab .icon {
     width: 19px;
     height: 19px;
+    flex-shrink: 0;
+  }
+
+  .mobile-tab:active {
+    transform: scale(0.95);
   }
 
   .mobile-tab[aria-selected="true"] {
-    background: var(--fv-burgundy);
+    background: linear-gradient(135deg, #741026 0%, #580A1B 100%);
     color: #FFFFFF;
-    box-shadow: 0 6px 14px rgba(107, 15, 34, 0.24);
+    box-shadow: 0 5px 14px rgba(107, 15, 34, 0.28);
   }
 
   .toast-tray {
     right: 12px;
     left: 12px;
-    bottom: 90px;
+    bottom: calc(86px + env(safe-area-inset-bottom, 0px));
     max-width: none;
   }
 }
@@ -3142,6 +3458,10 @@ body.is-auth .public-topbar {
   color: #991B1B;
 }
 
+.er-stats-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 /* ---------- Clinical 5-Stage Workflow Ribbon & Guided Actions ---------- */
 .sr-only {
   position: absolute;
@@ -3484,24 +3804,236 @@ body.is-auth .public-topbar {
   }
 }
 
+@keyframes fvSheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @media (max-width: 680px) {
   .bed-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .workflow-steps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+
+  /* Compact horizontal staff workflow strip instead of 3-row mobile block */
   .workflow-ribbon {
-    padding: 14px;
+    padding: 12px 14px;
+    border-radius: 22px;
+    gap: 8px;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
   }
-  .pin-verify-bar {
-    flex-direction: column;
-    align-items: stretch;
+
+  .workflow-steps {
+    display: flex;
+    flex-wrap: wrap;
+    overflow: visible;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    gap: 6px;
+    padding-bottom: 0;
   }
+
+  .workflow-step,
+  .workflow-step-btn {
+    flex: 1 1 132px;
+    min-width: 0;
+    padding: 6px 10px;
+    gap: 7px;
+    min-height: 44px;
+    border-radius: 12px;
+  }
+
+  .workflow-step-num {
+    width: 22px;
+    height: 22px;
+    font-size: 0.68rem;
+  }
+
+  .workflow-step-text strong {
+    font-size: 0.74rem;
+    line-height: 1.25;
+  }
+
+  .workflow-step-text small {
+    display: none;
+  }
+
+  .workflow-guide-note {
+    padding-top: 8px;
+    font-size: 0.76rem;
+    line-height: 1.42;
+  }
+
+  /* Wrapping multi-member family picker (zero clipping at 100% & 200% zoom) */
+  .family-bar {
+    padding: 10px 14px;
+    border-radius: 20px;
+    gap: 8px;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .family-bar > div:first-child {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .family-bar .field-hint {
+    display: none;
+  }
+
+  .family-chips {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    overflow: visible;
+    gap: 6px;
+    padding-bottom: 0;
+  }
+
+  .family-chip {
+    flex: 0 1 auto;
+    max-width: 100%;
+    white-space: normal;
+    text-align: left;
+    min-height: 44px;
+    padding: 6px 11px;
+    font-size: 0.74rem;
+    gap: 6px;
+  }
+
+  .toolbar-inline input[type="search"],
+  .toolbar-inline select {
+    min-height: 46px;
+    font-size: 16px;
+    width: 100%;
+    max-width: 100%;
+    padding: 8px 12px;
+  }
+
+  .er-stats-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .er-stats-grid .mini-stat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    text-align: left;
+  }
+
+  /* Late-cascade >=44x44 mobile touch targets */
+  .lang-btn,
+  .btn-emergency-pill,
+  .btn-emergency-link,
+  .ah-seg-btn,
+  .ah-metric-chip,
+  .tactile-done-btn,
   .filter-pill,
   .segmented-btn,
   .workflow-step-btn {
     min-height: 44px;
+    min-width: 44px;
+  }
+
+  .lang-btn {
+    padding: 0 11px;
+  }
+
+  .btn-emergency-link {
+    padding: 0 12px;
+    font-size: 0.75rem;
+  }
+
+  .btn-emergency-pill {
+    padding: 0 13px;
+  }
+
+  .ah-check-circle {
+    width: 44px;
+    height: 44px;
+    border-width: 1.75px;
+    background: #FFFDFC;
+  }
+
+  .pw-wrap input {
+    padding-right: 72px;
+  }
+
+  .pw-toggle-btn {
+    right: 4px;
+    min-height: 44px;
+    min-width: 52px;
+    border-radius: 10px;
+  }
+
+  .pin-verify-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* Thumb-ergonomic bottom sheets & fast GPU transform entrance */
+  .modal-backdrop {
+    padding: 10px;
+    align-items: flex-end;
+  }
+
+  .modal-card {
+    border-radius: 26px 26px 22px 22px;
+    max-height: 92dvh;
+    overflow-y: auto;
+    animation: fvSheetIn 240ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  /* Tactile active press feedback (<= 140ms transform-only) */
+  .kpi-card-action:active,
+  .btn-primary:active,
+  .btn-secondary:active,
+  .btn-inline:active,
+  .btn-utility:active,
+  .filter-pill:active,
+  .family-chip:active {
+    transform: scale(0.97);
+  }
+}
+
+@media (max-width: 359px) {
+  .kpi-grid-4 {
+    grid-template-columns: 1fr;
+  }
+
+  .patient-id-card {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .patient-id-meta {
+    justify-content: center;
+  }
+
+  .mobile-tabbar {
+    left: 8px;
+    right: 8px;
+    padding: 5px;
+    gap: 2px;
+  }
+
+  .mobile-tab {
+    font-size: 0.62rem;
+    padding: 4px 2px;
   }
 }
 
@@ -3607,6 +4139,607 @@ summary:focus-visible {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   FULL-BURGUNDY TACTILE VISIT TICKET PASS (MOBILE-CRAFT & ANTISLOP VERIFIED)
+   ========================================================================== */
+.modal-card.is-ticket-modal {
+  max-width: 416px;
+  width: 100%;
+  padding: 20px;
+  border-radius: 28px;
+  background: #FAF8F7;
+  max-height: 92dvh;
+  overflow-y: auto;
+}
+
+.tactile-modal-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tactile-confirm-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tactile-check-disc {
+  width: 42px;
+  height: 42px;
+  border-radius: 9999px;
+  background: #E7F6EF;
+  color: #13734B;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tactile-modal-title {
+  margin: 0;
+  font-size: 1.18rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: #181516;
+  line-height: 1.25;
+}
+
+.tactile-modal-sub {
+  margin: 3px 0 0;
+  font-size: 0.82rem;
+  color: #574D4F;
+}
+
+.tactile-pass-wrap {
+  width: 100%;
+  max-width: 342px;
+  margin: 16px auto 0;
+  filter: drop-shadow(0 18px 36px rgba(94, 14, 42, 0.24)) drop-shadow(0 4px 10px rgba(35, 31, 35, 0.08));
+}
+
+.tactile-pass {
+  position: relative;
+  width: 100%;
+  border-radius: 24px;
+  overflow: hidden;
+  color: #FFFFFF;
+  background: linear-gradient(155deg, #5E0E2A 0%, #6B0F22 58%, #8B193F 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 245, 248, 0.22), inset 0 0 0 1px rgba(255, 220, 232, 0.14);
+  -webkit-mask-image:
+    radial-gradient(circle 13px at 0 calc(100% - 204px), transparent 12.5px, #000 13px),
+    radial-gradient(circle 13px at 100% calc(100% - 204px), transparent 12.5px, #000 13px);
+  -webkit-mask-composite: destination-in;
+  mask-image:
+    radial-gradient(circle 13px at 0 calc(100% - 204px), transparent 12.5px, #000 13px),
+    radial-gradient(circle 13px at 100% calc(100% - 204px), transparent 12.5px, #000 13px);
+  mask-composite: intersect;
+}
+
+.tactile-guilloche {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 158px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.tactile-pass-band,
+.tactile-pass-mid,
+.tactile-pass-seam,
+.tactile-pass-stub {
+  position: relative;
+  z-index: 1;
+}
+
+.tactile-pass-band {
+  padding: 15px 22px 12px;
+}
+
+.tactile-pass-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.tactile-brand-crest {
+  display: block;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  flex-shrink: 0;
+  /* Soft warm luminescence so the exact borderless original emblem pops crisply against dark burgundy without adding any ring or frame. */
+  filter: drop-shadow(0 0 8px rgba(255, 244, 218, 0.62)) drop-shadow(0 2px 4px rgba(32, 4, 12, 0.45)) brightness(1.16) contrast(1.08);
+}
+
+.tactile-wordmark {
+  font-family: var(--font-display);
+  font-size: 1.22rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #FFFFFF;
+  line-height: 1.15;
+}
+
+.tactile-pass-date-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.tactile-status-pill {
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tactile-pass-date {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #FDE8EE;
+}
+
+.tactile-pass-hero {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tactile-hero-num {
+  font-size: clamp(1.85rem, 6.2vw, 2.22rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: #FFFFFF;
+}
+
+.tactile-hero-time {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: #FDE8EE;
+  font-variant-numeric: tabular-nums;
+}
+
+.tactile-pass-mid {
+  margin: 0 22px;
+  padding: 11px 0;
+  border-top: 1px solid rgba(255, 232, 238, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.tactile-doc-row,
+.tactile-loc-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tactile-doc-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1.5px solid rgba(255, 240, 245, 0.36);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.88rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.tactile-pin-box {
+  width: 24px;
+  height: 24px;
+  color: #FDE8EE;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin: 0 10px;
+}
+
+.tactile-row-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.tactile-row-text strong {
+  display: block;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.tactile-row-text span {
+  display: block;
+  font-size: 0.8rem;
+  color: #FDE8EE;
+  line-height: 1.35;
+}
+
+.tactile-pass-seam {
+  height: 24px;
+  margin: 0 20px;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.tactile-pass-perf {
+  width: 100%;
+  height: 0;
+  border-top: 1.5px dashed rgba(255, 232, 238, 0.38);
+}
+
+.tactile-pass-stub {
+  height: 192px;
+  box-sizing: border-box;
+  padding: 10px 22px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.tactile-scan-well {
+  width: 142px;
+  height: 142px;
+  background: #FFFDFC;
+  border-radius: 16px;
+  padding: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 1px 2px rgba(41, 37, 42, 0.08), 0 8px 20px rgba(42, 7, 15, 0.22);
+}
+
+.fv-branded-qr {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tactile-ref-code {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: #FDE8EE;
+  text-transform: uppercase;
+}
+
+.tactile-pass-actions {
+  width: 100%;
+  max-width: 342px;
+  margin: 12px auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tactile-pass-actions .btn-primary {
+  min-height: 50px;
+  border-radius: 16px;
+}
+
+.tactile-sub-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tactile-done-btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #6B0F22;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.tactile-done-btn:hover {
+  background: rgba(107, 15, 34, 0.08);
+}
+
+@media (max-width: 375px) {
+  .modal-card.is-ticket-modal {
+    padding: 14px;
+    border-radius: 22px;
+  }
+  .tactile-pass-wrap {
+    margin-top: 10px;
+  }
+  .tactile-pass-band {
+    padding: 13px 16px 11px;
+  }
+  .tactile-pass-brand {
+    margin-bottom: 8px;
+    gap: 2px;
+  }
+  .tactile-brand-crest {
+    width: 52px;
+    height: 52px;
+  }
+  .tactile-wordmark {
+    font-size: 1.08rem;
+  }
+  .tactile-pass-mid {
+    margin: 0 16px;
+    padding: 10px 0;
+    gap: 8px;
+  }
+  .tactile-pass-stub {
+    padding: 10px 16px 14px;
+  }
+  .tactile-pass-actions {
+    margin-top: 12px;
+    gap: 6px;
+  }
+  .tactile-pass-actions .btn-primary {
+    min-height: 46px;
+  }
+}
+
+/* ---------- Upgrade Styles: Floating Capsule Dock, Odontogram, IBS WHO, QRIS Sheet & Quick QR Bar ---------- */
+.mobile-tabbar {
+  left: 14px;
+  right: 14px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  border-radius: 999px;
+  border: 1px solid rgba(107, 15, 34, 0.12);
+  box-shadow: 0 12px 30px rgba(42, 16, 23, 0.14), 0 2px 6px rgba(42, 16, 23, 0.06);
+  padding: 6px 10px;
+}
+
+.mobile-tab {
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 999px;
+}
+
+.mobile-tab[aria-selected="true"] {
+  background: var(--fv-burgundy-wash);
+  color: var(--fv-burgundy);
+}
+
+.qr-checkin-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--fv-burgundy-wash);
+  border: 1px solid rgba(107, 15, 34, 0.14);
+  margin-bottom: 14px;
+}
+
+.qr-checkin-bar input {
+  flex: 1 1 200px;
+  min-height: 44px;
+}
+
+.odonto-card {
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  border: 1px solid var(--hairline-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.odonto-title {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--fv-burgundy);
+}
+
+.odonto-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.odonto-legend-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid;
+}
+
+.odonto-arch-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.odonto-row {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr)) 4px repeat(8, minmax(0, 1fr));
+  gap: 2px;
+  align-items: center;
+}
+
+.odonto-midline {
+  width: 2px;
+  height: 36px;
+  margin: 0 auto;
+  background: var(--fv-gold-dark);
+  border-radius: 2px;
+  opacity: 0.45;
+}
+
+.odonto-tooth {
+  min-width: 0;
+  min-height: 44px;
+  padding: 2px 1px;
+  border-radius: 7px;
+  border: 1.5px solid;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font-family: inherit;
+  transition: transform 120ms ease;
+}
+
+.odonto-tooth:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+.odonto-num {
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.odonto-code {
+  font-size: 0.66rem;
+  font-weight: 800;
+}
+
+.odonto-summary {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+  font-weight: 600;
+}
+
+.ibs-phase-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.ibs-phase-card {
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  border: 1px solid var(--hairline-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ibs-phase-card.is-signed {
+  background: var(--status-ok-bg);
+  border-color: var(--status-ok-border);
+}
+
+.ibs-phase-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.ibs-check-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  min-height: 28px;
+  cursor: pointer;
+}
+
+.modal-card.is-qris-modal {
+  max-width: 420px;
+  width: 100%;
+  padding: 22px;
+  border-radius: 26px;
+}
+
+.qris-sheet-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 20px;
+  background: #FAF8F7;
+  border: 1px solid var(--hairline-strong);
+  margin: 14px 0;
+}
+
+.qris-qr-frame {
+  width: 196px;
+  height: 196px;
+  padding: 10px;
+  border-radius: 18px;
+  background: #FFFDFC;
+  box-shadow: 0 8px 22px rgba(107, 15, 34, 0.12);
+}
+
+.qris-countdown {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--fv-burgundy);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--fv-burgundy-wash);
+}
+
+.qris-va-row {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1px solid var(--hairline);
+  font-size: 0.82rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }

@@ -173,7 +173,7 @@ $(document).ready(function() {
     });
 
     // Creates APDEX table
-    createTable($("#apdexTable"), {"supportsControllersDiscrimination": true, "overall": {"data": [0.72, 500, 1500, "Total"], "isController": false}, "titles": ["Apdex", "T (Toleration threshold)", "F (Frustration threshold)", "Label"], "items": [{"data": [0.72, 500, 1500, "POST Concurrent Dispense RX-RACE"], "isController": false}]}, function(index, item){
+    createTable($("#apdexTable"), {"supportsControllersDiscrimination": true, "overall": {"data": [0.76, 500, 1500, "Total"], "isController": false}, "titles": ["Apdex", "T (Toleration threshold)", "F (Frustration threshold)", "Label"], "items": [{"data": [0.76, 500, 1500, "POST Concurrent Dispense RX-RACE"], "isController": false}]}, function(index, item){
         switch(index){
             case 0:
                 item = item.toFixed(3);
@@ -187,7 +187,7 @@ $(document).ready(function() {
     }, [[0, 0]], 3);
 
     // Create statistics table
-    createTable($("#statisticsTable"), {"supportsControllersDiscrimination": true, "overall": {"data": ["Total", 50, 0, 0.0, 551.7800000000001, 208, 930, 549.5, 867.1, 903.3, 930.0, 53.475935828877006, 40.40357620320855, 47.60820521390374], "isController": false}, "titles": ["Label", "#Samples", "FAIL", "Error %", "Average", "Min", "Max", "Median", "90th pct", "95th pct", "99th pct", "Transactions/s", "Received", "Sent"], "items": [{"data": ["POST Concurrent Dispense RX-RACE", 50, 0, 0.0, 551.7800000000001, 208, 930, 549.5, 867.1, 903.3, 930.0, 53.475935828877006, 40.40357620320855, 47.60820521390374], "isController": false}]}, function(index, item){
+    createTable($("#statisticsTable"), {"supportsControllersDiscrimination": true, "overall": {"data": ["Total", 50, 0, 0.0, 476.3, 116, 855, 479.0, 791.6999999999999, 830.7499999999999, 855.0, 58.20721769499418, 43.4780631548312, 55.96987776484284], "isController": false}, "titles": ["Label", "#Samples", "FAIL", "Error %", "Average", "Min", "Max", "Median", "90th pct", "95th pct", "99th pct", "Transactions/s", "Received", "Sent"], "items": [{"data": ["POST Concurrent Dispense RX-RACE", 50, 0, 0.0, 476.3, 116, 855, 479.0, 791.6999999999999, 830.7499999999999, 855.0, 58.20721769499418, 43.4780631548312, 55.96987776484284], "isController": false}]}, function(index, item){
         switch(index){
             // Errors pct
             case 3:
