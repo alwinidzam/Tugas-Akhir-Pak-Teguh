@@ -12,7 +12,7 @@ Repositori ini berisi paket final tugas akhir **Analisis dan Desain Perangkat Lu
 
 | Tujuan | File / Folder | Keterangan |
 | :--- | :--- | :--- |
-| **Wajib Upload LMS (UAS)** | Link YouTube + [Paper_IEEE_Fons_Vitae_Foundation.pdf](06_Paper_IEEE_dan_Video/Paper_IEEE_Fons_Vitae_Foundation.pdf) + [Paper_IEEE_Fons_Vitae_Foundation.docx](06_Paper_IEEE_dan_Video/Paper_IEEE_Fons_Vitae_Foundation.docx) | Paper IEEE 2 kolom, **6 halaman**, `TABEL I-VIII` |
+| **Wajib Upload LMS (UAS)** | Link YouTube + [Paper_IEEE_Fons_Vitae_Foundation.pdf](06_Paper_IEEE/Paper_IEEE_Fons_Vitae_Foundation.pdf) + [Paper_IEEE_Fons_Vitae_Foundation.docx](06_Paper_IEEE/Paper_IEEE_Fons_Vitae_Foundation.docx) | Paper IEEE 2 kolom, **6 halaman**, `TABEL I-VIII` |
 
 ---
 
@@ -25,7 +25,7 @@ Repositori ini berisi paket final tugas akhir **Analisis dan Desain Perangkat Lu
 | [PANDUAN_FIGMA_MULTIPLATFORM.md](03_UI_UX/PANDUAN_FIGMA_MULTIPLATFORM.md)<br>[AUDIT_ESTETIKA_DAN_LAYOUT_UI.md](03_UI_UX/AUDIT_ESTETIKA_DAN_LAYOUT_UI.md)<br>[RENCANA_PENGEMBANGAN_UI_COPYWRITING.md](03_UI_UX/RENCANA_PENGEMBANGAN_UI_COPYWRITING.md)<br>`03_UI_UX/web_demo/`, `brand_assets/`, `screenshots/` | [Figma 88 Layar UI + Design System V03](https://www.figma.com/design/BNoBUkchM5PPx2Num1Hj2G) (3 halaman: `Design System V03`, `40 Mobile 390x844`, `48 Desktop 1440x900 + Tablet 820px`) & Web Portal live ES Modules (`modules/`, 7 peran, bilingual `ID/EN`, `IGD 24 Jam · 119`, 12 poliklinik, Profil Keluarga, NEWS2, Odontogram 32 gigi FDI, Checklist IBS WHO, CDSS `422`, QRIS 15 menit, tiket & logo tanpa border) | **20%** *(bersama PoC)* |
 | `04_PoC_Backend/` | Backend **Node.js v24 stdlib** (`0` dependensi eksternal, modular `src/routes/` 5 rute) dengan pola **Facade**, **Repository**, **Observer**, `AsyncMutex` + lock per-resep & coalescing `Idempotency-Key`, `this.#usableQty` FEFO, CDSS alergi/duplikat/pediatrik & DDI lintas resep aktif, stateless JWT (`HS256` + `jti` logout revocation + tiket SSE 30 detik sekali pakai + lockout PIN 5x + anti-IDOR keluarga), header `CSP`, order penunjang LIS/RIS, & **14/14 PASS** uji integrasi | **20%** *(bersama UI/UX)* |
 | `05_Stress_Test/`<br>[AUDIT_KINERJA_DAN_KODE.md](05_Stress_Test/AUDIT_KINERJA_DAN_KODE.md)<br>[results_summary.json](05_Stress_Test/results_summary.json) | Skrip **Apache JMeter 5.6.3** (`simrs_stress_test.jmx`, `simrs_concurrency_test.jmx`, `run_jmeter_tests.ps1`), Smoke `950,87 RPS` (`4.645` samples, `p95 = 4,00 ms`), Stress **`897,29 RPS`** (`p95 = 74,00 ms`, `p99 = 83,00 ms`, `17.822` samples, `0,00%` error), & Concurrency (`10 OK / 40 409`, stok akhir `0`) | **15%** |
-| [Paper_IEEE_Fons_Vitae_Foundation.docx](06_Paper_IEEE_dan_Video/Paper_IEEE_Fons_Vitae_Foundation.docx)<br>[Paper_IEEE_Fons_Vitae_Foundation.pdf](06_Paper_IEEE_dan_Video/Paper_IEEE_Fons_Vitae_Foundation.pdf) | Paper IEEE 2 kolom final (**6 halaman**, `TABEL I-VIII`) & dokumentasi presentasi proyek akhir Kelompok 4 | **20%** |
+| [Paper_IEEE_Fons_Vitae_Foundation.docx](06_Paper_IEEE/Paper_IEEE_Fons_Vitae_Foundation.docx)<br>[Paper_IEEE_Fons_Vitae_Foundation.pdf](06_Paper_IEEE/Paper_IEEE_Fons_Vitae_Foundation.pdf) | Paper IEEE 2 kolom final (**6 halaman**, `TABEL I-VIII`) | **20%** |
 
 ---
 
