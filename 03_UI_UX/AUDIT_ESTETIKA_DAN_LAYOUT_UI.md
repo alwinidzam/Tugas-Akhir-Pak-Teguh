@@ -1,6 +1,6 @@
 # Audit Estetika, Layout, Struktur & Multi-Platform Parity UI/UX
 **Fons Vitae Foundation · SIMRS Multi-Platform (Web & Mobile · 7 Peran + Akses Publik)**  
-*Standar Rujukan: Apple Human Interface Guidelines (HIG) · Pinterest Luxury Healthcare Benchmarks · Epic MyChart & Mayo Clinic PHR · WCAG 2.2 AA · Antislop UI & LayoutMobile · Ponytail Simplicity*
+*Standar Rujukan: Apple Human Interface Guidelines (HIG) · Enterprise Healthcare UX Benchmarks · Epic MyChart & Mayo Clinic PHR · WCAG 2.2 AA*
 
 ---
 
@@ -83,12 +83,12 @@ Seluruh temuan audit, rekonstruksi v3, dan desain terbaru sudah **dibangun ulang
 
 ---
 
-## 5. Instrumen Kalibrasi UI Interaktif (`/anatomy`)
+## 5. Instrumen Kalibrasi UI Interaktif
 
 Sebagai pelengkap visual audit antarmuka lintas perangkat, dibuat instrumen isometrik interaktif bergaya teknis presisi:
 - **File Interaktif**: [`03_UI_UX/anatomy_ui_rig.html`](anatomy_ui_rig.html)
 - **Verifikasi Geometri & Render**:
-  - Audit ujung garis (`lines.mjs`): **`0` dari `371` ujung garis mengambang** (100% tertutup presisi).
+  - Audit geometri garis: **`0` dari `371` ujung garis mengambang** (100% tertutup presisi).
   - Bukti render Desktop (`900px`): [anatomy_desktop_900.png](screenshots/web_audit/anatomy_desktop_900.png)
   - Bukti render Mobile (`390px`): [anatomy_mobile_390.png](screenshots/web_audit/anatomy_mobile_390.png)
   - Interaksi: Geser kursor atau gunakan tombol panah keyboard (`←`/`→`) untuk menggerakkan kereta pengukur melewati 4 blok kalibrasi (`1440px`, `820px`, `390px`, dan `WCAG AA & Copy Gate`).
